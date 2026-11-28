@@ -45,7 +45,8 @@ export function baseColumns(doc, coords = null) {
   } else if (coords) {
     if (coords.num_points !== n) throw new Error(`coords file has ${coords.num_points} points, the graph ${n}`);
     for (const a of coords.axes) {
-      columns.push({ key: `c:${a.name}`, label: a.name, v: decodeAxis(a.data, n), lo: a.min, hi: a.max, kind: 'coord' });
+      columns.push({ key: `c:${a.name}`, label: a.name, v: decodeAxis(a.data, n), lo: a.min, hi: a.max, kind: 'coord',
+                     meaning: a.meaning ?? null });    // what the dimension stands for (peak profile)
     }
   } else {
     note = 'No original coordinates for this file (run python3 web/build_data.py --coords-only); ' +

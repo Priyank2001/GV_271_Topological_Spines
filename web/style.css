@@ -337,6 +337,11 @@ input[type=range] { width: 100%; accent-color: var(--accent); }
 .prow .prange { white-space: nowrap; }
 .prow .pd.strong { color: var(--accent); }
 .prow .pnarrow { color: var(--loop); }
+/* what the dimension stands for (coords file ``meaning``), and what it says about this peak */
+.prow .pmean { grid-column: 1 / -1; color: var(--muted); font-size: 11.5px; line-height: 1.4; }
+.prow .pmean b { color: var(--accent); font-weight: 600; }
+.prow .pmean .pfull { color: var(--text); font-family: ui-monospace, Menlo, monospace; font-size: 11px; }
+#profile .preads { color: var(--text); }
 
 /* clustering (side panel) */
 .cluster-form { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px; align-items: end; margin-bottom: 6px; }

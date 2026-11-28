@@ -30,6 +30,8 @@ How the point cloud is made
     -F / kT = ln P(phi, psi) (10 degree bins), so persistence there is a barrier in kT;
   * known labels: the standard regions of the Ramachandran plot (beta, PPII, alpha-R,
     alpha-L, other) from phi and psi; never used to build f or the graph.
+  * what each distance means (peak profile): fitted to phi and psi of the same frames
+    (pipeline/dimension_meaning.py), e.g. "tracks psi: short = helical, long = extended".
 """
 import collections
 import json
@@ -49,6 +51,7 @@ sys.path.insert(0, str(ROOT))
 from pipeline.neighbor_graph import knn_graph  # noqa: E402
 from pipeline.extremum_graph import extremum_graph  # noqa: E402
 from comparison.variants import scalar_values  # noqa: E402
+from pipeline.dimension_meaning import backbone_meanings  # noqa: E402
 
 _IN_REPO = ROOT / "data" / "alanine_dipeptide" / "alanine_dipeptide_md.npz"
 SRC = Path(sys.argv[1]).expanduser() if len(sys.argv) > 1 else \
@@ -101,12 +104,17 @@ np.save(out / "values.npy", f_main.astype(np.float64))
 np.save(out / "scalars" / "density.npy", density)
 np.save(out / "scalars" / "free_energy.npy", neg_free)
 present = [s for s in STATES if s in set(label)]
+# what each distance means (peak profile): fitted to phi / psi; the two 1-4 distances of the
+# backbone angles get a note (phi = C(ACE)-N-CA-C(ALA), psi = N-CA-C-N(NME))
+meanings = backbone_meanings(P, names, phi, psi, ends={
+    "ACE:C-ALA:C": "the end atoms of phi (C-N-Cα-C)",
+    "ALA:N-NME:N": "the end atoms of psi (N-Cα-C-N)"})
 truth = {
     "name": "alanine_dipeptide", "dimensions": int(P.shape[1]), "num_points": n,
     "description": ("Alanine dipeptide shapes from molecular dynamics (OpenMM, implicit water, 300 K). Dimensions: the 45 "
                     "heavy-atom distances in angstrom. f: density of shapes (-log mean distance to the 15 nearest), "
                     "scaled to 0..1."),
-    "source": str(SRC), "dimension_names": names, "sample_ids": [f"frame {i * EVERY}" for i in range(n)],
+    "source": str(SRC), "dimension_names": names, "dimension_meanings": meanings, "sample_ids": [f"frame {i * EVERY}" for i in range(n)],
     "extrema": {"maxima": []},
     "point_classes": [{"name": "Ramachandran region", "names": present,
                        "values": [present.index(s) for s in label]}],

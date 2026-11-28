@@ -187,9 +187,15 @@ def write_coords(name: str, spec: dict) -> str | None:
         stored = np.asarray(json.loads(main_file.read_text())["data"]["values"])
         if stored.shape != np.shape(ds.values) or np.abs(stored - np.asarray(ds.values)).max() > 1e-3:
             raise SystemExit(f"{name}: the dataset no longer matches {main_file.name}; rebuild it first")
-    # optional, from truth.json: gene / feature names, and known labels of the points
+    # optional, from truth.json: gene / feature names, known labels of the points, what each
+    # dimension means, and extra per-point features (features.npy; all shown by the peak profile)
+    feats = None
+    if ds.truth.get("feature_names"):                 # per-point quantities that are not coordinates
+        F = np.load(ds.path / "features.npy")
+        feats = {name: F[:, j] for j, name in enumerate(ds.truth["feature_names"])}
     path = write_json(coords_document(ds.points, names=ds.truth.get("dimension_names"),
-                                      classes=ds.truth.get("point_classes")),
+                                      classes=ds.truth.get("point_classes"),
+                                      meanings=ds.truth.get("dimension_meanings"), features=feats),
                       OUT / f"{name}.coords.json")
     return path.name
 

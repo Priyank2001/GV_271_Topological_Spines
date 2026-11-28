@@ -186,3 +186,33 @@ def test_coords_document_round_trips_within_the_16_bit_step():
         coords_document(pts, names=["a"])
     with pytest.raises(ValueError):
         coords_document(np.array([[np.nan, 0.0]]))
+
+
+def test_coords_document_stores_dimension_meanings_and_rejects_bad_ones():
+    pts = np.arange(12.0).reshape(6, 2)
+    m = {"b": {"text": "tracks psi", "low": "helical", "high": "extended", "low_tag": "h", "source": "fit"}}
+    doc = json.loads(json.dumps(coords_document(pts, names=["a", "b"], meanings=m)))
+    assert "meaning" not in doc["axes"][0]
+    assert doc["axes"][1]["meaning"] == m["b"]
+    with pytest.raises(ValueError):
+        coords_document(pts, names=["a", "b"], meanings={"c": {"text": "x"}})      # unknown dimension
+    with pytest.raises(ValueError):
+        coords_document(pts, names=["a", "b"], meanings={"a": {"low": "x"}})       # no text
+    with pytest.raises(ValueError):
+        coords_document(pts, names=["a", "b"], meanings={"a": {"text": "x", "colour": "red"}})
+
+
+def test_coords_document_stores_features_beside_the_axes():
+    pts = np.arange(12.0).reshape(6, 2)
+    doc = json.loads(json.dumps(coords_document(
+        pts, names=["a", "b"], features={"CD79A": np.linspace(0, 5, 6)},
+        meanings={"CD79A": {"text": "marker gene of B cell", "high_tag": "B cell markers"}})))
+    assert doc["dimensions"] == 2 and len(doc["axes"]) == 2          # features are not dimensions
+    f = doc["features"][0]
+    assert f["name"] == "CD79A" and f["min"] == 0 and f["max"] == 5
+    assert f["meaning"]["high_tag"] == "B cell markers"
+    assert "features" not in coords_document(pts)
+    with pytest.raises(ValueError):
+        coords_document(pts, names=["a", "b"], features={"a": np.zeros(6)})   # clashes with a dimension
+    with pytest.raises(ValueError):
+        coords_document(pts, names=["a", "b"], features={"f": np.zeros(5)})   # wrong length

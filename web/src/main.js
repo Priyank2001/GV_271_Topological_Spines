@@ -13,7 +13,7 @@ import { DataView, clusterColor } from './dataView.js';
 import { VolumeView, RAMP, bandColor } from './volumeView.js';
 import { PersistencePlot, sliderToThreshold, thresholdToSlider } from './persistencePlot.js';
 import { ParallelView } from './parallelView.js';
-import { profileColumns, peakProfile, orderRows, PROFILE_BINS } from './profile.js';
+import { profileColumns, peakProfile, peakSaddleTop, orderRows, reading, peakReading, PROFILE_BINS, STRONG_D } from './profile.js';
 import { kmeans, dbscan, dbscanCost, agreement } from './cluster.js';
 
 const $ = (id) => document.getElementById(id);
@@ -42,7 +42,7 @@ const el = {
   colormap: $('colormap'), cmapReverse: $('cmapReverse'), cmapPreview: $('cmapPreview'),
   styleNote: $('styleNote'), discLegend: $('discLegend'), arcs: $('arcs'), relayout: $('relayout'), floor: $('floor'), height: $('height'), heightRows: $('heightRows'),
   panelH: $('panelH'), spineH: $('spineH'), tooltipH: $('tooltipH'), tipBox: $('tipBox'),
-  profile: $('profile'), profileShow: $('profileShow'), profileOrder: $('profileOrder'),
+  profile: $('profile'), profileShow: $('profileShow'), profileOrder: $('profileOrder'), profileAbove: $('profileAbove'),
   heightScale: $('heightScale'), heightScaleOut: $('heightScaleOut'), heightShape: $('heightShape'),
   toggleData: $('toggleData'), toggleSide: $('toggleSide'),
   colorLegend: $('colorLegend'), clTitle: $('clTitle'), clBar: $('clBar'), clFade: $('clFade'),
@@ -1657,13 +1657,18 @@ function renderProfile(node) {
   if (data === null) { el.profile.innerHTML = '<p class="muted">This file has no per-point regions to profile.</p>'; return; }
   if (data === 'loading') { el.profile.innerHTML = '<p class="muted">Loading the coordinates…</p>'; return; }
   if (prof.vis !== vis) { prof.vis = vis; prof.cache = new Map(); }
-  let p = prof.cache.get(peak.index);
-  if (!p) { p = peakProfile(prof.cols, doc, vis, peak.index); prof.cache.set(peak.index, p); }
+  // "only above its saddle": the region's points above the peak's highest saddle (this peak's own part)
+  const aboveOn = Boolean(el.profileAbove?.checked);
+  const top = aboveOn ? peakSaddleTop(doc, vis, peak.index) : null;
+  const key = `${peak.index}|${top ?? ''}`;
+  let p = prof.cache.get(key);
+  if (!p) { p = peakProfile(prof.cols, doc, vis, peak.index, { above: top }); prof.cache.set(key, p); }
 
   const show = el.profileShow?.value ?? '8';
   const rows = orderRows(p.rows, { sort: el.profileOrder?.checked ? 'order' : 'distinctive',
                                    limit: show === 'all' ? Infinity : Number(show) });
   const dims = p.rows.filter((r) => r.kind !== 'value').length;
+  const nFeat = p.rows.filter((r) => r.kind === 'feature').length;
   const pk = doc.peaks[peak.docId];
   // the peaks it is linked to, through which saddles (highest pass first)
   const links = [];
@@ -1678,23 +1683,38 @@ function renderProfile(node) {
     ? links.slice(0, 5).map(([id, v]) => `peak ${id} at ${fmt(v, 3)}`).join(', ') + (links.length > 5 ? `, +${links.length - 5} more` : '')
     : 'none';
   const absorbed = Array.from(vis.owner).filter((o) => o === peak.index).length - 1;
+  // what the strongest dimensions with a known meaning say about this region (all dimensions, not only the shown ones)
+  const hasMeanings = p.rows.some((r) => r.meaning);
+  const tags = hasMeanings ? peakReading(p.rows) : [];
+  const reads = !hasMeanings ? ''
+    : `<br><span class="preads">reads as: <b>${tags.length ? tags.map(esc).join(' · ') : 'no clear signature'}</b></span>`;
   const sum = `<p class="psum"><b>Peak ${peak.docId}</b> · value <b>${fmt(pk.value, 3)}</b>` +
-    (isSimplifiable(doc) && pk.persistence !== null ? ` · persistence <b>${fmt(pk.persistence, 3)}</b>` : '') +
-    `<br>${count(p.n)} points (${pct(p.n, p.total)})` + (absorbed > 0 ? ` · absorbed ${absorbed} smaller peak${absorbed > 1 ? 's' : ''}` : '') +
+    (isSimplifiable(doc) && pk.persistence !== null ? ` · persistence <b>${fmt(pk.persistence, 3)}</b>` : '') + reads +
+    `<br>${count(p.n)} point${p.n === 1 ? '' : 's'} (${pct(p.n, p.total)})` +
+    (top !== null ? ` above its saddle (f &gt; ${fmt(top, 3)})` + (p.n < 3 ? ` · <span class="pnarrow">${p.n === 1 ? 'a single point' : 'only ' + p.n + ' points'}, not a group</span>` : '')
+      : aboveOn ? ' (no saddle shown: all of its region)' : '') + (absorbed > 0 ? ` · absorbed ${absorbed} smaller peak${absorbed > 1 ? 's' : ''}` : '') +
     `<br>linked to: ${linkText}` +
-    (dims > rows.length - 1 ? `<br>showing ${rows.length - 1} of ${dims} dimensions` : '') +
+    (dims > rows.length - 1 ? `<br>showing ${rows.length - 1} of ${dims} ` +
+      (nFeat ? `rows (${dims - nFeat} dimensions, ${nFeat} features)` : 'dimensions') : '') +
     (prof.note ? `<br>${esc(prof.note)}` : '') + '</p>';
   const body = rows.map((r) => {
-    const strong = Math.abs(r.d) >= 0.8;
-    const narrow = r.spread < 0.5 ? ' <span class="pnarrow">narrow</span>' : '';
+    const strong = Math.abs(r.d) >= STRONG_D;
+    const narrow = r.spread < 0.5 && p.n >= 5 ? ' <span class="pnarrow">narrow</span>' : '';
+    // the dimension's meaning; when the region sits clearly low or high on it, what that end stands for
+    const x = reading(r);
+    const mean = r.meaning
+      ? `<span class="pmean"><span class="pfull">${esc(r.label)}</span> ${esc(r.meaning.text)}` +
+        (x ? ` · ${x.side === 'low' ? 'low' : 'high'} here: <b>${esc(x.text)}</b>` : '') + '</span>'
+      : '';
     return `<div class="prow"><span class="pname" title="${esc(r.label)}">${esc(r.label)}</span>${profileSvg(r)}` +
       `<span class="pstat"><span>median ${fz(r.median, r)} <span class="prange">(${fz(r.q05, r)} to ${fz(r.q95, r)})</span></span>` +
-      `<span><span class="pd${strong ? ' strong' : ''}">d ${r.d >= 0 ? '+' : ''}${r.d.toFixed(2)}</span>${narrow}</span></span></div>`;
+      `<span><span class="pd${strong ? ' strong' : ''}">d ${r.d >= 0 ? '+' : ''}${r.d.toFixed(2)}</span>${narrow}</span></span>${mean}</div>`;
   }).join('');
   el.profile.innerHTML = sum + body;
 }
 el.profileShow?.addEventListener('change', () => renderProfile(prof.last));
 el.profileOrder?.addEventListener('change', () => renderProfile(prof.last));
+el.profileAbove?.addEventListener('change', () => renderProfile(prof.last));
 
 // ---- Scatter mode: two chosen dimensions against each other ------------------
 // Like the scatterplot in NDDAV (and the thesis built on it): any two original dimensions of the
@@ -1929,7 +1949,7 @@ async function runClustering() {
     for (let i = 0; i < n; i++) { xs[i] = (dataView.xy[2 * i] + 1) / 2; ys[i] = (dataView.xy[2 * i + 1] + 1) / 2; }
     cols = [xs, ys]; where = 'the 2D view';
   } else {
-    cols = prof.cols.filter((c) => c.kind !== 'value').map((c) => c.v);
+    cols = prof.cols.filter((c) => c.kind === 'coord').map((c) => c.v);   // coordinates only, not features
     where = `${cols.length} dimension${cols.length === 1 ? '' : 's'}`;
   }
   const method = el.clMethod.value;

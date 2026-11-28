@@ -391,13 +391,17 @@
           </select>
         </label>
         <label class="check"><input id="profileOrder" type="checkbox"> original order</label>
+        <label class="check" title="Profile only the region's points above the peak's highest saddle: the part that is this peak's alone, not the low ground that drains to it"><input id="profileAbove" type="checkbox"> only above its saddle</label>
       </div>
       <p class="caption" id="profileNote">What sets a peak's region apart. For the selected (or hovered) peak, every
         dimension of the data (and the value f) gets a small histogram: <b class="blue">blue</b>, the points of this
         peak's region; grey, all points. On the right, the region's median and its 5&ndash;95&nbsp;% range, and
-        <i>d</i>: how far the region's mean sits from the mean of all points, in standard deviations of all points
+        <i>d</i>: how far the region's mean sits from the mean of all other points, in standard deviations of all points
         (an effect size: around 0.2 small, 0.8 large). Dimensions are sorted by |<i>d</i>|, so the ones that
-        characterise this peak come first; "narrow" marks a region much more concentrated than the data.</p>
+        characterise this peak come first; "narrow" marks a region much more concentrated than the data.
+        When the data says what a dimension stands for (e.g. a distance that tracks a backbone angle), that meaning
+        is shown under the row, and for |<i>d</i>| &ge; 0.8 also what this peak's side of it means; "reads as" sums
+        up the strongest of these.</p>
       <div id="profile"><p class="muted">Select a peak to see what sets its region apart.</p></div>
       </details>
 

@@ -24,7 +24,11 @@ How the point cloud is made (the standard single-cell recipe)
     least 3 cells; counts scaled to 10,000 per cell, log(1 + x);
   * the 2,000 most variable genes (normalised dispersion), standardised, clipped at 10;
   * points: the first 20 principal components (named by their strongest genes), where the
-    kNN graph (k = 15) is built, as in every single-cell neighbourhood graph;
+    kNN graph (k = 15) is built, as in every single-cell neighbourhood graph; what each
+    component means (peak profile): its 30 strongest genes on each side, named by the cell
+    type whose marker genes are among them (pipeline/dimension_meaning.py); plus, as features
+    (not coordinates), each cell's expression of the marker genes, from which the profile reads
+    cell types directly;
   * f: density, -log of the mean distance to the 15 nearest cells in the first 10 principal
     components, scaled to 0..1, not smoothed. Peaks: the common cell states; saddles: how two
     cell types grade into each other; persistence: how distinct a cell type is.
@@ -45,6 +49,8 @@ if "def classes_name" not in (ROOT / "web" / "build_data.py").read_text():
 sys.path.insert(0, str(ROOT))
 from pipeline.neighbor_graph import knn_graph  # noqa: E402
 from pipeline.extremum_graph import extremum_graph  # noqa: E402
+from pipeline.dimension_meaning import (PBMC_MARKERS, PBMC_MARKER_SOURCE, loading_meanings,  # noqa: E402
+                                        marker_feature_meanings)
 
 _IN_REPO = ROOT / "data" / "pbmc3k_types" / "pbmc3k_counts.npz"
 SRC = Path(sys.argv[1]).expanduser() if len(sys.argv) > 1 else \
@@ -93,6 +99,16 @@ for i in range(N_PC):
     w = Vt[i]
     hi, lo = genes[hvg][np.argmax(w)], genes[hvg][np.argmin(w)]
     pc_names.append(f"PC{i + 1} ({hi}+ / {lo}-)")
+# what each component means (peak profile): its strongest genes on each side, named by marker genes
+pc_meanings = loading_meanings(Vt[:N_PC], genes[hvg], pc_names, PBMC_MARKERS, PBMC_MARKER_SOURCE)
+# marker genes as features (not coordinates): each cell's log-normalised expression, the direct
+# evidence the peak profile reads cell types from (a PC position is only a contrast)
+gene_index = {str(g): j for j, g in enumerate(genes)}
+marker_genes = [g for gs in PBMC_MARKERS.values() for g in gs if g in gene_index]
+features = X[:, [gene_index[g] for g in marker_genes]].astype(np.float32)
+feature_meanings = marker_feature_meanings(
+    marker_genes, PBMC_MARKERS, "marker genes: Seurat PBMC 3k tutorial, plus standard lineage genes")
+print(f"{len(marker_genes)} marker genes as features")
 
 # ---- 3. f: density ----------------------------------------------------------------------------
 Q = PC[:, :DENSITY_PC]
@@ -108,12 +124,13 @@ out = ROOT / "generator" / "datasets" / "pbmc3k_types"
 out.mkdir(parents=True, exist_ok=True)
 np.save(out / "points.npy", P)
 np.save(out / "values.npy", f.astype(np.float64))
+np.save(out / "features.npy", features)
 truth = {
     "name": "pbmc3k_types", "dimensions": N_PC, "num_points": int(P.shape[0]),
     "description": ("10x PBMC 3k blood cells after the standard single-cell recipe; points: the first 20 principal "
                     "components of the 2,000 most variable genes; f: density (-log mean distance to the 15 nearest "
                     "cells in the first 10 components), scaled to 0..1."),
-    "source": str(SRC), "dimension_names": pc_names, "sample_ids": [str(c) for c in cells],
+    "source": str(SRC), "dimension_names": pc_names, "dimension_meanings": {**pc_meanings, **feature_meanings}, "feature_names": marker_genes, "sample_ids": [str(c) for c in cells],
     "extrema": {"maxima": []},
     "point_classes": [{"name": "Cell type (reference)", "names": names,
                        "values": [names.index(t) if t in names else -1 for t in cell_type]}],

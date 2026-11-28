@@ -213,8 +213,12 @@ def embed_points(points: np.ndarray, method: str, seed: int = 0) -> np.ndarray:
     return make_reducer(method, **kwargs).fit_transform(points)
 
 
+MEANING_KEYS = ("text", "low", "high", "low_tag", "high_tag", "source")
+
+
 def coords_document(points: np.ndarray, names: Optional[list] = None,
-                    classes: Optional[dict] = None) -> dict:
+                    classes: Optional[dict] = None, meanings: Optional[dict] = None,
+                    features: Optional[dict] = None) -> dict:
     """Original coordinates of a point cloud for the viewer's parallel coordinates
     (written next to the main file as ``<name>.coords.json`` and loaded only when
     that mode is opened, so the main file stays small).
@@ -228,6 +232,16 @@ def coords_document(points: np.ndarray, names: Optional[list] = None,
     "values": [int per point, -1 unknown]}`` (e.g. tumour / normal), or a list of such sets
     (e.g. ER status, grade, metastasis), offered by the viewer's Clustering section as
     "known labels" to set beside the peak regions.
+
+    ``meanings``: optional ``{axis name: {"text": ..., "low": ..., "high": ..., "low_tag": ...,
+    "high_tag": ..., "source": ...}}`` (strings; only ``text`` is required), what each dimension
+    stands for (see ``pipeline/dimension_meaning.py``). Stored as the axis's ``meaning`` and shown
+    by the viewer's peak profile next to the numbers.
+
+    ``features``: optional ``{name: values (N,)}``, per-point quantities that are not coordinates
+    (e.g. the expression of marker genes when the coordinates are principal components). Stored
+    as ``features`` with the same encoding as the axes; the peak profile shows them as extra rows
+    (they are not used for the graph, the layout or clustering). ``meanings`` may describe them too.
     """
     import base64
 
@@ -240,16 +254,37 @@ def coords_document(points: np.ndarray, names: Optional[list] = None,
     names = list(names) if names is not None else [f"x{j + 1}" for j in range(d)]
     if len(names) != d:
         raise ValueError(f"{len(names)} names for {d} dimensions")
-    axes = []
-    for j in range(d):
-        col = points[:, j]
+    meanings = dict(meanings or {})
+    features = dict(features or {})
+    clash = sorted(set(features) & set(names))
+    if clash:
+        raise ValueError(f"features with the same name as a dimension: {clash[:5]}")
+    unknown = sorted(set(meanings) - set(names) - set(features))
+    if unknown:
+        raise ValueError(f"meanings for unknown dimensions: {unknown[:5]}")
+    for key, m in meanings.items():
+        if not isinstance(m, dict) or not isinstance(m.get("text"), str) or not m["text"]:
+            raise ValueError(f"meaning of {key!r} needs a non-empty 'text'")
+        bad = [k for k, v in m.items() if k not in MEANING_KEYS or not isinstance(v, str)]
+        if bad:
+            raise ValueError(f"meaning of {key!r}: unknown or non-string fields {bad}")
+    def encode(name, col):
+        col = np.asarray(col, dtype=np.float64)
+        if col.shape != (n,) or not np.isfinite(col).all():
+            raise ValueError(f"{name!r} needs {n} finite values")
         lo, hi = float(col.min()), float(col.max())
         u = np.zeros(n) if hi == lo else (col - lo) / (hi - lo)
         q = np.round(u * 65535).astype("<u2")
-        axes.append({"name": names[j], "min": lo, "max": hi,
-                     "data": base64.b64encode(q.tobytes()).decode("ascii")})
+        a = {"name": name, "min": lo, "max": hi, "data": base64.b64encode(q.tobytes()).decode("ascii")}
+        if name in meanings:
+            a["meaning"] = {k: meanings[name][k] for k in MEANING_KEYS if k in meanings[name]}
+        return a
+
+    axes = [encode(names[j], points[:, j]) for j in range(d)]
     doc = {"version": 1, "num_points": int(n), "dimensions": int(d),
            "encoding": "uint16-base64", "axes": axes}
+    if features:
+        doc["features"] = [encode(str(k), v) for k, v in features.items()]
     if classes:
         sets = []
         for c in (classes if isinstance(classes, (list, tuple)) else [classes]):

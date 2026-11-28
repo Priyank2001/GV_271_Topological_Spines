@@ -25,6 +25,7 @@ The point cloud
 from __future__ import annotations
 
 import json
+import re
 import sys
 import urllib.request
 import zipfile
@@ -35,6 +36,8 @@ import numpy as np
 ROOT = Path.cwd()
 if not (ROOT / "web" / "build_data.py").exists():
     sys.exit("run this from the repo root (the folder that has web/build_data.py)")
+sys.path.insert(0, str(ROOT))
+from pipeline.dimension_meaning import described_meanings  # noqa: E402
 
 URL = "http://archive.ics.uci.edu/static/public/183/communities+and+crime.zip"
 RAW_DIR = ROOT / "data" / "communities_crime"
@@ -102,6 +105,21 @@ X = np.where(np.isnan(X), np.nanmean(X, axis=0), X)
 print(f"{len(names)} dimensions; dropped {len(dropped)} police attributes "
       f"(missing for most communities); filled {filled} missing value(s) with the column mean")
 
+# what each attribute means (peak profile), from the description lines of communities.names:
+#   "-- PctKids2Par: percentage of kids in family housing with two parents (numeric - decimal)"
+descriptions = {}
+for line in names_txt.splitlines():
+    m = re.match(r"--\s*([A-Za-z0-9]+):\s*(.*)", line)
+    if m and m.group(1) in col:
+        text = m.group(2)
+        cut = text.rfind("(numeric")
+        descriptions[m.group(1)] = (text[:cut] if cut > 0 else text).strip().rstrip(":").strip()
+meanings = described_meanings(descriptions, names, source="UCI communities.names (Redmond 2009)",
+                              scale="UCI 0-1 scaled")
+missing = [c for c in names if c not in meanings]
+if missing:
+    print(f"no description for {missing}")
+
 # ---- 3. f: violent crime rate ---------------------------------------------------------
 f = numeric(TARGET)
 if np.isnan(f).any():
@@ -138,6 +156,7 @@ truth = {
     "source": URL,
     "scalar": TARGET,
     "dimension_names": names,
+    "dimension_meanings": meanings,
     "dropped_attributes": dropped,
     "sample_ids": sample_ids,
     "fold": [int(r[col["fold"]]) for r in rows],
