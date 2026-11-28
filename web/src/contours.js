@@ -23,6 +23,10 @@
 //   c < f(s)  ->  a fat shape that surrounds the whole link (contours below);
 //   c > f(s)  ->  a teardrop that ends where f(p) = c (contours above).
 //
+// Isovalues thin out critical values (sharedLevels), so f(s) is often not drawn. The drawn level just
+// above f(s) then takes its place (critLevel below): its lobe runs to the saddle and pinches to a point
+// there (f runs from the peak's top to c along the lobe), instead of stopping short of it.
+//
 // Each lobe uses its own D(u), so the two lobes of a link may have different
 // widths at the saddle; the circle there joins them, as in the paper's Fig. 7.
 // ``o.exponent`` = 0.5 gives radius ~ sqrt(V) (area ~ V) instead; 1 is the paper.
@@ -298,6 +302,20 @@ export function buildContours(doc, vis, h, peakXY, saddleXY, o) {
     levels.splice(0, levels.length, ...fine);
   }
 
+  // Paper shape: the drawn level just above a saddle's value is taken as that saddle's own contour
+  // (c = f(s), the figure-eight). The value itself is often not drawn: sharedLevels merges values
+  // closer than the gap, and the thinning may drop more, so the links to such a saddle would pinch
+  // off short of it. This level is drawn with its lobe running all the way to the saddle.
+  const critLevel = new Map();
+  if (!nddav && !fig1Shape) {
+    for (const sid of vis.saddles) {
+      const fs = doc.saddles[sid].value;
+      let best = Infinity;
+      for (const c of levels) if (c > fs && c < best) best = c;
+      critLevel.set(sid, best);
+    }
+  }
+
   // The path of each lobe, from the peak to the saddle, with its arc length
   // (0 at the peak, 1 at the saddle) at every vertex. Computed once per lobe.
   const lobes = Array.from({ length: P }, (_, i) => inc[i].map((sid) => {
@@ -414,7 +432,7 @@ export function buildContours(doc, vis, h, peakXY, saddleXY, o) {
           if (s.value >= top || total < 1e-9) continue;
           // 'fig1': levels closer than the gap were merged into one (the highest), so a saddle that
           // far below a level still counts as on it (10 near-equal saddles all get their pinch, not one)
-          const onLevel = fig1Shape && c > s.value && c - s.value <= levelTol;
+          const onLevel = fig1Shape ? c > s.value && c - s.value <= levelTol : critLevel.get(sid) === c;
           if (nddav && c > s.value && !onLevel) continue;   // above the saddle: only the peak's circle
           const tEnd = c > s.value && !onLevel ? Math.min(1, (top - c) / (top - s.value)) : 1;
           let rad;
@@ -423,7 +441,8 @@ export function buildContours(doc, vis, h, peakXY, saddleXY, o) {
             rad = (tt) => r0 + (rS - r0) * tt;
           } else {
             rad = (tt) => {
-              const f = top + (s.value - top) * tt;
+              // on its own level the lobe runs from the peak's top down to c, so it pinches to 0 at the saddle
+              const f = onLevel ? top + (c - top) * tt : top + (s.value - top) * tt;
               return size(volumeBetween(h, i, Math.min(c, f), Math.max(c, f)));
             };
           }
