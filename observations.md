@@ -6,6 +6,51 @@ and what is still open.
 
 ---
 
+## 2026-11-29 — Underfit / good / overfit: overfitting pinches the basin; the local Hessian says the opposite
+
+**What we did.** `python3 -m landscape.sharpness_study train|sample|analyse|plot|export`
+(`landscape/sharpness_study.py`, figures `landscape/plot_sharpness.py`; report
+`comparison/results/loss_landscape_sharpness.md`; viewer entry `loss_sharpness_mnist`). One network per task on a
+small training set with 15% wrong labels, plain SGD (momentum 0.9, constant lr, no weight decay) far past
+memorising them; checkpoints underfit (val loss 25% of the way down), good (lowest val loss), overfit (last epoch).
+Tasks: MNIST MLP 784-64-64-10 (2,000 images; hero), MNIST logistic regression (convex), sklearn digits MLP, PBMC 3k
+cell-type MLP (30 PCs), and a control: MNIST with clean labels. f_train (noisy training CE) and f_test (clean test
+CE) on the same points of Li et al.'s filter-normalised plane (same seed per stage) and of the plane of the top-2
+eigenvectors of D H D. One shared value range and 20 shared isovalues per task, everywhere. Lanczos λ_max;
+INT8 / INT4 per-tensor quantisation, filter-wise weight noise, Gaussian input noise. All of it runs in ~5 min on the CPU.
+
+**What we saw.**
+- One peak, no saddle in every landscape (kNN and PL grid agree, 30/30): topology cannot tell the stages apart;
+  the spine's nested contours (peak height + area inside each contour) can.
+- MNIST, share of the plane within +0.1 of the lowest loss: train 30% → 16% → 9.6%, test 26% → 16% → 2.5%
+  (train peak L 1.74 → 0.63 → 0.0004; best test L 1.62 → 0.50 → 1.15). Train ≈ test at the good checkpoint only.
+- Good → overfit the train basin narrows in 4/4 tasks, in the random plane AND the Hessian plane, including the
+  convex logistic regression (55% → 2.8%): no non-convexity needed. Accuracy drops grow under weight noise, INT4 and
+  input noise in 4/4 (input noise: 8.3–18.2 pt at overfit vs 2.3–7.5 pt at good). INT8: |drop| ≤ 0.6 pt at every stage.
+- **λ_max falls at overfit** in 3/4 tasks (MNIST 17.1 → 0.68; filter-normalised D H D: 2/4). Saturated softmax:
+  the Hessian ∝ p(1−p) vanishes at near-zero CE. The mean rise of L_train under weight noise of radius σ crosses
+  over: flatter at σ = 0.05 (MNIST, digits), steeper at σ = 0.4 (4/4). The overfit minimum is a flat-bottomed funnel.
+- Clean-label control (same images, same 300 epochs): the basin does NOT narrow (16.8% → 20.7%), noise drops stay
+  small (σ 0.2: 0.5 vs 2.4 pt; input 1.5 vs 8.3 pt), test acc stays 90.8% — but its test loss still rises
+  0.35 → 0.62 (over-confidence). The pinching comes from memorised wrong labels, not training time (this answers the
+  step-4 worry that sharpening just tracks epochs).
+
+**Pitfalls.** (1) Don't call an overfit cross-entropy model "sharp" by λ_max: it is the flattest by that measure;
+say which sharpness is meant (finite loss offset / finite radius). (2) Relative widths (L ≤ 2 L_min) are meaningless as
+L_min → 0; use additive offsets. (3) The viewer rescaled every scalar function to its own 0..1 in two places
+(`comparison/variants.py::scalar_values`, `comparison/viewer_export.py::variant_document`) on top of the per-dataset
+0..1 of `make_dataset`; `truth.json` `fixed_value_range` now keeps one range for all functions of a field (used by
+`loss_sharpness_mnist` only; other entries unchanged). (4) `web/build_data.py` re-sorts `index.json` by `ENTRIES`;
+the curated demo order was restored by hand and the new entry appended. (5) Early-stopped checkpoints are not minima
+(|grad| up to 1.2): widths are measured from the box's lowest loss, which can sit off the network. (6) The Hessian plane
+needs a 10x smaller box (±0.1), else the loss reaches thousands. (7) Underfit PBMC is a plateau (width 100%): read width
+together with peak height.
+
+**Open.** Several seeds and random planes per stage; SAM / weight decay as a "flat" alternative to early stopping;
+the 3-D Sobol view of the stages.
+
+---
+
 ## 2026-11-29 — MNIST: a random network's landscape has one basin, at the uniform guess; trained ones have one per network
 
 **What we did.** `python3 -m landscape.mnist_study train|sample|analyse|plot|export` (`landscape/mnist_study.py`,

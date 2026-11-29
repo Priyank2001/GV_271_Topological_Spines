@@ -27,3 +27,6 @@ data/loss_landscape/
 data/domainnet/
 # MNIST (torchvision downloads it again: landscape/mnist.py)
 data/mnist/
+
+# Temporary reference files
+temp/

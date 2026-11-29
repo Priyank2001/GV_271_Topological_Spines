@@ -19,6 +19,9 @@ Modules (each has one job; they meet only through the small types below):
     accuracy.py   step 2: scattered kNN extremum graph vs a dense PL grid (``python3 -m landscape.accuracy``)
     mnist_study.py  random vs trained MNIST MLP: Li planes, subspaces, init -> trained plane
                     (``python3 -m landscape.mnist_study all``)
+    sharpness_study.py  underfit / good / overfit networks (15% wrong labels): basin width on one fixed scale,
+                    Hessian, quantisation / noise stress tests, 4 tasks + a clean-label control
+                    (``python3 -m landscape.sharpness_study all``; figures: ``plot_sharpness.py``)
 
 Files: trained models and sampled landscapes go to ``data/loss_landscape/`` (ignored by git);
 viewer datasets to ``generator/datasets/<name>/``; results to ``comparison/results/``.

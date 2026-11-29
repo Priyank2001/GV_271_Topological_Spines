@@ -429,6 +429,8 @@ def build_document(dataset: Optional[str] = None, volume: Optional[str] = None, 
         raw = extremum_graph(values, knn_graph(ds.points, k))
         coords = np.asarray(ds.points)
         meta = {"name": ds.name, "kind": "points", "dimensions": int(ds.dimensions), "k": k}
+        if ds.truth.get("fixed_value_range"):     # one range shared by all functions of the field
+            meta["value_range"] = [float(x) for x in ds.truth["fixed_value_range"]]
         embeddings = {}
         for name in ([embed] if isinstance(embed, str) else embed or []):
             embeddings[name] = embed_points(coords, name)

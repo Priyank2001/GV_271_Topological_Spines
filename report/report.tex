@@ -1,6 +1,6 @@
 % E0 271 course project report. Compile with:  pdflatex report.tex   (run twice)
 \documentclass[10pt,a4paper,twocolumn]{article}
-\usepackage[a4paper,margin=1.15cm,columnsep=0.5cm]{geometry}
+\usepackage[a4paper,margin=1.1cm,columnsep=0.45cm]{geometry}
 \usepackage[T1]{fontenc}
 \usepackage{mathptmx}
 \usepackage{microtype}
@@ -20,7 +20,7 @@
 
 \twocolumn[{
 \begin{center}
-  {\large\bfseries Web-Based Exploration of Extremum Graphs using Topological Spines}\\[3pt]
+  {\large\bfseries Web-Based Exploration of Extremum Graphs using Topological Spines}\\[2pt]
   Yashi Agrawal \quad Priyank\\[1pt]
   {\small E0 271 Graphics and Visualization, Indian Institute of Science, Bangalore \quad November 2026}
 \end{center}
@@ -28,118 +28,119 @@
 }]
 
 \section{Problem statement}
-A CT volume, the density of single-cell expression profiles and a neural network's loss over its
-weights are all scalar fields best understood through their peaks and the saddles that connect
-them: the \emph{extremum graph}. Volume rendering shows this structure only for 3-D grids, where
-outer parts hide inner ones, and point samples in tens of dimensions have no direct picture at all.
-Topological spines~[1] draw the extremum graph as a planar map whose nested contours encode the
-value and size of each peak's region. Our goal was a browser-based tool that (i)~computes the
-extremum graph of volumes and high-dimensional point clouds correctly and quickly, (ii)~renders it
-as a spine in WebGL with persistence-based simplification, and (iii)~links the spine to views of
-the data, so that a user can see what each peak is and how robust it is.
+Scalar fields---from 3-D CT volumes to single-cell expression densities and neural-network loss
+landscapes---are naturally summarised by their peaks and connecting saddles, the \emph{extremum
+graph}. Direct volume rendering suffers from occlusion and applies only to 3-D grids, while
+high-dimensional point clouds admit no direct spatial picture. Topological spines~[1] embed the
+extremum graph as a planar map whose nested contours encode peak height and basin size. Our goal
+was a browser tool that (i)~computes extremum graphs of volumes and high-dimensional point clouds
+accurately and fast, (ii)~renders interactive WebGL spines with persistence simplification, and
+(iii)~links them to domain views to inspect each peak's meaning and robustness.
 
 \section{Related work}
 {\footnotesize
-\begin{enumerate}[label={[\arabic*]},leftmargin=1.9em,labelsep=0.3em]
+\begin{enumerate}[label={[\arabic*]},leftmargin=1.8em,labelsep=0.3em]
 \item C.~Correa, P.~Lindstrom, P.-T.~Bremer. Topological spines: A structure-preserving visual
   representation of scalar fields. \emph{IEEE TVCG} 17(12):1842--1851, 2011.
 \item A.~Ande, V.~Subhash, V.~Natarajan. TACHYON: Efficient shared memory parallel computation of
-  extremum graphs. \emph{Computer Graphics Forum} 42(6):e14784, 2023.
+  extremum graphs. \emph{Comput.\ Graph.\ Forum} 42(6):e14784, 2023.
 \item J.~Tierny, G.~Favelier, J.~A.~Levine, C.~Gueunet, M.~Michaux. The Topology ToolKit.
   \emph{IEEE TVCG} 24(1):832--842, 2018.
-\item BuptCIAGroup. AnyEG: extremum graph computation on arbitrary grids (CUDA/TTK).
+\item BuptCIAGroup. AnyEG: Fast extremum graph computation for arbitrary grids (CUDA/TTK).
   \url{https://github.com/BuptCIAGroup/AnyEG}, commit 08068c2.
 \item LLNL. NDDAV: N-dimensional data analysis and visualization.
   \url{https://github.com/LLNL/NDDAV}.
 \item E.~R.~Gansner, Y.~Koren, S.~North. Graph drawing by stress majorization. In \emph{Graph
   Drawing (GD 2004)}, LNCS 3383, pp.~239--250, Springer, 2004.
 \item G.~Singh, F.~M\'emoli, G.~Carlsson. Topological methods for the analysis of high
-  dimensional data sets and 3D object recognition. In \emph{Eurographics Symp.\ on Point-Based
-  Graphics}, pp.~91--100, 2007.
+  dimensional data sets and 3D object recognition. In \emph{Eurographics SPBG}, pp.~91--100, 2007.
 \item H.~Li, Z.~Xu, G.~Taylor, C.~Studer, T.~Goldstein. Visualizing the loss landscape of neural
-  nets. In \emph{NeurIPS}, 2018.
-\item C.~Geniesse et al. Visualizing loss functions as topological landscape profiles.
-  NeurIPS 2024 Workshop (SGNR); arXiv:2411.12136.
+  nets. In \emph{NeurIPS}, pp.~6389--6399, 2018.
+\item C.~Geniesse, J.~Chen, T.~Xie, G.~Shi, Y.~Yang, D.~Morozov, T.~Perciano, M.~W.~Mahoney,
+  R.~Maciejewski, G.~H.~Weber. Visualizing loss functions as topological landscape profiles.
+  \emph{NeurIPS SGNR}, arXiv:2411.12136, 2024.
 \end{enumerate}}
 
 \section{Work completed}
 \begin{itemize}
-\item \textbf{Extremum graph} on any neighbour graph: kNN for point clouds in any dimension, and
-  TTK's 14-neighbour grid~[3] for volumes. It computes steepest-ascent regions, PL saddles
-  (AnyEG's upper-link test), persistence, the paper's thresholds $p_{lo}$/$p_{hi}$, and the
-  saturated persistence $p^*$, computed exactly. NumPy and GPU (PyTorch) backends give
-  bit-identical output.
-\item \textbf{AnyEG reproduced}~[4]: its CUDA kernels built outside TTK, an exact PyTorch port
-  (27/27 cases), and a comparison on yardsticks that favour neither method (merge tree, PL
-  validity).
-\item \textbf{Spine layout}: PCA, then stress majorisation~[6] on data-space distances. After
-  simplification the remaining nodes are laid out again in the browser.
-\item \textbf{Three.js viewer}: four spine styles (NDDAV contours~[5], the paper's Minkowski-sum
-  contours, the paper's Fig.~1 bands, discs-and-lines) and a 3-D height mode; a persistence plot
-  for $p_{lo}$ and $p_{hi}$. \emph{Linked views}: ray-cast volume rendering with per-region colour
-  and picking, a scatterplot (PCA, Isomap, t-SNE or raw axes) with brushing, and WebGL parallel
-  coordinates. \emph{Analysis}: compare mode (two methods side by side), a peak profile
-  (per-dimension effect sizes and meanings), and KMeans/DBSCAN agreement with the peaks (ARI).
-\item \textbf{Data} (20 sets in the viewer). Synthetic fields with known answers: Ackley in 2--5-D,
-  rings in 2/3/10-D, the paper's volcano, a 10-peak monkey saddle. Six Open SciVis volumes. Real
-  data: PBMC~3k scRNA-seq, alanine-dipeptide MD, breast-cancer cohorts, UCI Communities \& Crime,
-  CIFAR-10 CNN loss landscapes~[8,9].
-\item \textbf{Verification}: a written correctness proof checked by brute-force tests; 512 Python
-  and 87 JavaScript tests.
-\item \emph{Not done}: crossing minimisation and the spine-anchored scatterplot (items 5--6).
+\item \textbf{Extremum graph} on any neighbour graph: kNN (any dimension) and TTK's 14-neighbour
+  grid~[3] (volumes). Computes steepest-ascent basins, PL saddles (AnyEG's upper-link test),
+  persistence, thresholds $p_{lo}$/$p_{hi}$, and exact saturated persistence $p^*$, with
+  bit-identical NumPy and GPU (PyTorch) backends.
+\item \textbf{AnyEG reproduced}~[4]: standalone CUDA build outside TTK, exact PyTorch port
+  (27/27 cases), and neutral comparison (merge tree, PL validity).
+\item \textbf{Spine layout}: PCA followed by stress majorisation~[6] on data-space distances, with
+  in-browser re-layout after simplification.
+\item \textbf{Three.js viewer}: four spine styles (NDDAV~[5], Minkowski-sum~[1], Fig.~1 bands~[1],
+  discs-and-lines), 3-D height mode, and $p_{lo}$/$p_{hi}$ persistence plot. \emph{Linked views}:
+  ray-cast volume renderer with per-region picking, scatterplot (PCA, Isomap, t-SNE, raw axes)
+  with brushing, \textbf{PCA 3D} surface view (PCs/raw axes on floor, $f$ as height), and WebGL
+  parallel coordinates. \emph{Analysis}: compare mode, peak profile (dimension effect sizes and
+  meanings), and KMeans/DBSCAN ARI.
+\item \textbf{Datasets \& studies} (25 built; 6 curated for demo): Ackley (2--5-D), rings
+  (2/3/10-D), volcano, 10-peak monkey saddle; 6 Open SciVis volumes; PBMC~3k scRNA-seq,
+  alanine-dipeptide MD, breast cancer, UCI Communities \& Crime, Mapper~[7] comparison;
+  CIFAR-10 CNN and MNIST MLP loss landscapes~[8,9].
+\item \textbf{Verification}: written correctness proof with brute-force checks; 512 Python and 87
+  JS tests.
+\item \emph{Not done}: crossing minimisation and spine-anchored scatterplot.
 \end{itemize}
 
 \section{Results and evaluation}
 {\footnotesize
-\begin{tabularx}{\columnwidth}{@{}>{\raggedright\arraybackslash}p{2.2cm}X@{}}
+\begin{tabularx}{\columnwidth}{@{}>{\raggedright\arraybackslash}p{2.1cm}X@{}}
 \toprule
 Test & Result \\
 \midrule
-Ackley, grids, $d{=}2$--$5$ ([1], Fig.~13a) & $3^d$ peaks, all at the lattice points; all
-  12/54/216/810 lattice links found. In 3-D any $p_{hi}\in[0.12,0.21]$ leaves exactly the 54 true
-  links. \\
-Ackley, kNN & Correct peaks for $k\ge6$ (2-D, 3-D) and $k\ge15$ (4-D). \\
-Rings, kNN & Exact 6-cycle for $k$ = 10--40 (2-D), 12--40 (3-D), 20--80 (10-D). \\
-Volcano ([1], Fig.~5) & $p_{hi}\in[0.28,0.51]$ gives the paper's ring/ring/chain. Without
-  $p_{hi}$ the breached rim is wrongly drawn as a ring. \\
-vs.\ AnyEG, 9 inputs & Identical maxima and basins. Our merge tree is exact on all inputs.
-  AnyEG has false links on 5 (e.g.\ 120 of 426 maxima on \emph{marschner\_lobb}), traced to
-  downhill arcs in its CPU assembly. \\
-GPU (RTX 3090) & 2.9\,s $\to$ 0.70\,s on a $128^3$ volume; 43\,s $\to$ 5.7\,s on $256^3$. \\
+Ackley grids, $d{=}2$--$5$ ([1], 13a) & $3^d$ lattice peaks; all 12/54/216/810 links found. In 3-D,
+  $p_{hi}\in[0.12,0.21]$ leaves exactly the 54 true links. \\
+Ackley, kNN & Exact peaks for $k\ge6$ (2-D, 3-D) and $k\ge15$ (4-D). \\
+Rings, kNN & Exact 6-cycle: $k{=}10$--40 (2D), 12--40 (3D), 20--80 (10D). \\
+Volcano ([1], 5) & $p_{hi}\in[0.28,0.51]$ gives ring/ring/chain; without $p_{hi}$ the breached
+  rim wrongly closes into a ring. \\
+vs.\ AnyEG (9 inputs) & Same maxima/basins; our merge tree is exact on all 9. AnyEG adds false
+  links on 5 (120/426 maxima on \emph{marschner\_lobb}) via downhill CPU arcs. \\
+GPU (RTX 3090) & 2.9\,s $\to$ 0.70\,s on $128^3$; 43\,s $\to$ 5.7\,s on $256^3$. \\
 \bottomrule
 \end{tabularx}}
 
 \smallskip\noindent
-\textbf{Real data} (labels never used to build the graphs). On PBMC~3k the six peaks are the six
-blood-cell types (77--98\% purity). On alanine dipeptide the three peaks are the $\beta$, PPII and
-$\alpha_R$ Ramachandran basins ($\ge$97\% purity). On CNN loss landscapes the kNN graph found every
-minimum of a dense PL-grid reference in all 432 runs (barrier error $\le$5.2\% from 8k samples),
-while 2-D slices show only the 3 minima they pass through (of 6) and overstate barriers by up to
-8.7\%. Unlike~[9], better models did not have simpler landscapes in our setting.
-\textbf{Weak points.} Layout stress always ends below the PCA start, but loop-heavy graphs still
-cross a lot (0 crossings on rings, 4,908 on \emph{silicium}). Our first saddles were only
-41--65\% PL-valid, so we adopted AnyEG's saddle test with uphill arcs, which keeps the exact merge
-tree. 512 Python tests pass (3 skipped); 86 of 87 JS tests pass (fuel's symmetric-layout check
-broke when volumes moved to the 14-neighbour grid).
+\textbf{Real data} (labels and time order never used to build graphs).
+On \textbf{PBMC~3k}, 6 peaks match blood-cell types (77--98\% purity; ARI 0.95 with CD4/CD8 merged)
+with textbook markers ranked \#1--4; the merge tree recovers the lymphoid/myeloid split in 15/15
+settings (all within-branch saddles above cross-branch ones), and ablation separates true continua
+(monocytes, CD8--NK) from low-RNA, doublet and platelet bridges.
+On \textbf{alanine dipeptide}, 3 peaks recover $\beta$, PPII and $\alpha_R$ Ramachandran basins
+($\ge$97\% purity, ARI 0.94); against the unseen 30\,ns MD trajectory, saddle heights predict exact
+transition-rate order (44.5 $>$ 13.9 $>$ 3.5 moves/ns, $e^{1.17}$/$kT$) and persistence orders
+dwell times (51/15/5\,ps).
+On \textbf{loss landscapes}, kNN found every dense PL-grid minimum across all 432 CIFAR-10 CNN
+runs (barrier error $\le$5.2\% at 8k samples), while 2-D slices show only 3/6 minima and overstate
+barriers by up to 8.7\%; unlike~[9], better models were not topologically simpler. On MNIST MLPs,
+random weights collapse to one uniform-guess basin ($\ln 10$), while 4 trained models form a 4-peak,
+6-saddle tetrahedron.
+\textbf{Weak points.} Stress beats PCA everywhere, yet loop-heavy graphs cross heavily (0 on rings,
+4,908 on \emph{silicium}). Our initial saddles were 41--65\% PL-valid, so we adopted AnyEG's
+upper-link test with uphill arcs, keeping the exact merge tree. 512 Python tests pass (3 skipped);
+86/87 JS tests pass (\emph{fuel}'s symmetry test broke after switching volumes to 14-neighbour).
 
 \section{Discussion}
-\textbf{Most difficult: correct saddles.} Real data has no ground truth, and every method
-disagreed. Our first saddles drew false links where unrelated regions meet at the bottom of a bowl,
-and the paper's Algorithm~1 for $p^*$ left links with no ridge to their peaks. Settling this took
-neutral yardsticks, a written proof and a full port of AnyEG,
-which exposed a bug in AnyEG's arc assembly and a weakness in our own loop saddles.
-\textbf{Most exciting: the spine finds known structure without labels}: cell types in PBMC~3k,
-conformations of alanine dipeptide, and minima that every 2-D slice of a loss landscape misses.
-The peak profile then names each peak by its most distinctive dimensions (e.g.\ marker genes).
+\textbf{Most difficult: correct saddles.} Real data lacks ground truth and methods disagreed. Our
+first saddles linked unrelated basins meeting at a bowl's floor, and Algorithm~1~[1] for $p^*$ left
+links without a ridge to their peaks. Resolving this took neutral yardsticks, a proof and a full
+AnyEG port, exposing a bug in AnyEG's CPU assembly and a flaw in our loop saddles.
+\textbf{Most exciting: unsupervised discovery validated by domain truth.} Without labels or time
+order, the spine recovers cell types and the blood lineage tree in PBMC~3k, predicts MD transition
+rates in alanine dipeptide, and finds loss minima missed by 2-D slices, while the peak profile
+explains each peak via its distinctive dimensions.
 
 \section{Responsibilities}
 \textbf{Priyank:} extremum-graph pipeline (graphs, saddles, persistence, $p_{lo}/p_{hi}$, $p^*$),
-GPU backend, spine layout, JSON export; viewer core (NDDAV and paper contours, persistence plot,
-scatterplot, volume rendering, parallel coordinates, compare mode); AnyEG port and comparison;
-Ackley, ring and volcano validation; correctness proof; loss-landscape study.\\
-\textbf{Yashi Agrawal:} re-layout after simplification; Fig.~1 style and height mode; scatter
-brushing and density drawing; peak profile and clustering agreement; real-data case studies
-(PBMC~3k, alanine dipeptide, breast cancer) and the Mapper~[7] comparison; extra graph variants
-for compare mode.
+GPU backend, layout, JSON export; viewer core (NDDAV/paper contours, persistence plot, scatter,
+PCA 3D, volume renderer, parallel coords, compare); AnyEG port/comparison; synthetic checks, proof;
+CIFAR-10/MNIST loss-landscape and alanine/PBMC~3k quantitative studies.\\
+\textbf{Yashi Agrawal:} post-simplification re-layout; Fig.~1 style and height mode; scatter
+brushing and density view; peak profile and clustering ARI; real-data case studies (PBMC~3k,
+alanine dipeptide, breast cancer), Mapper~[7] comparison; extra compare-mode graph variants.
 
 \end{document}

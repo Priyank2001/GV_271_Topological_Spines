@@ -8551,6 +8551,717 @@
    "classes": null,
    "scalars": null,
    "id": "fuel"
+  },
+  {
+   "file": "loss_sharpness_mnist.json",
+   "label": "loss_sharpness_mnist (MNIST MLP: underfit / good / overfit, train vs test loss, 2D, one fixed scale)",
+   "text": "One MLP trained on 2,000 MNIST images with 15% wrong labels, seen at three checkpoints: underfit (epoch 1), good (epoch 11, lowest validation loss) and overfit (epoch 300, wrong labels memorised). Each in Li et al.'s plane around its own weights (filter-normalised random directions, same seed). Scalar menu: -log TRAIN or TEST loss of each stage, ALL ON ONE FIXED SCALE (never rescaled per snapshot), so heights and contour widths compare directly. Compare mode: put train_overfit next to train_good (tallest peak but pinched inner contours), then test_overfit (the basin collapses). Spine: NDDAV contours with Even isovalues = 20 matches the slides. One peak, no saddle in every function. PCA 3D with X = a, Y = b draws each surface at its true height.",
+   "peaks": 1,
+   "saddles": 0,
+   "spine_stress": 0.0,
+   "crossings": 0,
+   "variants": [
+    {
+     "id": "ours",
+     "label": "Ours",
+     "summary": "Our pipeline: steepest ascent, AnyEG's saddles (the highest one per pair of maxima), then persistence simplification.",
+     "simplifiable": true,
+     "traits": {
+      "input": "the coordinates as given",
+      "function": "f as given",
+      "neighbourhood": "kNN graph, k = 15",
+      "ties": "broken by vertex index (a strict total order)",
+      "saddles": "AnyEG's: vertices whose higher neighbours fall into two or more separate groups; only the highest one per pair of maxima",
+      "links": "a saddle joins the maxima its higher neighbours climb to (two per link)",
+      "loops": "a loop-closing saddle is kept only if the valley below it runs deep (relief >= 0.5)",
+      "simplification": "persistence: the noise slider (p_lo) merges small peaks, p_hi cuts deep links"
+     },
+     "file": "loss_sharpness_mnist.json",
+     "peaks": 1,
+     "saddles": 0,
+     "notes": {
+      "maxima": 1,
+      "saddles": 0,
+      "loop_saddles": 0
+     }
+    },
+    {
+     "id": "anyeg",
+     "label": "AnyEG",
+     "summary": "AnyEG (BuptCIAGroup): steepest ascent on the GPU, true saddles by an upper-link test, arcs to every neighbouring basin; no simplification.",
+     "simplifiable": false,
+     "traits": {
+      "input": "the coordinates as given",
+      "function": "the (value, index) rank of f for every comparison; f itself only for the arc height filter",
+      "neighbourhood": "the same kNN graph as ours, k = 15 (AnyEG itself takes meshes only)",
+      "ties": "AnyEG breaks none; here values are replaced by their (value, index) rank first",
+      "saddles": "vertices whose higher neighbours fall into two or more separate groups (true saddles)",
+      "links": "a saddle gets an arc to every basin among its neighbours, also through lower neighbours, so it can join three or more maxima",
+      "loops": "no filter: every saddle is kept",
+      "simplification": "none: every maximum and saddle is shown, the slider does not apply"
+     },
+     "file": "loss_sharpness_mnist.anyeg.json",
+     "peaks": 1,
+     "saddles": 0,
+     "notes": {
+      "maxima": 1,
+      "saddles": 0,
+      "saddles_reaching_3plus": 0,
+      "pieces": 1,
+      "raw_maxima": 1,
+      "preprocess_maxima": 1
+     }
+    },
+    {
+     "id": "ours_gabriel",
+     "label": "Ours, relaxed Gabriel graph",
+     "summary": "Our pipeline on the relaxed Gabriel graph, NDDAV's default neighbourhood.",
+     "simplifiable": true,
+     "traits": {
+      "input": "the coordinates as given",
+      "function": "f as given",
+      "neighbourhood": "relaxed Gabriel graph (from the 30 nearest candidates)",
+      "ties": "broken by vertex index (a strict total order)",
+      "saddles": "AnyEG's: vertices whose higher neighbours fall into two or more separate groups; only the highest one per pair of maxima",
+      "links": "a saddle joins the maxima its higher neighbours climb to (two per link)",
+      "loops": "a loop-closing saddle is kept only if the valley below it runs deep (relief >= 0.5)",
+      "simplification": "persistence: the noise slider (p_lo) merges small peaks, p_hi cuts deep links"
+     },
+     "file": "loss_sharpness_mnist.ours_gabriel.json",
+     "peaks": 3,
+     "saddles": 3,
+     "notes": {
+      "maxima": 3,
+      "saddles": 3,
+      "loop_saddles": 1,
+      "edges": 18297,
+      "mean_degree": 4.5
+     }
+    },
+    {
+     "id": "ours_std",
+     "label": "Ours, standardised input",
+     "summary": "Our pipeline after scaling every coordinate to mean 0 and spread 1.",
+     "simplifiable": true,
+     "traits": {
+      "input": "every coordinate standardised (mean 0, standard deviation 1)",
+      "function": "f as given",
+      "neighbourhood": "kNN graph, k = 15",
+      "ties": "broken by vertex index (a strict total order)",
+      "saddles": "AnyEG's: vertices whose higher neighbours fall into two or more separate groups; only the highest one per pair of maxima",
+      "links": "a saddle joins the maxima its higher neighbours climb to (two per link)",
+      "loops": "a loop-closing saddle is kept only if the valley below it runs deep (relief >= 0.5)",
+      "simplification": "persistence: the noise slider (p_lo) merges small peaks, p_hi cuts deep links"
+     },
+     "file": "loss_sharpness_mnist.ours_std.json",
+     "peaks": 1,
+     "saddles": 0,
+     "notes": {
+      "maxima": 1,
+      "saddles": 0,
+      "loop_saddles": 0,
+      "edges": 64868,
+      "mean_degree": 15.8
+     }
+    },
+    {
+     "id": "ours_f_train_underfit_s0",
+     "label": "Ours, f = -log train loss, underfitted (epoch 1) (unsmoothed), k = 15",
+     "summary": "Same points and kNN graph (k = 15); f = -log train loss, underfitted (epoch 1), unsmoothed. Underfitted: train L 1.7400, test L 1.615, test acc 56.4%; basin width (+0.1) 29.9% of the box.",
+     "simplifiable": true,
+     "traits": {
+      "input": "the coordinates as given",
+      "function": "-log train loss, underfitted (epoch 1), unsmoothed",
+      "neighbourhood": "kNN graph, k = 15",
+      "ties": "broken by vertex index (a strict total order)",
+      "saddles": "AnyEG's: vertices whose higher neighbours fall into two or more separate groups; only the highest one per pair of maxima",
+      "links": "a saddle joins the maxima its higher neighbours climb to (two per link)",
+      "loops": "a loop-closing saddle is kept only if the valley below it runs deep (relief >= 0.5)",
+      "simplification": "persistence: the noise slider (p_lo) merges small peaks, p_hi cuts deep links"
+     },
+     "file": "loss_sharpness_mnist.ours_f_train_underfit_s0.json",
+     "peaks": 1,
+     "saddles": 0,
+     "notes": {
+      "maxima": 1,
+      "saddles": 0,
+      "loop_saddles": 0,
+      "edges": 64868,
+      "mean_degree": 15.8
+     }
+    },
+    {
+     "id": "ours_f_test_underfit_s0",
+     "label": "Ours, f = -log test loss, underfitted (epoch 1) (unsmoothed), k = 15",
+     "summary": "Same points and kNN graph (k = 15); f = -log test loss, underfitted (epoch 1), unsmoothed. Underfitted: train L 1.7400, test L 1.615, test acc 56.4%; basin width (+0.1) 25.8% of the box.",
+     "simplifiable": true,
+     "traits": {
+      "input": "the coordinates as given",
+      "function": "-log test loss, underfitted (epoch 1), unsmoothed",
+      "neighbourhood": "kNN graph, k = 15",
+      "ties": "broken by vertex index (a strict total order)",
+      "saddles": "AnyEG's: vertices whose higher neighbours fall into two or more separate groups; only the highest one per pair of maxima",
+      "links": "a saddle joins the maxima its higher neighbours climb to (two per link)",
+      "loops": "a loop-closing saddle is kept only if the valley below it runs deep (relief >= 0.5)",
+      "simplification": "persistence: the noise slider (p_lo) merges small peaks, p_hi cuts deep links"
+     },
+     "file": "loss_sharpness_mnist.ours_f_test_underfit_s0.json",
+     "peaks": 1,
+     "saddles": 0,
+     "notes": {
+      "maxima": 1,
+      "saddles": 0,
+      "loop_saddles": 0,
+      "edges": 64868,
+      "mean_degree": 15.8
+     }
+    },
+    {
+     "id": "ours_f_test_good_s0",
+     "label": "Ours, f = -log test loss, good enough (flat) (epoch 11) (unsmoothed), k = 15",
+     "summary": "Same points and kNN graph (k = 15); f = -log test loss, good enough (flat) (epoch 11), unsmoothed. Good enough (flat): train L 0.6321, test L 0.500, test acc 86.8%; basin width (+0.1) 15.8% of the box.",
+     "simplifiable": true,
+     "traits": {
+      "input": "the coordinates as given",
+      "function": "-log test loss, good enough (flat) (epoch 11), unsmoothed",
+      "neighbourhood": "kNN graph, k = 15",
+      "ties": "broken by vertex index (a strict total order)",
+      "saddles": "AnyEG's: vertices whose higher neighbours fall into two or more separate groups; only the highest one per pair of maxima",
+      "links": "a saddle joins the maxima its higher neighbours climb to (two per link)",
+      "loops": "a loop-closing saddle is kept only if the valley below it runs deep (relief >= 0.5)",
+      "simplification": "persistence: the noise slider (p_lo) merges small peaks, p_hi cuts deep links"
+     },
+     "file": "loss_sharpness_mnist.ours_f_test_good_s0.json",
+     "peaks": 1,
+     "saddles": 0,
+     "notes": {
+      "maxima": 1,
+      "saddles": 0,
+      "loop_saddles": 0,
+      "edges": 64868,
+      "mean_degree": 15.8
+     }
+    },
+    {
+     "id": "ours_f_train_overfit_s0",
+     "label": "Ours, f = -log train loss, overfitted (sharp) (epoch 300) (unsmoothed), k = 15",
+     "summary": "Same points and kNN graph (k = 15); f = -log train loss, overfitted (sharp) (epoch 300), unsmoothed. Overfitted (sharp): train L 0.0004, test L 1.148, test acc 80.2%; basin width (+0.1) 9.6% of the box.",
+     "simplifiable": true,
+     "traits": {
+      "input": "the coordinates as given",
+      "function": "-log train loss, overfitted (sharp) (epoch 300), unsmoothed",
+      "neighbourhood": "kNN graph, k = 15",
+      "ties": "broken by vertex index (a strict total order)",
+      "saddles": "AnyEG's: vertices whose higher neighbours fall into two or more separate groups; only the highest one per pair of maxima",
+      "links": "a saddle joins the maxima its higher neighbours climb to (two per link)",
+      "loops": "a loop-closing saddle is kept only if the valley below it runs deep (relief >= 0.5)",
+      "simplification": "persistence: the noise slider (p_lo) merges small peaks, p_hi cuts deep links"
+     },
+     "file": "loss_sharpness_mnist.ours_f_train_overfit_s0.json",
+     "peaks": 1,
+     "saddles": 0,
+     "notes": {
+      "maxima": 1,
+      "saddles": 0,
+      "loop_saddles": 0,
+      "edges": 64868,
+      "mean_degree": 15.8
+     }
+    },
+    {
+     "id": "ours_f_test_overfit_s0",
+     "label": "Ours, f = -log test loss, overfitted (sharp) (epoch 300) (unsmoothed), k = 15",
+     "summary": "Same points and kNN graph (k = 15); f = -log test loss, overfitted (sharp) (epoch 300), unsmoothed. Overfitted (sharp): train L 0.0004, test L 1.148, test acc 80.2%; basin width (+0.1) 2.5% of the box.",
+     "simplifiable": true,
+     "traits": {
+      "input": "the coordinates as given",
+      "function": "-log test loss, overfitted (sharp) (epoch 300), unsmoothed",
+      "neighbourhood": "kNN graph, k = 15",
+      "ties": "broken by vertex index (a strict total order)",
+      "saddles": "AnyEG's: vertices whose higher neighbours fall into two or more separate groups; only the highest one per pair of maxima",
+      "links": "a saddle joins the maxima its higher neighbours climb to (two per link)",
+      "loops": "a loop-closing saddle is kept only if the valley below it runs deep (relief >= 0.5)",
+      "simplification": "persistence: the noise slider (p_lo) merges small peaks, p_hi cuts deep links"
+     },
+     "file": "loss_sharpness_mnist.ours_f_test_overfit_s0.json",
+     "peaks": 1,
+     "saddles": 0,
+     "notes": {
+      "maxima": 1,
+      "saddles": 0,
+      "loop_saddles": 0,
+      "edges": 64868,
+      "mean_degree": 15.8
+     }
+    }
+   ],
+   "comparisons": [
+    {
+     "a": "ours",
+     "b": "anyeg",
+     "maxima_jaccard": 1.0,
+     "maxima_only_a": 0,
+     "maxima_only_b": 0,
+     "region_agreement": 1.0,
+     "saddle_jaccard": 1.0,
+     "pair_jaccard": 1.0,
+     "pairs_only_a": 0,
+     "pairs_only_b": 0
+    },
+    {
+     "a": "ours",
+     "b": "ours_gabriel",
+     "maxima_jaccard": 0.3333333333333333,
+     "maxima_only_a": 0,
+     "maxima_only_b": 2,
+     "region_agreement": 0.979736328125,
+     "saddle_jaccard": 0.0,
+     "pair_jaccard": 0.0,
+     "pairs_only_a": 0,
+     "pairs_only_b": 3
+    },
+    {
+     "a": "ours",
+     "b": "ours_std",
+     "maxima_jaccard": 1.0,
+     "maxima_only_a": 0,
+     "maxima_only_b": 0,
+     "region_agreement": 1.0,
+     "saddle_jaccard": 1.0,
+     "pair_jaccard": 1.0,
+     "pairs_only_a": 0,
+     "pairs_only_b": 0
+    },
+    {
+     "a": "ours",
+     "b": "ours_f_train_underfit_s0",
+     "maxima_jaccard": 0.0,
+     "maxima_only_a": 1,
+     "maxima_only_b": 1,
+     "region_agreement": 0.0,
+     "saddle_jaccard": 1.0,
+     "pair_jaccard": 1.0,
+     "pairs_only_a": 0,
+     "pairs_only_b": 0
+    },
+    {
+     "a": "ours",
+     "b": "ours_f_test_underfit_s0",
+     "maxima_jaccard": 0.0,
+     "maxima_only_a": 1,
+     "maxima_only_b": 1,
+     "region_agreement": 0.0,
+     "saddle_jaccard": 1.0,
+     "pair_jaccard": 1.0,
+     "pairs_only_a": 0,
+     "pairs_only_b": 0
+    },
+    {
+     "a": "ours",
+     "b": "ours_f_test_good_s0",
+     "maxima_jaccard": 0.0,
+     "maxima_only_a": 1,
+     "maxima_only_b": 1,
+     "region_agreement": 0.0,
+     "saddle_jaccard": 1.0,
+     "pair_jaccard": 1.0,
+     "pairs_only_a": 0,
+     "pairs_only_b": 0
+    },
+    {
+     "a": "ours",
+     "b": "ours_f_train_overfit_s0",
+     "maxima_jaccard": 0.0,
+     "maxima_only_a": 1,
+     "maxima_only_b": 1,
+     "region_agreement": 0.0,
+     "saddle_jaccard": 1.0,
+     "pair_jaccard": 1.0,
+     "pairs_only_a": 0,
+     "pairs_only_b": 0
+    },
+    {
+     "a": "ours",
+     "b": "ours_f_test_overfit_s0",
+     "maxima_jaccard": 0.0,
+     "maxima_only_a": 1,
+     "maxima_only_b": 1,
+     "region_agreement": 0.0,
+     "saddle_jaccard": 1.0,
+     "pair_jaccard": 1.0,
+     "pairs_only_a": 0,
+     "pairs_only_b": 0
+    },
+    {
+     "a": "anyeg",
+     "b": "ours_gabriel",
+     "maxima_jaccard": 0.3333333333333333,
+     "maxima_only_a": 0,
+     "maxima_only_b": 2,
+     "region_agreement": 0.979736328125,
+     "saddle_jaccard": 0.0,
+     "pair_jaccard": 0.0,
+     "pairs_only_a": 0,
+     "pairs_only_b": 3
+    },
+    {
+     "a": "anyeg",
+     "b": "ours_std",
+     "maxima_jaccard": 1.0,
+     "maxima_only_a": 0,
+     "maxima_only_b": 0,
+     "region_agreement": 1.0,
+     "saddle_jaccard": 1.0,
+     "pair_jaccard": 1.0,
+     "pairs_only_a": 0,
+     "pairs_only_b": 0
+    },
+    {
+     "a": "anyeg",
+     "b": "ours_f_train_underfit_s0",
+     "maxima_jaccard": 0.0,
+     "maxima_only_a": 1,
+     "maxima_only_b": 1,
+     "region_agreement": 0.0,
+     "saddle_jaccard": 1.0,
+     "pair_jaccard": 1.0,
+     "pairs_only_a": 0,
+     "pairs_only_b": 0
+    },
+    {
+     "a": "anyeg",
+     "b": "ours_f_test_underfit_s0",
+     "maxima_jaccard": 0.0,
+     "maxima_only_a": 1,
+     "maxima_only_b": 1,
+     "region_agreement": 0.0,
+     "saddle_jaccard": 1.0,
+     "pair_jaccard": 1.0,
+     "pairs_only_a": 0,
+     "pairs_only_b": 0
+    },
+    {
+     "a": "anyeg",
+     "b": "ours_f_test_good_s0",
+     "maxima_jaccard": 0.0,
+     "maxima_only_a": 1,
+     "maxima_only_b": 1,
+     "region_agreement": 0.0,
+     "saddle_jaccard": 1.0,
+     "pair_jaccard": 1.0,
+     "pairs_only_a": 0,
+     "pairs_only_b": 0
+    },
+    {
+     "a": "anyeg",
+     "b": "ours_f_train_overfit_s0",
+     "maxima_jaccard": 0.0,
+     "maxima_only_a": 1,
+     "maxima_only_b": 1,
+     "region_agreement": 0.0,
+     "saddle_jaccard": 1.0,
+     "pair_jaccard": 1.0,
+     "pairs_only_a": 0,
+     "pairs_only_b": 0
+    },
+    {
+     "a": "anyeg",
+     "b": "ours_f_test_overfit_s0",
+     "maxima_jaccard": 0.0,
+     "maxima_only_a": 1,
+     "maxima_only_b": 1,
+     "region_agreement": 0.0,
+     "saddle_jaccard": 1.0,
+     "pair_jaccard": 1.0,
+     "pairs_only_a": 0,
+     "pairs_only_b": 0
+    },
+    {
+     "a": "ours_gabriel",
+     "b": "ours_std",
+     "maxima_jaccard": 0.3333333333333333,
+     "maxima_only_a": 2,
+     "maxima_only_b": 0,
+     "region_agreement": 0.979736328125,
+     "saddle_jaccard": 0.0,
+     "pair_jaccard": 0.0,
+     "pairs_only_a": 3,
+     "pairs_only_b": 0
+    },
+    {
+     "a": "ours_gabriel",
+     "b": "ours_f_train_underfit_s0",
+     "maxima_jaccard": 0.0,
+     "maxima_only_a": 3,
+     "maxima_only_b": 1,
+     "region_agreement": 0.0,
+     "saddle_jaccard": 0.0,
+     "pair_jaccard": 0.0,
+     "pairs_only_a": 3,
+     "pairs_only_b": 0
+    },
+    {
+     "a": "ours_gabriel",
+     "b": "ours_f_test_underfit_s0",
+     "maxima_jaccard": 0.0,
+     "maxima_only_a": 3,
+     "maxima_only_b": 1,
+     "region_agreement": 0.0,
+     "saddle_jaccard": 0.0,
+     "pair_jaccard": 0.0,
+     "pairs_only_a": 3,
+     "pairs_only_b": 0
+    },
+    {
+     "a": "ours_gabriel",
+     "b": "ours_f_test_good_s0",
+     "maxima_jaccard": 0.0,
+     "maxima_only_a": 3,
+     "maxima_only_b": 1,
+     "region_agreement": 0.0,
+     "saddle_jaccard": 0.0,
+     "pair_jaccard": 0.0,
+     "pairs_only_a": 3,
+     "pairs_only_b": 0
+    },
+    {
+     "a": "ours_gabriel",
+     "b": "ours_f_train_overfit_s0",
+     "maxima_jaccard": 0.0,
+     "maxima_only_a": 3,
+     "maxima_only_b": 1,
+     "region_agreement": 0.0,
+     "saddle_jaccard": 0.0,
+     "pair_jaccard": 0.0,
+     "pairs_only_a": 3,
+     "pairs_only_b": 0
+    },
+    {
+     "a": "ours_gabriel",
+     "b": "ours_f_test_overfit_s0",
+     "maxima_jaccard": 0.0,
+     "maxima_only_a": 3,
+     "maxima_only_b": 1,
+     "region_agreement": 0.0,
+     "saddle_jaccard": 0.0,
+     "pair_jaccard": 0.0,
+     "pairs_only_a": 3,
+     "pairs_only_b": 0
+    },
+    {
+     "a": "ours_std",
+     "b": "ours_f_train_underfit_s0",
+     "maxima_jaccard": 0.0,
+     "maxima_only_a": 1,
+     "maxima_only_b": 1,
+     "region_agreement": 0.0,
+     "saddle_jaccard": 1.0,
+     "pair_jaccard": 1.0,
+     "pairs_only_a": 0,
+     "pairs_only_b": 0
+    },
+    {
+     "a": "ours_std",
+     "b": "ours_f_test_underfit_s0",
+     "maxima_jaccard": 0.0,
+     "maxima_only_a": 1,
+     "maxima_only_b": 1,
+     "region_agreement": 0.0,
+     "saddle_jaccard": 1.0,
+     "pair_jaccard": 1.0,
+     "pairs_only_a": 0,
+     "pairs_only_b": 0
+    },
+    {
+     "a": "ours_std",
+     "b": "ours_f_test_good_s0",
+     "maxima_jaccard": 0.0,
+     "maxima_only_a": 1,
+     "maxima_only_b": 1,
+     "region_agreement": 0.0,
+     "saddle_jaccard": 1.0,
+     "pair_jaccard": 1.0,
+     "pairs_only_a": 0,
+     "pairs_only_b": 0
+    },
+    {
+     "a": "ours_std",
+     "b": "ours_f_train_overfit_s0",
+     "maxima_jaccard": 0.0,
+     "maxima_only_a": 1,
+     "maxima_only_b": 1,
+     "region_agreement": 0.0,
+     "saddle_jaccard": 1.0,
+     "pair_jaccard": 1.0,
+     "pairs_only_a": 0,
+     "pairs_only_b": 0
+    },
+    {
+     "a": "ours_std",
+     "b": "ours_f_test_overfit_s0",
+     "maxima_jaccard": 0.0,
+     "maxima_only_a": 1,
+     "maxima_only_b": 1,
+     "region_agreement": 0.0,
+     "saddle_jaccard": 1.0,
+     "pair_jaccard": 1.0,
+     "pairs_only_a": 0,
+     "pairs_only_b": 0
+    },
+    {
+     "a": "ours_f_train_underfit_s0",
+     "b": "ours_f_test_underfit_s0",
+     "maxima_jaccard": 1.0,
+     "maxima_only_a": 0,
+     "maxima_only_b": 0,
+     "region_agreement": 1.0,
+     "saddle_jaccard": 1.0,
+     "pair_jaccard": 1.0,
+     "pairs_only_a": 0,
+     "pairs_only_b": 0
+    },
+    {
+     "a": "ours_f_train_underfit_s0",
+     "b": "ours_f_test_good_s0",
+     "maxima_jaccard": 0.0,
+     "maxima_only_a": 1,
+     "maxima_only_b": 1,
+     "region_agreement": 0.0,
+     "saddle_jaccard": 1.0,
+     "pair_jaccard": 1.0,
+     "pairs_only_a": 0,
+     "pairs_only_b": 0
+    },
+    {
+     "a": "ours_f_train_underfit_s0",
+     "b": "ours_f_train_overfit_s0",
+     "maxima_jaccard": 0.0,
+     "maxima_only_a": 1,
+     "maxima_only_b": 1,
+     "region_agreement": 0.0,
+     "saddle_jaccard": 1.0,
+     "pair_jaccard": 1.0,
+     "pairs_only_a": 0,
+     "pairs_only_b": 0
+    },
+    {
+     "a": "ours_f_train_underfit_s0",
+     "b": "ours_f_test_overfit_s0",
+     "maxima_jaccard": 0.0,
+     "maxima_only_a": 1,
+     "maxima_only_b": 1,
+     "region_agreement": 0.0,
+     "saddle_jaccard": 1.0,
+     "pair_jaccard": 1.0,
+     "pairs_only_a": 0,
+     "pairs_only_b": 0
+    },
+    {
+     "a": "ours_f_test_underfit_s0",
+     "b": "ours_f_test_good_s0",
+     "maxima_jaccard": 0.0,
+     "maxima_only_a": 1,
+     "maxima_only_b": 1,
+     "region_agreement": 0.0,
+     "saddle_jaccard": 1.0,
+     "pair_jaccard": 1.0,
+     "pairs_only_a": 0,
+     "pairs_only_b": 0
+    },
+    {
+     "a": "ours_f_test_underfit_s0",
+     "b": "ours_f_train_overfit_s0",
+     "maxima_jaccard": 0.0,
+     "maxima_only_a": 1,
+     "maxima_only_b": 1,
+     "region_agreement": 0.0,
+     "saddle_jaccard": 1.0,
+     "pair_jaccard": 1.0,
+     "pairs_only_a": 0,
+     "pairs_only_b": 0
+    },
+    {
+     "a": "ours_f_test_underfit_s0",
+     "b": "ours_f_test_overfit_s0",
+     "maxima_jaccard": 0.0,
+     "maxima_only_a": 1,
+     "maxima_only_b": 1,
+     "region_agreement": 0.0,
+     "saddle_jaccard": 1.0,
+     "pair_jaccard": 1.0,
+     "pairs_only_a": 0,
+     "pairs_only_b": 0
+    },
+    {
+     "a": "ours_f_test_good_s0",
+     "b": "ours_f_train_overfit_s0",
+     "maxima_jaccard": 0.0,
+     "maxima_only_a": 1,
+     "maxima_only_b": 1,
+     "region_agreement": 0.0,
+     "saddle_jaccard": 1.0,
+     "pair_jaccard": 1.0,
+     "pairs_only_a": 0,
+     "pairs_only_b": 0
+    },
+    {
+     "a": "ours_f_test_good_s0",
+     "b": "ours_f_test_overfit_s0",
+     "maxima_jaccard": 0.0,
+     "maxima_only_a": 1,
+     "maxima_only_b": 1,
+     "region_agreement": 0.0,
+     "saddle_jaccard": 1.0,
+     "pair_jaccard": 1.0,
+     "pairs_only_a": 0,
+     "pairs_only_b": 0
+    },
+    {
+     "a": "ours_f_train_overfit_s0",
+     "b": "ours_f_test_overfit_s0",
+     "maxima_jaccard": 0.0,
+     "maxima_only_a": 1,
+     "maxima_only_b": 1,
+     "region_agreement": 0.0,
+     "saddle_jaccard": 1.0,
+     "pair_jaccard": 1.0,
+     "pairs_only_a": 0,
+     "pairs_only_b": 0
+    }
+   ],
+   "k": 15,
+   "coords_file": "loss_sharpness_mnist.coords.json",
+   "classes": null,
+   "scalars": {
+    "main": "train_good_s0",
+    "choices": [
+     {
+      "id": "train_underfit_s0",
+      "label": "-log train loss, underfitted (epoch 1) (unsmoothed)"
+     },
+     {
+      "id": "test_underfit_s0",
+      "label": "-log test loss, underfitted (epoch 1) (unsmoothed)"
+     },
+     {
+      "id": "train_good_s0",
+      "label": "-log train loss, good enough (flat) (epoch 11) (unsmoothed)"
+     },
+     {
+      "id": "test_good_s0",
+      "label": "-log test loss, good enough (flat) (epoch 11) (unsmoothed)"
+     },
+     {
+      "id": "train_overfit_s0",
+      "label": "-log train loss, overfitted (sharp) (epoch 300) (unsmoothed)"
+     },
+     {
+      "id": "test_overfit_s0",
+      "label": "-log test loss, overfitted (sharp) (epoch 300) (unsmoothed)"
+     }
+    ]
+   },
+   "id": "loss_sharpness_mnist"
   }
  ]
 }

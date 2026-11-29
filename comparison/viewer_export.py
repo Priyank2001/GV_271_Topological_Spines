@@ -86,9 +86,10 @@ def variant_document(variant: ExtractionVariant, result: VariantResult, source: 
     own = np.asarray(result.graph.values, dtype=np.float64)
     if own.shape == np.shape(source.values) and np.abs(own - source.values).max() > 1e-9:
         # another function on the same points: the viewer needs these values (contours,
-        # colours, the data view); the embeddings still come from the main file
-        lo, hi = float(own.min()), float(own.max())
-        doc["meta"]["value_range"] = [lo, hi]
+        # colours, the data view); the embeddings still come from the main file. Its own range,
+        # unless the field fixes one range for all its functions (then heights stay comparable)
+        lo, hi = source.value_range or (float(own.min()), float(own.max()))
+        doc["meta"]["value_range"] = [float(lo), float(hi)]
         doc["data"] = {"values": [round(float(x), 6) for x in own]}
     check_export(doc)
     return doc

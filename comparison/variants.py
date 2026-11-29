@@ -384,16 +384,19 @@ class ScalarVariant(OursOnVariant):
         return source.base_graph if self.k == source.k else knn_graph(source.points, self.k)
 
     def values_for(self, source: FieldSource, graph: NeighborGraph) -> np.ndarray:
-        return scalar_values(self.func["values"], graph, self.smooth)
+        return scalar_values(self.func["values"], graph, self.smooth, rescale=source.value_range is None)
 
 
-def scalar_values(raw: np.ndarray, graph: NeighborGraph, smooth: int) -> np.ndarray:
-    """``raw`` smoothed ``smooth`` times on ``graph``, scaled to 0..1."""
+def scalar_values(raw: np.ndarray, graph: NeighborGraph, smooth: int, rescale: bool = True) -> np.ndarray:
+    """``raw`` smoothed ``smooth`` times on ``graph``, scaled to 0..1 (``rescale=False``: left on its scale, for
+    fields whose functions share one fixed value range, ``FieldSource.value_range``)."""
     v = np.asarray(raw, dtype=np.float64).copy()
     deg = np.maximum(graph.degree, 1)
     rows = np.repeat(np.arange(graph.num_nodes), graph.degree)
     for _ in range(smooth):
         v = 0.5 * v + 0.5 * np.bincount(rows, weights=v[graph.indices], minlength=graph.num_nodes) / deg
+    if not rescale:
+        return v
     lo, hi = v.min(), v.max()
     return (v - lo) / (hi - lo) if hi > lo else np.zeros_like(v)
 

@@ -165,6 +165,17 @@ ENTRIES = {
              "network (loss 0.046-0.048), and every pair linked: 6 saddles at loss 0.85-1.01 (67-72% accuracy), so the "
              "spine is a tetrahedron. Compare loss_mnist_random_m4. Clustering -> Known labels: nearest trained network. "
              "Data view: Scatter (u1, u2) or Parallel. Peaks are the MINIMA of the training loss (f = -log loss, scaled 0..1 per entry, so compare the loss ranges given here, not the heights); saddles: the lowest passes between them. Scalar: switch to accuracy on the evaluation images."),
+    "loss_sharpness_mnist": dict(
+        label="loss_sharpness_mnist (MNIST MLP: underfit / good / overfit, train vs test loss, 2D, one fixed scale)",
+        dataset="loss_sharpness_mnist", k=15, initial_threshold=0.001, embed=["pca"],
+        text="One MLP trained on 2,000 MNIST images with 15% wrong labels, seen at three checkpoints: underfit "
+             "(epoch 1), good (epoch 11, lowest validation loss) and overfit (epoch 300, wrong labels memorised). "
+             "Each in Li et al.'s plane around its own weights (filter-normalised random directions, same seed). "
+             "Scalar menu: -log TRAIN or TEST loss of each stage, ALL ON ONE FIXED SCALE (never rescaled per "
+             "snapshot), so heights and contour widths compare directly. Compare mode: put train_overfit next to "
+             "train_good (tallest peak but pinched inner contours), then test_overfit (the basin collapses). "
+             "Spine: NDDAV contours with Even isovalues = 20 matches the slides. One peak, no saddle in every "
+             "function. PCA 3D with X = a, Y = b draws each surface at its true height."),
     "two_peaks_2d": dict(
         label="two_peaks_2d (2D, simplest case)", dataset="two_peaks_2d", k=15,
         initial_threshold=0.02, embed=["pca"],

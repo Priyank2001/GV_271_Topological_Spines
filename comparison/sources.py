@@ -41,6 +41,10 @@ class FieldSource:
     # other scalar functions on the same points (``truth.json`` "scalars"): the viewer's
     # Scalar menu. A dict with "functions" [{id, label, values}], "smooths", "ks", "main".
     scalars: Optional[dict] = field(default=None, repr=False)
+    # optional fixed [lo, hi] (``truth.json`` "fixed_value_range"): every variant of the field is drawn on this
+    # one range and its scalar functions are NOT rescaled to their own 0..1 (they are already on one scale),
+    # so compare mode shows true differences of height and contour width between functions
+    value_range: Optional[Tuple[float, float]] = None
 
     # -- constructors ---------------------------------------------------------
     @classmethod
@@ -62,9 +66,11 @@ class FieldSource:
         ds = load_dataset(name)
         points = np.asarray(ds.points)
         values = np.asarray(ds.values, dtype=np.float64)
+        fixed = ds.truth.get("fixed_value_range")
         return cls(name=name, kind="points", values=values, raw_values=values,
                    coords=lambda v: points[v], k=k, points=points,
-                   scalars=_scalars(ds.path, ds.truth))
+                   scalars=_scalars(ds.path, ds.truth),
+                   value_range=tuple(float(x) for x in fixed) if fixed else None)
 
     # -- derived (computed once) ------------------------------------------------
     @property
