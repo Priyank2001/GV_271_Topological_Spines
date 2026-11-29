@@ -36,6 +36,7 @@ const Z_CONTOUR = -0.6, Z_CONTOUR_RANGE = 0.5;   // paper-style shapes sit below
 const HEIGHT_BASE = 0.8, HEIGHT_EPS = 0.004;
 const FOCUS_FADE = 0.78;    // how far a brushed-out peak fades towards the background
 const NDDAV_HALO = 0.8;
+const NECK = 0.06;          // 'nddav'/'fig1': rounded waist at a saddle, as a share of its shortest lobe
 const SPACING_FIT = 0.35; // reference contour radius <= this x median nearest-peak distance
                           // (so neighbouring blobs do not swallow each other, e.g. in high dimensions)   // 'nddav' style: outer halo radius / median link length (at contour size 1)
 // Colour maps for field values, sampled at 11 even stops from matplotlib (sRGB).
@@ -784,6 +785,7 @@ export class SpineView {
       shape: nddav ? 'nddav' : fig1 ? 'fig1' : 'paper', levelCount: this.levelCount,
       edgeWidth: nddav ? 0.004 : fig1 ? 0.0018 : 0.003,
       halo: fig1 ? 0.32 * rRef : 0,
+      neck: nddav || fig1 ? NECK : 0,           // round the X where two lobes meet at a saddle
       colorOf: fig1 ? fig1Color : peakColor, bg: hexToRgb(fig1 ? FIG1_BG : this.colors.bg),
       edge: fig1 ? [0.42, 0.44, 0.5] : hexToRgb(this.colors.ring),
       fade: fig1 ? false : undefined,

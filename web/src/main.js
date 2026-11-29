@@ -203,7 +203,7 @@ view.setRadiusExponent?.(el.radiusLaw.value === 'nddav' ? 'nddav' : Number(el.ra
 view.setScaleMode?.(el.scaleMode.value);
 view.setLevelGap?.(Number(el.gap.value));
 view.setLevelCount?.(Number(el.levels.value));
-view.setShowArcs?.(true);
+view.setShowArcs?.(el.arcs.checked);
 const plot = new PersistencePlot(el.plot, (t) => setThreshold(t), (v) => setVariation(v));
 
 // ---- compare mode: the second spine ---------------------------------------
