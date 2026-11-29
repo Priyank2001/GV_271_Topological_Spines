@@ -57,10 +57,10 @@
 //   * isovalues: ``nddavLevels`` (evenly spaced levels plus every saddle value);
 //   * opaque fills and full-strength outlines (``o.fade = false``).
 //
-// ``o.neck`` (these linear lobes only): rounds the join at each saddle into a smooth waist, see rad below.
+// ``o.neck`` (these linear lobes only): rounds the join at each saddle below its value into a smooth
+// waist; the saddle's own contour still pinches to a point. See rad below.
 
 export const BINS = 64;
-const NECK_GROW = 0.8;      // ``o.neck``: rounding width added per unit of saddle radius
 
 /** sRGB component in [0, 1] to linear light (what Three.js vertex colours expect). */
 export function srgbToLinear(c) {
@@ -333,15 +333,6 @@ export function buildContours(doc, vis, h, peakXY, saddleXY, o) {
     return { sid, pts, at: at.map((a) => (total > 0 ? a / total : 0)), total };
   }));
 
-  // 'nddav' / 'fig1' with ``o.neck``: width of the rounded waist at each saddle, a share of its
-  // shortest lobe (so it scales with the layout, not with any one level)
-  const neckOf = new Map();
-  if (nddav && o.neck > 0) {
-    for (const ls of lobes) for (const { sid, total } of ls) {
-      neckOf.set(sid, Math.min(neckOf.get(sid) ?? Infinity, o.neck * total));
-    }
-  }
-
   const pos = [], col = [];
   const shapes = [];        // the fill of every band: { c, i, start, end } (triangle range), box and z added below
   const extent = new Float32Array(P);
@@ -450,12 +441,12 @@ export function buildContours(doc, vis, h, peakXY, saddleXY, o) {
           let rad;
           if (nddav) {                                  // linear from the peak's circle to the saddle's
             const rS = saddleRadius(sid, c);
-            // ``o.neck``: near the saddle the radius levels off into a rounded waist of radius rS + dn/2
-            // (x = r - rS, linear part, becomes x^2/(2 dn) + dn/2 while x < dn), so the lobes of the
-            // saddle's peaks meet smoothly instead of in a sharp X. dn is the same for both lobes, and
-            // grows with rS (lower levels get a wider rounding); x^2/(2 dn) + dn/2 grows with dn while
-            // x < dn, so the contours stay nested.
-            const dn = neckOf.has(sid) ? neckOf.get(sid) + NECK_GROW * rS : 0;
+            // ``o.neck``: below the saddle's value the radius levels off near the saddle into a rounded
+            // waist of radius rS + dn/2 (x = r - rS, linear part, becomes x^2/(2 dn) + dn/2 while x < dn),
+            // so the lobes of the saddle's peaks meet smoothly instead of in a V notch. dn = neck x rS is
+            // the same for both lobes and 0 at the saddle's own value (rS = 0), so that contour still
+            // pinches to a point. x^2/(2 dn) + dn/2 grows with dn while x < dn, so the contours stay nested.
+            const dn = (o.neck ?? 0) * rS;
             rad = dn > 0
               ? (tt) => { const x = (r0 - rS) * (1 - tt); return rS + (x < dn ? (x * x) / (2 * dn) + dn / 2 : x); }
               : (tt) => r0 + (rS - r0) * tt;
