@@ -68,7 +68,7 @@ select {
 }
 .toggles button[aria-pressed="true"] { color: var(--text); background: var(--panel); border-color: var(--accent); }
 .toggles button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
-body.hide-data #data, body.hide-data #parallel, body.hide-data #scatter, body.hide-side aside { display: none; }
+body.hide-data #data, body.hide-data #parallel, body.hide-data #scatter, body.hide-data #pca, body.hide-side aside { display: none; }
 #status.error { color: #dc2626; }
 
 main { flex: 1; display: flex; min-height: 0; }
@@ -154,12 +154,12 @@ body.mode-height #spines { flex: 2 1 0; }              /* flat + landscape get t
 .pc-axes-note { margin: 6px 0 0; font-size: 11px; color: var(--muted); }
 
 /* ---- parallel coordinates ---- */
-#parallel, #scatter {
+#parallel, #scatter, #pca {
   position: relative; flex: 1.6 1 0; min-width: 0; display: flex; flex-direction: column;
   border-left: 1px solid var(--border);
 }
-#pcCanvas, #scCanvas { position: relative; flex: 1; min-height: 0; overflow: hidden; }
-#scInfo .sc-bar { display: inline-block; width: 90px; height: 8px; border-radius: 2px; vertical-align: middle; }
+#pcCanvas, #scCanvas, #pcaCanvas { position: relative; flex: 1; min-height: 0; overflow: hidden; }
+#scInfo .sc-bar, #pcaInfo .sc-bar { display: inline-block; width: 90px; height: 8px; border-radius: 2px; vertical-align: middle; }
 .pc-brush {
   display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-height: 34px; padding: 5px 12px;
   border-bottom: 1px solid var(--border); font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums;
@@ -169,10 +169,17 @@ body.mode-height #spines { flex: 2 1 0; }              /* flat + landscape get t
 .pc-brush button.on { border-color: var(--accent); color: var(--accent); }
 .pc-brush i { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
 .pc-note { margin: 0; padding: 6px 12px; color: var(--muted); font-size: 12px; border-top: 1px solid var(--border); }
-#parallel .hint, #scatter .hint {
+#parallel .hint, #scatter .hint, #pca .hint {
   padding: 4px 12px 6px; font-size: 12px; color: var(--muted);
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
+/* ---- PCA 3D: axis names placed over the canvas ---- */
+.pca-label {
+  position: absolute; z-index: 2; pointer-events: none; transform: translate(-50%, -50%);
+  white-space: nowrap; font-size: 12px; color: var(--text);
+  background: color-mix(in srgb, var(--bg) 80%, transparent); padding: 0 4px; border-radius: 3px;
+}
+.pca-label.tick { color: var(--muted); font-size: 11px; }
 .pc-tip {
   position: absolute; z-index: 5; pointer-events: none; white-space: nowrap;
   background: var(--panel); border: 1px solid var(--border); border-radius: 6px;
@@ -296,7 +303,7 @@ input[type=range] { width: 100%; accent-color: var(--accent); }
   #modeRail .mode { flex-direction: row; gap: 6px; padding: 5px 10px; }
   #modeRail .mode svg { width: 20px; height: 20px; }
   #modeRail .mode[aria-pressed="true"]::before { display: none; }
-  #parallel, #scatter { border-left: 0; border-top: 1px solid var(--border); min-height: 60vh; }
+  #parallel, #scatter, #pca { border-left: 0; border-top: 1px solid var(--border); min-height: 60vh; }
   #views { flex-direction: column; }
   #data { border-left: 0; border-top: 1px solid var(--border); min-height: 50vh; }
   aside { width: auto; border-left: 0; border-top: 1px solid var(--border); max-height: 50vh; }

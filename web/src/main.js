@@ -13,6 +13,8 @@ import { DataView, clusterColor } from './dataView.js';
 import { VolumeView, RAMP, bandColor } from './volumeView.js';
 import { PersistencePlot, sliderToThreshold, thresholdToSlider } from './persistencePlot.js';
 import { ParallelView } from './parallelView.js';
+import { PcaView } from './pcaView.js';
+import { pca, topLoadings } from './pca.js';
 import { profileColumns, peakProfile, peakSaddleTop, orderRows, reading, peakReading, PROFILE_BINS, STRONG_D } from './profile.js';
 import { kmeans, dbscan, dbscanCost, agreement } from './cluster.js';
 
@@ -57,6 +59,9 @@ const el = {
   pcAxes: $('pcAxes'), pcAxesCount: $('pcAxesCount'), pcAxesList: $('pcAxesList'), pcAxesAll: $('pcAxesAll'),
   pcAxesCoords: $('pcAxesCoords'),
   pcNote: $('pcNote'),
+  pca: $('pca'), pcaX: $('pcaX'), pcaY: $('pcaY'), pcaColor: $('pcaColor'), pcaColorDims: $('pcaColorDims'),
+  pcaColorCluster: $('pcaColorCluster'), pcaHeight: $('pcaHeight'), pcaHeightOut: $('pcaHeightOut'),
+  pcaInfo: $('pcaInfo'), pcaCanvas: $('pcaCanvas'), pcaNote: $('pcaNote'),
 };
 
 // ---- panel toggles ------------------------------------------------------
@@ -104,6 +109,9 @@ const FOCUS_SHARE = 0.2;    // a peak stays in colour if at least this share of 
 // Scatter mode state (see loadScatter near the end): its view and the document it shows
 let scatterView = null;
 const sc = { doc: null };
+// PCA 3D mode state (see loadPca near the end): its view, the document it shows and its PCA
+let pcaView = null;
+const p3 = { doc: null, res: null };
 // peak profile state (see renderProfile near the end): declared early, the info panel renders during loading
 const prof = { doc: null, coords: null, cols: null, note: '', loading: null, vis: null, cache: new Map(), last: null };
 
@@ -307,6 +315,7 @@ function applyTheme() {
   for (const v of spineViews()) v.setTheme(c);
   dataView.setTheme({ bg: hexToRgb(cssColor('--bg')) });
   scatterView?.setTheme({ bg: hexToRgb(cssColor('--bg')) });
+  pcaView?.setTheme({ bg: hexToRgb(cssColor('--bg')), line: hexToRgb(cssColor('--muted')) });
   pcView?.setTheme(pcTheme());
   volumeView.setTheme({ bg: hexToRgb(cssColor('--bg')), marker: hexToRgb(cssColor('--ring')),
                         select: hexToRgb(cssColor('--accent')) });
@@ -327,6 +336,7 @@ function applyColormap() {
   for (const v of spineViews()) v.refreshColors?.();
   dataView.refreshColors?.();
   scatterView?.refreshColors?.();
+  pcaView?.refreshColors();
   volumeView.refreshColors?.();
   pcView?.refreshColors();
   syncedKey = ''; syncDataSelection();             // redraw the data-view legend
@@ -359,6 +369,7 @@ function setThresholds(t, v) {
   }
   dataView.setVisible(state.vis);
   if (scatterView && sc.doc === state.doc) scatterView.setVisible(state.vis);
+  if (pcaView && p3.doc === state.doc) pcaView.setVisible(state.vis);
   applyBrushFocus();                               // the same brush, the peaks of the new threshold
   if (clusterRes?.doc === state.doc) renderClusters();   // agreement with the peaks of this threshold
   volumeView.setVisible(state.vis);
@@ -575,6 +586,7 @@ function syncDataSelection() {
     volumeView.setSelectedPeaks(picked);
     if (pcReady()) pcView.setSelectedPeaks(picked);
     if (scatterView && sc.doc === state.doc) scatterView.setSelectedPeaks(picked);
+    if (pcaView && p3.doc === state.doc) pcaView.setSelectedPeaks(picked);
     updateLegend(picked);
   });
 }
@@ -1196,6 +1208,7 @@ async function showVariantA() {
     setThreshold(initialThreshold());
     if (state.mode === 'parallel') loadParallel();
     if (state.mode === 'scatter') loadScatter();
+    if (state.mode === 'pca') loadPca();
     if (state.compare && panelB.doc) panelB.view.setColorIds?.(sharedColorIds(doc, panelB.doc));
     applyStyle();
     setStatus(`${count(doc.meta.num_points)} points · ${doc.meta.dimensions}D`);
@@ -1298,6 +1311,7 @@ async function init() {
   else if (storedMode() === 'parallel') await setMode('parallel');
   else if (storedMode() === 'height') await setMode('height');
   else if (storedMode() === 'scatter') await setMode('scatter');
+  else if (storedMode() === 'pca') await setMode('pca');
   window.addEventListener('hashchange', () => openHash(location.hash));   // a typed or followed link
 }
 
@@ -1323,10 +1337,12 @@ function syncModeUi() {
   document.body.classList.toggle('mode-parallel', state.mode === 'parallel');
   document.body.classList.toggle('mode-height', state.mode === 'height');
   document.body.classList.toggle('mode-scatter', state.mode === 'scatter');
+  document.body.classList.toggle('mode-pca', state.mode === 'pca');
   el.scatter.hidden = state.mode !== 'scatter';
+  el.pca.hidden = state.mode !== 'pca';
   el.panelH.hidden = state.mode !== 'height';
   el.parallel.hidden = state.mode !== 'parallel';
-  el.data.hidden = state.mode === 'parallel' || state.mode === 'scatter';
+  el.data.hidden = state.mode === 'parallel' || state.mode === 'scatter' || state.mode === 'pca';
   el.toggleData.title = state.mode === 'parallel'
     ? 'Show or hide the parallel coordinates (key: d)' : 'Show or hide the data view (key: d)';
   if (state.mode !== 'parallel') pcView?.setActive(false);
@@ -1340,6 +1356,7 @@ async function setMode(mode) {
   syncModeUi();
   if (mode === 'parallel') await loadParallel();
   if (mode === 'scatter') await loadScatter();
+  if (mode === 'pca') await loadPca();
   applyBrushFocus();                               // the spine follows the brush of the view on screen
   if (mode === 'height') syncHeightView();
   else applyHeight();                            // the main spine follows the checkbox again
@@ -1351,6 +1368,7 @@ window.addEventListener('keydown', (e) => {
   if (e.ctrlKey || e.metaKey || e.altKey || e.target.closest?.('input, select, textarea')) return;
   if (e.key.toLowerCase() === 'p') setMode(state.mode === 'parallel' ? 'explore' : 'parallel');
   if (e.key.toLowerCase() === 'h') setMode(state.mode === 'height' ? 'explore' : 'height');
+  if (e.key === '3') setMode(state.mode === 'pca' ? 'explore' : 'pca');
 });
 
 // ---- parallel coordinates --------------------------------------------------------
@@ -1850,6 +1868,160 @@ el.scPeakDims?.addEventListener('click', () => {
   applyScatter(true);
 });
 
+// ---- PCA 3D mode: two principal components on the floor, the value as height ---------
+// PCA of the original coordinates (standardised; pca.js), computed in the browser once per file.
+// X and Y can be any principal component or any original dimension; the height is always f, so
+// the peaks the spine finds stand up as mountains over the chosen plane. Linked to the spine
+// like the scatter plot: click a point to select its peak, select a peak to light up its region.
+const PCA_MAX = 10;                      // components offered on the axes
+
+function ensurePcaView() {
+  if (pcaView) return pcaView;
+  try {
+    pcaView = new PcaView(el.pcaCanvas, { onPick: onPickPoint });
+  } catch (err) {
+    console.error(err);
+    setStatus('WebGL unavailable for the PCA 3D view', true);
+    return null;
+  }
+  pcaView.setTheme({ bg: hexToRgb(cssColor('--bg')), line: hexToRgb(cssColor('--muted')) });
+  pcaView.setHeightScale(Number(el.pcaHeight.value));
+  return pcaView;
+}
+
+function pcaNote(text) { el.pcaNote.textContent = text ?? ''; el.pcaNote.hidden = !text; }
+
+/** Give the PCA view the current document: its PCA, the axis menus, the points. */
+async function loadPca() {
+  const doc = state.doc;
+  if (!doc || !ensurePcaView()) return;
+  const unavailable = (text) => { p3.doc = null; p3.res = null; pcaView.clear(); el.pcaInfo.innerHTML = ''; pcaNote(text); };
+  if (doc.meta.kind === 'grid') {
+    unavailable('PCA 3D is for point clouds. A volume\'s x, y and z already are its axes: the data view in Explore shows it in 3D.');
+    return;
+  }
+  let d = profileData();
+  if (d === 'loading') {
+    pcaNote('Loading the coordinates…');
+    try { await prof.loading; } catch { /* handled in profileData */ }
+    if (state.doc !== doc || state.mode !== 'pca') return;
+    d = profileData();
+  }
+  const coords = prof.cols?.filter((c) => c.kind === 'coord') ?? [];
+  if (!d || d === 'loading' || !coords.length) {
+    unavailable('This file has no original coordinates to run PCA on (run python3 web/build_data.py --coords-only).');
+    return;
+  }
+  if (p3.doc !== doc) {
+    p3.res = pca(coords);
+    const feats = prof.cols.filter((c) => c.kind === 'feature');
+    const pcs = p3.res ? p3.res.components.slice(0, PCA_MAX) : [];
+    const pcOpts = pcs.map((c) => `<option value="pc:${c.index}">PC${c.index + 1} (${pctOf(c.ratio)} of variance)</option>`).join('');
+    const dimOpts = [...coords, ...feats].map((c) => `<option value="col:${esc(c.key)}">${esc(c.label)}</option>`).join('');
+    const menu = (pcOpts ? `<optgroup label="principal components">${pcOpts}</optgroup>` : '') +
+      `<optgroup label="original dimensions">${dimOpts}</optgroup>`;
+    el.pcaX.innerHTML = el.pcaY.innerHTML = menu;
+    el.pcaX.value = pcs.length ? 'pc:0' : `col:${coords[0].key}`;
+    el.pcaY.value = pcs.length > 1 ? 'pc:1' : `col:${(coords[1] ?? coords[0]).key}`;
+    el.pcaColorDims.innerHTML = [...coords, ...feats].map((c) => `<option value="dim:${esc(c.key)}">${esc(c.label)}</option>`).join('');
+    if (el.pcaColor.value.startsWith('dim:') || (el.pcaColor.value === 'cluster' && clusterRes?.doc !== doc)) el.pcaColor.value = 'region';
+    p3.doc = doc;
+    pcaView.setPoints(doc, pcaXY(), pcaHeights(doc));
+    if (clusterRes?.doc === doc) pcaView.setClusters(clusterRes.labels);
+    pcaNote([
+      prof.note,
+      !p3.res ? 'Fewer than two dimensions vary, so there are no principal components; the original dimensions are on the axes.' : '',
+      p3.res && feats.length ? `The ${feats.length} feature columns (e.g. ${esc(feats[0].label)}) are left out of the PCA, as in clustering; they can still go on an axis.` : '',
+    ].filter(Boolean).join(' '));
+  }
+  pcaView.setVisible(state.vis);
+  pcaView.setSelectedPeaks(pickedPeaks());
+  applyPca();
+}
+
+function pctOf(ratio) { const p = 100 * ratio; return `${p.toFixed(p < 9.95 ? 1 : 0)}%`; }
+
+/** What an axis menu value stands for: {label, values, comp} (comp: the PC index or null). */
+function pcaAxis(value) {
+  if (value.startsWith('pc:') && p3.res) {
+    const k = Number(value.slice(3));
+    return { label: `PC${k + 1}`, values: p3.res.score(k), comp: k };
+  }
+  const c = scColumn(value.slice(4));
+  return c ? { label: c.label, values: c.v, comp: null, col: c } : null;
+}
+
+/** Heights of the points: the value, normalised to [0, 1] over the file's value range. */
+function pcaHeights(doc) {
+  const [lo, hi] = doc.meta.value_range ?? [0, 1], span = hi - lo || 1, v = doc.data.values;
+  const h = new Float32Array(v.length);
+  for (let i = 0; i < v.length; i++) h[i] = (v[i] - lo) / span;
+  return h;
+}
+
+/**
+ * Floor positions in [-1, 1] for the chosen X and Y. Two principal components share one scale, so
+ * a component with less variance looks narrower, as it is; any other pair is scaled per axis.
+ */
+function pcaXY() {
+  const n = state.doc.meta.num_points, xy = new Float32Array(2 * n);
+  const ax = pcaAxis(el.pcaX.value), ay = pcaAxis(el.pcaY.value);
+  const range = (a) => {
+    let lo = Infinity, hi = -Infinity;
+    for (let i = 0; i < n; i++) { const v = a.values[i]; if (v < lo) lo = v; if (v > hi) hi = v; }
+    return { mid: (lo + hi) / 2, half: (hi - lo) / 2 || 1 };
+  };
+  const rx = ax ? range(ax) : null, ry = ay ? range(ay) : null;
+  if (rx && ry && ax.comp !== null && ay.comp !== null) rx.half = ry.half = Math.max(rx.half, ry.half);
+  for (let i = 0; i < n; i++) {
+    xy[2 * i] = rx ? (ax.values[i] - rx.mid) / rx.half : 0;
+    xy[2 * i + 1] = ry ? (ay.values[i] - ry.mid) / ry.half : 0;
+  }
+  return xy;
+}
+
+/** Axes and colour from the controls; the line above the plot. */
+function applyPca(moved = false) {
+  if (!pcaView || !p3.doc || p3.doc !== state.doc) return;
+  if (moved) pcaView.setPositions(pcaXY(), null);
+  const mode = el.pcaColor.value;
+  if (mode === 'cluster') {
+    pcaView.setClusters(clusterRes?.doc === state.doc ? clusterRes.labels : null);
+    pcaView.setColorBy('cluster');
+  } else if (mode.startsWith('dim:')) {
+    const c = scColumn(mode.slice(4));
+    pcaView.setCustomColors(c ? c.v : null);
+    pcaView.setColorBy('custom');
+  } else {
+    pcaView.setColorBy(mode);
+  }
+  const ax = pcaAxis(el.pcaX.value), ay = pcaAxis(el.pcaY.value);
+  const [lo, hi] = state.doc.meta.value_range ?? [0, 1];
+  const axisName = (a) => !a ? '' : a.comp === null ? esc(a.label) : `${a.label} (${pctOf(p3.res.components[a.comp].ratio)})`;
+  pcaView.setAxisLabels({ x: axisName(ax), y: axisName(ay), z: 'f (value)', zLo: fmt(lo, 3), zHi: fmt(hi, 3) });
+  const describe = (name, a) => {
+    if (!a) return '';
+    if (a.comp === null) return `${name}: <b>${esc(a.label)}</b> ${fmt(a.col.lo, 3)} to ${fmt(a.col.hi, 3)}`;
+    const load = topLoadings(p3.res, a.comp).map((r) => `${esc(r.label)} ${r.weight >= 0 ? '+' : '−'}${Math.abs(r.weight).toFixed(2)}`).join(', ');
+    return `${name}: <b>${a.label}</b> ${pctOf(p3.res.components[a.comp].ratio)} of variance, mostly ${load}`;
+  };
+  const colourOf = mode === 'cluster' ? 'cluster' : mode === 'region' ? 'peak region'
+    : mode === 'value' ? 'field value' : `<b>${esc(scColumn(mode.slice(4))?.label ?? '')}</b>`;
+  const bar = mode === 'region' || mode === 'cluster' ? '' : ` <span class="sc-bar" style="background:${peakGradientCss()}"></span> low to high`;
+  const both = ax?.comp !== null && ay?.comp !== null && ax && ay && ax.comp !== ay.comp
+    ? ` · together ${pctOf(p3.res.components[ax.comp].ratio + p3.res.components[ay.comp].ratio)} of the variance of ${p3.res.dims.length} standardised dimensions` : '';
+  el.pcaInfo.innerHTML = `<span>${describe('x', ax)} · ${describe('y', ay)}${both} · height: <b>f</b> ${fmt(lo, 3)} to ${fmt(hi, 3)} · colour: ${colourOf}${bar}</span>`;
+}
+
+el.pcaX?.addEventListener('change', () => applyPca(true));
+el.pcaY?.addEventListener('change', () => applyPca(true));
+el.pcaColor?.addEventListener('change', () => applyPca());
+el.pcaHeight?.addEventListener('input', () => {
+  const s = Number(el.pcaHeight.value);
+  el.pcaHeightOut.textContent = `×${s.toFixed(2)}`;
+  pcaView?.setHeightScale(s);
+});
+
 // ---- Clustering: KMeans / DBSCAN beside the peak regions ----------------------
 // Point clouds only. Runs on the profile's normalised columns (all dimensions, [0, 1] each) or on
 // the 2D positions of the data view. The result colours the data view and the scatter plot
@@ -1897,9 +2069,11 @@ el.clMethod?.addEventListener('change', syncClusterForm);
 function clearClusters() {
   clusterRes = null;
   el.clClear.disabled = true;
-  el.colorByCluster.disabled = el.scColorCluster.disabled = true;
+  el.colorByCluster.disabled = el.scColorCluster.disabled = el.pcaColorCluster.disabled = true;
   if (el.colorBy.value === 'cluster') { el.colorBy.value = 'region'; dataView.setColorBy('region'); }
   if (el.scColor.value === 'cluster') { el.scColor.value = 'region'; applyScatter(); }
+  if (el.pcaColor.value === 'cluster') { el.pcaColor.value = 'region'; applyPca(); }
+  pcaView?.setClusters(null);
   dataView.setClusters?.(null);
   scatterView?.setClusters?.(null);
   el.clResult.innerHTML = '<p class="muted">Not run yet (point clouds only).</p>';
@@ -1988,16 +2162,19 @@ function showClusters(doc) {
   {
     const labels = clusterRes.labels;
     el.clClear.disabled = false;
-    el.colorByCluster.disabled = el.scColorCluster.disabled = false;
-    el.colorByCluster.textContent = el.scColorCluster.textContent = clusterRes.names ? 'known labels' : 'cluster';
+    el.colorByCluster.disabled = el.scColorCluster.disabled = el.pcaColorCluster.disabled = false;
+    el.colorByCluster.textContent = el.scColorCluster.textContent = el.pcaColorCluster.textContent =
+      clusterRes.names ? 'known labels' : 'cluster';
     dataView.setClusters?.(labels);
     if (scatterView && sc.doc === doc) scatterView.setClusters(labels);
+    if (pcaView && p3.doc === doc) pcaView.setClusters(labels);
     renderClusters();
     if (el.colorBy.value !== 'cluster' && el.scColor.value !== 'cluster') {
       el.colorBy.value = 'cluster';                         // show them right away
       dataView.setColorBy('cluster');
     }
     if (state.mode === 'scatter') { el.scColor.value = 'cluster'; applyScatter(); }
+    if (state.mode === 'pca') { el.pcaColor.value = 'cluster'; applyPca(); }
     syncedKey = ''; syncDataSelection();
   }
 }

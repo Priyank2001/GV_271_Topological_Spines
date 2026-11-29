@@ -334,6 +334,18 @@ as a `file://` page).
   or by value. Selecting a peak or saddle in the spine highlights its region;
   clicking a point selects its peak. Reductions are precomputed per file, so no
   server is needed.
+- **PCA 3D mode** (`src/pcaView.js`, `src/pca.js`; "PCA 3D" on the mode rail,
+  key `3`), point clouds only: the points in 3D, with two axes on the floor and
+  the field value f as the height, so the peaks stand up as mountains over the
+  chosen plane. X and Y default to PC1 and PC2; either can be any of the first
+  10 principal components or any original dimension. The PCA is computed in the
+  browser from the coords file (each dimension standardised first, i.e. PCA of
+  the correlation matrix; per-point feature columns are left out) and the line
+  above the plot gives each component's share of the variance and its largest
+  loadings. Two components share one scale; any other pair is scaled per axis.
+  Colour by peak region, value, cluster or a dimension. Linked to the spine
+  like the data view. Drag to orbit, shift-drag to pan, wheel to zoom,
+  double-click to reset.
 - **Data view for grids** (`src/volumeView.js`): direct volume rendering. A
   fragment shader marches rays through a 3D texture of the field (the layout of
   three.js's `webgl2_materials_texture3d` example), with a second 3D texture
