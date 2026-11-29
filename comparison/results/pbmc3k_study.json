@@ -1,0 +1,2086 @@
+{
+ "n_cells": 2638,
+ "labels": {
+  "CD8 T": 309,
+  "B": 340,
+  "CD4 T": 1143,
+  "CD14 monocyte": 466,
+  "NK": 153,
+  "FCGR3A monocyte": 177,
+  "Dendritic": 38,
+  "Megakaryocyte": 12
+ },
+ "agreement": {
+  "ari": 0.7245371420192124,
+  "ari_t_merged": 0.9531258560236253
+ },
+ "peaks": [
+  {
+   "name": "T",
+   "n": 1473,
+   "purity": 0.7746096401900883,
+   "labels": {
+    "CD4 T": 1141,
+    "CD8 T": 305,
+    "NK": 16
+   },
+   "persistence": null,
+   "height": 1.0,
+   "top_genes": [
+    "CD3D",
+    "IL32",
+    "CD3E",
+    "LDHB",
+    "RPS3",
+    "MALAT1"
+   ],
+   "canon_in_top20": [
+    "CD3D",
+    "CD3E",
+    "IL7R"
+   ],
+   "canon_ranks": {
+    "CD3D": 1,
+    "CD3E": 3,
+    "IL7R": 9,
+    "CCR7": 85,
+    "CD8A": 7590,
+    "CD8B": 7591
+   }
+  },
+  {
+   "name": "CD14 mono",
+   "n": 487,
+   "purity": 0.9404517453798767,
+   "labels": {
+    "CD14 monocyte": 458,
+    "FCGR3A monocyte": 13,
+    "Megakaryocyte": 11
+   },
+   "persistence": 0.3878358930807047,
+   "height": 0.8853666292265614,
+   "top_genes": [
+    "S100A8",
+    "S100A9",
+    "LGALS2",
+    "LYZ",
+    "FCN1",
+    "CST3"
+   ],
+   "canon_in_top20": [
+    "CD14",
+    "LYZ",
+    "S100A8",
+    "S100A9"
+   ],
+   "canon_ranks": {
+    "CD14": 7,
+    "LYZ": 4,
+    "S100A8": 1,
+    "S100A9": 2
+   }
+  },
+  {
+   "name": "B",
+   "n": 342,
+   "purity": 0.97953216374269,
+   "labels": {
+    "B": 335,
+    "Dendritic": 4,
+    "CD4 T": 2
+   },
+   "persistence": 0.2464587455154933,
+   "height": 0.8885714749783937,
+   "top_genes": [
+    "CD79A",
+    "MS4A1",
+    "CD79B",
+    "HLA-DQA1",
+    "TCL1A",
+    "HLA-DQB1"
+   ],
+   "canon_in_top20": [
+    "MS4A1",
+    "CD79A",
+    "CD79B"
+   ],
+   "canon_ranks": {
+    "MS4A1": 2,
+    "CD79A": 1,
+    "CD79B": 3,
+    "CD19": 5757
+   }
+  },
+  {
+   "name": "FCGR3A mono",
+   "n": 171,
+   "purity": 0.9590643274853801,
+   "labels": {
+    "FCGR3A monocyte": 164,
+    "CD14 monocyte": 7
+   },
+   "persistence": 0.05581295910930684,
+   "height": 0.8660843849709288,
+   "top_genes": [
+    "FCGR3A",
+    "RP11-290F20.3",
+    "CDKN1C",
+    "MS4A7",
+    "HES4",
+    "IFITM3"
+   ],
+   "canon_in_top20": [
+    "FCGR3A",
+    "MS4A7"
+   ],
+   "canon_ranks": {
+    "FCGR3A": 1,
+    "MS4A7": 4
+   }
+  },
+  {
+   "name": "NK",
+   "n": 140,
+   "purity": 0.9785714285714285,
+   "labels": {
+    "NK": 137,
+    "CD8 T": 3
+   },
+   "persistence": 0.06870556498592362,
+   "height": 0.7207650209528519,
+   "top_genes": [
+    "GZMB",
+    "GNLY",
+    "PRF1",
+    "FGFBP2",
+    "SPON2",
+    "NKG7"
+   ],
+   "canon_in_top20": [
+    "GNLY",
+    "NKG7",
+    "GZMB",
+    "PRF1"
+   ],
+   "canon_ranks": {
+    "GNLY": 2,
+    "NKG7": 6,
+    "GZMB": 1,
+    "PRF1": 3,
+    "FCGR3A": 23
+   }
+  },
+  {
+   "name": "DC",
+   "n": 25,
+   "purity": 0.96,
+   "labels": {
+    "Dendritic": 24,
+    "CD14 monocyte": 1
+   },
+   "persistence": 0.1154232197063314,
+   "height": 0.7146068559308085,
+   "top_genes": [
+    "FCER1A",
+    "CLEC10A",
+    "ENHO",
+    "CD1C",
+    "SERPINF1",
+    "CLIC2"
+   ],
+   "canon_in_top20": [
+    "FCER1A",
+    "CLEC10A",
+    "CD1C"
+   ],
+   "canon_ranks": {
+    "FCER1A": 1,
+    "CST3": 22,
+    "CLEC10A": 2,
+    "CD1C": 4
+   }
+  }
+ ],
+ "platelets": {
+  "n": 12,
+  "basins": {
+   "CD14 mono": 11,
+   "T": 1
+  },
+  "f_median": 0.18287344837302966,
+  "genes_median": 348.0,
+  "k": 15,
+  "ppbp_detected": {
+   "T": 0.014256619144602852,
+   "B": 0.017543859649122806,
+   "CD14 mono": 0.07597535934291581,
+   "FCGR3A mono": 0.06432748538011696,
+   "NK": 0.0,
+   "DC": 0.04
+  }
+ },
+ "saddles": [
+  {
+   "pair": "CD14 mono -- FCGR3A mono",
+   "value": 0.8102714258616219,
+   "kind": "merge",
+   "relation": "within myeloid",
+   "relief": 1.0,
+   "saddle_cell": {
+    "label": "FCGR3A monocyte",
+    "basin": "CD14 mono",
+    "genes": 1123,
+    "umi": 3219.0,
+    "genes_pct": 0.7936344969199178,
+    "doublet_pct": 0.6704312114989733
+   },
+   "nbhd": {
+    "n": 36,
+    "labels": {
+     "CD14 monocyte": 19,
+     "FCGR3A monocyte": 17
+    },
+    "f_median": 0.758881909007324,
+    "genes_pct": 0.6416837782340863,
+    "umi_pct": 0.6394322562051947,
+    "doublet_pct": 0.5811088295687885,
+    "programs": {
+     "T": 0.0,
+     "B": 0.0,
+     "monocyte": 1.0,
+     "cytotoxic": 0.05555555555555555,
+     "CD16": 0.4722222222222222,
+     "DC": 0.1111111111111111,
+     "platelet": 0.08333333333333333
+    }
+   }
+  },
+  {
+   "pair": "T -- NK",
+   "value": 0.6520594559669283,
+   "kind": "merge",
+   "relation": "within lymphoid",
+   "relief": 1.0,
+   "saddle_cell": {
+    "label": "NK",
+    "basin": "NK",
+    "genes": 656,
+    "umi": 1248.0,
+    "genes_pct": 0.05357142857142857,
+    "doublet_pct": 0.5464285714285714
+   },
+   "nbhd": {
+    "n": 16,
+    "labels": {
+     "NK": 15,
+     "CD8 T": 1
+    },
+    "f_median": 0.6652006184898194,
+    "genes_pct": 0.5321428571428571,
+    "umi_pct": 0.5392857142857144,
+    "doublet_pct": 0.4597395984870527,
+    "programs": {
+     "T": 0.3125,
+     "B": 0.0625,
+     "monocyte": 0.0625,
+     "cytotoxic": 1.0,
+     "CD16": 0.75,
+     "DC": 0.0,
+     "platelet": 0.0
+    }
+   }
+  },
+  {
+   "pair": "T -- B",
+   "value": 0.6421127294629004,
+   "kind": "merge",
+   "relation": "within lymphoid",
+   "relief": 1.0,
+   "saddle_cell": {
+    "label": "B",
+    "basin": "T",
+    "genes": 336,
+    "umi": 613.0,
+    "genes_pct": 0.005770536320434488,
+    "doublet_pct": 0.5128988458927359
+   },
+   "nbhd": {
+    "n": 16,
+    "labels": {
+     "B": 15,
+     "CD4 T": 1
+    },
+    "f_median": 0.7322289287214833,
+    "genes_pct": 0.13084795321637427,
+    "umi_pct": 0.15497076023391815,
+    "doublet_pct": 0.47574766856040307,
+    "programs": {
+     "T": 0.0625,
+     "B": 0.875,
+     "monocyte": 0.0,
+     "cytotoxic": 0.0625,
+     "CD16": 0.0625,
+     "DC": 0.0,
+     "platelet": 0.0
+    }
+   }
+  },
+  {
+   "pair": "CD14 mono -- DC",
+   "value": 0.5991836362244771,
+   "kind": "merge",
+   "relation": "within myeloid",
+   "relief": 1.0,
+   "saddle_cell": {
+    "label": "CD14 monocyte",
+    "basin": "CD14 mono",
+    "genes": 998,
+    "umi": 2811.0,
+    "genes_pct": 0.6611909650924025,
+    "doublet_pct": 0.8685831622176592
+   },
+   "nbhd": {
+    "n": 16,
+    "labels": {
+     "CD14 monocyte": 9,
+     "Dendritic": 7
+    },
+    "f_median": 0.6462323782336569,
+    "genes_pct": 0.6806981519507187,
+    "umi_pct": 0.6786447638603696,
+    "doublet_pct": 0.6205544147843942,
+    "programs": {
+     "T": 0.0,
+     "B": 0.0,
+     "monocyte": 1.0,
+     "cytotoxic": 0.0625,
+     "CD16": 0.125,
+     "DC": 0.875,
+     "platelet": 0.125
+    }
+   }
+  },
+  {
+   "pair": "FCGR3A mono -- DC",
+   "value": 0.5107820947202718,
+   "kind": "loop",
+   "relation": "within myeloid",
+   "relief": 1.0,
+   "saddle_cell": {
+    "label": "Dendritic",
+    "basin": "CD14 mono",
+    "genes": 1903,
+    "umi": 6317.0,
+    "genes_pct": 0.9969199178644764,
+    "doublet_pct": 0.9825462012320328
+   },
+   "nbhd": {
+    "n": 17,
+    "labels": {
+     "Dendritic": 12,
+     "CD14 monocyte": 3,
+     "FCGR3A monocyte": 2
+    },
+    "f_median": 0.5875802626782344,
+    "genes_pct": 0.8901437371663244,
+    "umi_pct": 0.8408624229979466,
+    "doublet_pct": 0.8685831622176592,
+    "programs": {
+     "T": 0.0,
+     "B": 0.058823529411764705,
+     "monocyte": 0.9411764705882353,
+     "cytotoxic": 0.058823529411764705,
+     "CD16": 0.058823529411764705,
+     "DC": 0.7058823529411765,
+     "platelet": 0.0
+    }
+   }
+  },
+  {
+   "pair": "T -- CD14 mono",
+   "value": 0.4975307361458567,
+   "kind": "merge",
+   "relation": "across lineages",
+   "relief": 0.02362124082863528,
+   "saddle_cell": {
+    "label": "CD14 monocyte",
+    "basin": "CD14 mono",
+    "genes": 388,
+    "umi": 795.0,
+    "genes_pct": 0.06673511293634497,
+    "doublet_pct": 0.8275154004106776
+   },
+   "nbhd": {
+    "n": 17,
+    "labels": {
+     "CD14 monocyte": 16,
+     "CD4 T": 1
+    },
+    "f_median": 0.7037429491070715,
+    "genes_pct": 0.04722792607802875,
+    "umi_pct": 0.052361396303901436,
+    "doublet_pct": 0.07084188911704312,
+    "programs": {
+     "T": 0.0,
+     "B": 0.11764705882352941,
+     "monocyte": 0.9411764705882353,
+     "cytotoxic": 0.0,
+     "CD16": 0.0,
+     "DC": 0.0,
+     "platelet": 0.0
+    }
+   }
+  },
+  {
+   "pair": "B -- DC",
+   "value": 0.48689669749207404,
+   "kind": "loop",
+   "relation": "across lineages",
+   "relief": 1.0,
+   "saddle_cell": {
+    "label": "Dendritic",
+    "basin": "B",
+    "genes": 1544,
+    "umi": 4460.0,
+    "genes_pct": 0.9839181286549707,
+    "doublet_pct": 0.8947368421052632
+   },
+   "nbhd": {
+    "n": 16,
+    "labels": {
+     "B": 9,
+     "Dendritic": 6,
+     "CD4 T": 1
+    },
+    "f_median": 0.6024301667261929,
+    "genes_pct": 0.8980994152046784,
+    "umi_pct": 0.8801169590643275,
+    "doublet_pct": 0.8947368421052632,
+    "programs": {
+     "T": 0.0625,
+     "B": 0.6875,
+     "monocyte": 0.125,
+     "cytotoxic": 0.0,
+     "CD16": 0.0,
+     "DC": 0.125,
+     "platelet": 0.0625
+    }
+   }
+  },
+  {
+   "pair": "T -- DC",
+   "value": 0.4799755036065658,
+   "kind": "loop",
+   "relation": "across lineages",
+   "relief": 1.0,
+   "saddle_cell": {
+    "label": "Dendritic",
+    "basin": "T",
+    "genes": 1861,
+    "umi": 6092.0,
+    "genes_pct": 0.9983027834351663,
+    "doublet_pct": 0.9983027834351663
+   },
+   "nbhd": {
+    "n": 18,
+    "labels": {
+     "CD4 T": 7,
+     "B": 6,
+     "Dendritic": 5
+    },
+    "f_median": 0.5534831049346123,
+    "genes_pct": 0.9742305951572754,
+    "umi_pct": 0.9766081871345029,
+    "doublet_pct": 0.9291106585200272,
+    "programs": {
+     "T": 0.4444444444444444,
+     "B": 0.3333333333333333,
+     "monocyte": 0.1111111111111111,
+     "cytotoxic": 0.05555555555555555,
+     "CD16": 0.0,
+     "DC": 0.2222222222222222,
+     "platelet": 0.05555555555555555
+    }
+   }
+  },
+  {
+   "pair": "T -- FCGR3A mono",
+   "value": 0.1628781234690108,
+   "kind": "loop",
+   "relation": "across lineages",
+   "relief": 1.0,
+   "saddle_cell": {
+    "label": "Megakaryocyte",
+    "basin": "T",
+    "genes": 212,
+    "umi": 575.0,
+    "genes_pct": 0.00033944331296673454,
+    "doublet_pct": 0.8903598099117448
+   },
+   "nbhd": {
+    "n": 17,
+    "labels": {
+     "Megakaryocyte": 12,
+     "CD14 monocyte": 2,
+     "CD8 T": 1
+    },
+    "f_median": 0.18345333332333352,
+    "genes_pct": 0.045145960624575696,
+    "umi_pct": 0.08521560574948665,
+    "doublet_pct": 0.9024640657084189,
+    "programs": {
+     "T": 0.11764705882352941,
+     "B": 0.058823529411764705,
+     "monocyte": 0.29411764705882354,
+     "cytotoxic": 0.11764705882352941,
+     "CD16": 0.11764705882352941,
+     "DC": 0.058823529411764705,
+     "platelet": 1.0
+    }
+   }
+  }
+ ],
+ "merge_tree": [
+  {
+   "height": 0.8102714258616219,
+   "left": [
+    "CD14 mono"
+   ],
+   "right": [
+    "FCGR3A mono"
+   ]
+  },
+  {
+   "height": 0.6520594559669283,
+   "left": [
+    "T"
+   ],
+   "right": [
+    "NK"
+   ]
+  },
+  {
+   "height": 0.6421127294629004,
+   "left": [
+    "NK",
+    "T"
+   ],
+   "right": [
+    "B"
+   ]
+  },
+  {
+   "height": 0.5991836362244771,
+   "left": [
+    "CD14 mono",
+    "FCGR3A mono"
+   ],
+   "right": [
+    "DC"
+   ]
+  },
+  {
+   "height": 0.4975307361458567,
+   "left": [
+    "B",
+    "NK",
+    "T"
+   ],
+   "right": [
+    "CD14 mono",
+    "DC",
+    "FCGR3A mono"
+   ]
+  }
+ ],
+ "lineage": {
+  "lowest_within": 0.5107820947202718,
+  "highest_across": 0.4975307361458567,
+  "separated": true,
+  "inversions": 0,
+  "pairs": 20
+ },
+ "programs_threshold": {
+  "T": 1.0364213705062864,
+  "B": 0.6882596611976624,
+  "monocyte": 1.3127146065235138,
+  "cytotoxic": 1.1301488637924193,
+  "CD16": 1.0088091492652893,
+  "DC": 0.0,
+  "platelet": 0.0
+ },
+ "removal": {
+  "none": {
+   "removed": 0,
+   "removed_labels": {},
+   "peaks": [
+    "T",
+    "B",
+    "CD14 mono",
+    "FCGR3A mono",
+    "NK",
+    "DC"
+   ],
+   "saddles": {
+    "CD14 mono -- FCGR3A mono": {
+     "value": 0.8102714258616219,
+     "kind": "merge"
+    },
+    "T -- NK": {
+     "value": 0.6520594559669283,
+     "kind": "merge"
+    },
+    "T -- B": {
+     "value": 0.6421127294629004,
+     "kind": "merge"
+    },
+    "CD14 mono -- DC": {
+     "value": 0.5991836362244771,
+     "kind": "merge"
+    },
+    "FCGR3A mono -- DC": {
+     "value": 0.5107820947202718,
+     "kind": "loop"
+    },
+    "T -- CD14 mono": {
+     "value": 0.4975307361458567,
+     "kind": "merge"
+    },
+    "B -- DC": {
+     "value": 0.48689669749207404,
+     "kind": "loop"
+    },
+    "T -- DC": {
+     "value": 0.4799755036065658,
+     "kind": "loop"
+    },
+    "T -- FCGR3A mono": {
+     "value": 0.1628781234690108,
+     "kind": "loop"
+    }
+   }
+  },
+  "platelet-like cells": {
+   "removed": 11,
+   "removed_labels": {
+    "Megakaryocyte": 9,
+    "CD4 T": 2
+   },
+   "peaks": [
+    "T",
+    "B",
+    "CD14 mono",
+    "FCGR3A mono",
+    "NK",
+    "DC"
+   ],
+   "saddles": {
+    "CD14 mono -- FCGR3A mono": {
+     "value": 0.8102714258616219,
+     "kind": "merge"
+    },
+    "T -- NK": {
+     "value": 0.6520594559669283,
+     "kind": "merge"
+    },
+    "T -- B": {
+     "value": 0.6421127294629004,
+     "kind": "merge"
+    },
+    "CD14 mono -- DC": {
+     "value": 0.5991836362244771,
+     "kind": "merge"
+    },
+    "FCGR3A mono -- DC": {
+     "value": 0.5107820947202718,
+     "kind": "loop"
+    },
+    "T -- CD14 mono": {
+     "value": 0.4975307361458567,
+     "kind": "merge"
+    },
+    "B -- DC": {
+     "value": 0.48689669749207404,
+     "kind": "loop"
+    },
+    "T -- DC": {
+     "value": 0.4799755036065658,
+     "kind": "loop"
+    },
+    "T -- FCGR3A mono": {
+     "value": 0.11564616893904588,
+     "kind": "loop"
+    }
+   }
+  },
+  "low-RNA cells (bottom 5 % of genes, per basin)": {
+   "removed": 132,
+   "removed_labels": {
+    "CD4 T": 54,
+    "B": 19,
+    "CD14 monocyte": 19,
+    "CD8 T": 18,
+    "Megakaryocyte": 8,
+    "FCGR3A monocyte": 7,
+    "NK": 6,
+    "Dendritic": 1
+   },
+   "peaks": [
+    "T",
+    "CD14 mono",
+    "B",
+    "FCGR3A mono",
+    "NK",
+    "DC"
+   ],
+   "saddles": {
+    "CD14 mono -- FCGR3A mono": {
+     "value": 0.8102714258616219,
+     "kind": "merge"
+    },
+    "T -- NK": {
+     "value": 0.6434347603575766,
+     "kind": "merge"
+    },
+    "CD14 mono -- DC": {
+     "value": 0.5991836362244771,
+     "kind": "merge"
+    },
+    "T -- B": {
+     "value": 0.554669306937234,
+     "kind": "merge"
+    },
+    "FCGR3A mono -- DC": {
+     "value": 0.5107820947202718,
+     "kind": "loop"
+    },
+    "B -- DC": {
+     "value": 0.48689669749207404,
+     "kind": "merge"
+    },
+    "T -- DC": {
+     "value": 0.4799755036065658,
+     "kind": "loop"
+    },
+    "T -- FCGR3A mono": {
+     "value": 0.1214561137079007,
+     "kind": "loop"
+    },
+    "T -- CD14 mono": {
+     "value": 0.1214561137079007,
+     "kind": "loop"
+    }
+   }
+  },
+  "doublet-like cells (top 5 % of score, per basin)": {
+   "removed": 130,
+   "removed_labels": {
+    "CD4 T": 46,
+    "CD14 monocyte": 22,
+    "CD8 T": 20,
+    "B": 15,
+    "NK": 11,
+    "FCGR3A monocyte": 8,
+    "Dendritic": 8
+   },
+   "peaks": [
+    "T",
+    "B",
+    "CD14 mono",
+    "FCGR3A mono",
+    "NK",
+    "DC"
+   ],
+   "saddles": {
+    "CD14 mono -- FCGR3A mono": {
+     "value": 0.8102714258616219,
+     "kind": "merge"
+    },
+    "T -- NK": {
+     "value": 0.6520594559669283,
+     "kind": "merge"
+    },
+    "T -- B": {
+     "value": 0.6421127294629004,
+     "kind": "merge"
+    },
+    "CD14 mono -- DC": {
+     "value": 0.5991836362244771,
+     "kind": "merge"
+    },
+    "T -- CD14 mono": {
+     "value": 0.4975307361458567,
+     "kind": "merge"
+    },
+    "T -- FCGR3A mono": {
+     "value": 0.1599812499304024,
+     "kind": "loop"
+    }
+   }
+  },
+  "all three": {
+   "removed": 266,
+   "removed_labels": {
+    "CD4 T": 101,
+    "CD14 monocyte": 41,
+    "CD8 T": 38,
+    "B": 34,
+    "NK": 17,
+    "FCGR3A monocyte": 15,
+    "Megakaryocyte": 11,
+    "Dendritic": 9
+   },
+   "peaks": [
+    "T",
+    "CD14 mono",
+    "B",
+    "FCGR3A mono",
+    "NK",
+    "DC"
+   ],
+   "saddles": {
+    "CD14 mono -- FCGR3A mono": {
+     "value": 0.8102714258616219,
+     "kind": "merge"
+    },
+    "T -- NK": {
+     "value": 0.6434347603575766,
+     "kind": "merge"
+    },
+    "CD14 mono -- DC": {
+     "value": 0.5991836362244771,
+     "kind": "merge"
+    },
+    "B -- CD14 mono": {
+     "value": 0.4731980724706038,
+     "kind": "merge"
+    },
+    "T -- CD14 mono": {
+     "value": 0.47318871623669934,
+     "kind": "merge"
+    }
+   }
+  }
+ },
+ "gradients": {
+  "CD14 mono -- FCGR3A mono": {
+   "genes": [
+    "CD14",
+    "LYZ",
+    "S100A8",
+    "FCGR3A",
+    "MS4A7",
+    "CDKN1C"
+   ],
+   "both": "CD14+ FCGR3A+",
+   "rows": [
+    {
+     "bin": "0.00-0.12",
+     "n": 139,
+     "mean": {
+      "CD14": 1.8668443847903244,
+      "LYZ": 5.239532839480064,
+      "S100A8": 4.767709342695826,
+      "FCGR3A": 0.14632572630326524,
+      "MS4A7": 0.22299869712308157,
+      "CDKN1C": 0.02707679065869009
+     },
+     "both": 0.07913669064748201,
+     "labels": {
+      "CD14 monocyte": 139
+     },
+     "f_median": 0.7556101431130096,
+     "doublet_pct": 0.3932238193018481,
+     "genes_pct": 0.34394250513347024
+    },
+    {
+     "bin": "0.12-0.25",
+     "n": 103,
+     "mean": {
+      "CD14": 1.5805617709761683,
+      "LYZ": 5.144040758169971,
+      "S100A8": 4.338370272256796,
+      "FCGR3A": 0.13535318791287618,
+      "MS4A7": 0.4452823840298699,
+      "CDKN1C": 0.0
+     },
+     "both": 0.08737864077669903,
+     "labels": {
+      "CD14 monocyte": 103
+     },
+     "f_median": 0.77340743803729,
+     "doublet_pct": 0.3932238193018481,
+     "genes_pct": 0.4455852156057495
+    },
+    {
+     "bin": "0.25-0.38",
+     "n": 102,
+     "mean": {
+      "CD14": 1.4672145656510895,
+      "LYZ": 5.072872734537311,
+      "S100A8": 3.766702689376532,
+      "FCGR3A": 0.08217951012592689,
+      "MS4A7": 0.500771748084648,
+      "CDKN1C": 0.016893252438189937
+     },
+     "both": 0.0392156862745098,
+     "labels": {
+      "CD14 monocyte": 100,
+      "Megakaryocyte": 2
+     },
+     "f_median": 0.7545184691830467,
+     "doublet_pct": 0.5225872689938398,
+     "genes_pct": 0.5472279260780287
+    },
+    {
+     "bin": "0.38-0.50",
+     "n": 65,
+     "mean": {
+      "CD14": 1.0650075857455914,
+      "LYZ": 4.495308263485248,
+      "S100A8": 2.7576248407363892,
+      "FCGR3A": 0.13552391162285438,
+      "MS4A7": 0.584439884699308,
+      "CDKN1C": 0.0
+     },
+     "both": 0.046153846153846156,
+     "labels": {
+      "CD14 monocyte": 57,
+      "Megakaryocyte": 7,
+      "Dendritic": 1
+     },
+     "f_median": 0.7468463394704795,
+     "doublet_pct": 0.5811088295687885,
+     "genes_pct": 0.6119096509240246
+    },
+    {
+     "bin": "0.50-0.62",
+     "n": 43,
+     "mean": {
+      "CD14": 1.1160436064697976,
+      "LYZ": 4.821260086325712,
+      "S100A8": 2.5119892247887545,
+      "FCGR3A": 0.3346377500267916,
+      "MS4A7": 0.6271890540455662,
+      "CDKN1C": 0.12427580633828807
+     },
+     "both": 0.11627906976744186,
+     "labels": {
+      "CD14 monocyte": 37,
+      "Dendritic": 3,
+      "FCGR3A monocyte": 2
+     },
+     "f_median": 0.7096844471940097,
+     "doublet_pct": 0.6365503080082136,
+     "genes_pct": 0.686858316221766
+    },
+    {
+     "bin": "0.62-0.75",
+     "n": 37,
+     "mean": {
+      "CD14": 0.8925299354501672,
+      "LYZ": 4.219312158790794,
+      "S100A8": 2.1331874647656,
+      "FCGR3A": 1.1879572675034806,
+      "MS4A7": 0.9216213886802261,
+      "CDKN1C": 0.3508513875909754
+     },
+     "both": 0.16216216216216217,
+     "labels": {
+      "CD14 monocyte": 22,
+      "FCGR3A monocyte": 14,
+      "Dendritic": 1
+     },
+     "f_median": 0.7180570202191567,
+     "doublet_pct": 0.6637426900584795,
+     "genes_pct": 0.47741273100616016
+    },
+    {
+     "bin": "0.75-0.88",
+     "n": 38,
+     "mean": {
+      "CD14": 0.49720343790556254,
+      "LYZ": 3.792498594836185,
+      "S100A8": 2.1778627759531926,
+      "FCGR3A": 1.8788446721277738,
+      "MS4A7": 1.1471666097640991,
+      "CDKN1C": 0.6163772187734905
+     },
+     "both": 0.21052631578947367,
+     "labels": {
+      "FCGR3A monocyte": 32,
+      "CD14 monocyte": 6
+     },
+     "f_median": 0.7376753405512901,
+     "doublet_pct": 0.6033628733023524,
+     "genes_pct": 0.39327485380116955
+    },
+    {
+     "bin": "0.88-1.00",
+     "n": 131,
+     "mean": {
+      "CD14": 0.18413070230993606,
+      "LYZ": 3.079370802140418,
+      "S100A8": 0.7646942247871225,
+      "FCGR3A": 3.029722524053268,
+      "MS4A7": 1.8635178777097745,
+      "CDKN1C": 0.8304870538129151
+     },
+     "both": 0.13740458015267176,
+     "labels": {
+      "FCGR3A monocyte": 129,
+      "Megakaryocyte": 1,
+      "CD14 monocyte": 1
+     },
+     "f_median": 0.7437056422004594,
+     "doublet_pct": 0.4678362573099415,
+     "genes_pct": 0.6169590643274854
+    }
+   ]
+  },
+  "T -- NK": {
+   "genes": [
+    "CD3D",
+    "IL7R",
+    "CD8A",
+    "GZMK",
+    "GZMH",
+    "GNLY",
+    "NKG7",
+    "FCGR3A"
+   ],
+   "both": "CD3D+ NKG7+",
+   "rows": [
+    {
+     "bin": "0.00-0.12",
+     "n": 904,
+     "mean": {
+      "CD3D": 2.109923128665021,
+      "IL7R": 1.4831443394707367,
+      "CD8A": 0.17470858516418827,
+      "GZMK": 0.12336366748915309,
+      "GZMH": 0.029095154552333122,
+      "GNLY": 0.14720715898855596,
+      "NKG7": 0.17260585039590312,
+      "FCGR3A": 0.07048234514958035
+     },
+     "both": 0.08296460176991151,
+     "labels": {
+      "CD4 T": 894,
+      "CD8 T": 6,
+      "B": 3
+     },
+     "f_median": 0.8480674755053612,
+     "doublet_pct": 0.34317718940936864,
+     "genes_pct": 0.4636795655125594
+    },
+    {
+     "bin": "0.12-0.25",
+     "n": 316,
+     "mean": {
+      "CD3D": 2.1185511837277233,
+      "IL7R": 1.4638826036000554,
+      "CD8A": 0.3938287624829932,
+      "GZMK": 0.6245677448526213,
+      "GZMH": 0.08115318078029005,
+      "GNLY": 0.2647520481031152,
+      "NKG7": 0.9616141311730011,
+      "FCGR3A": 0.09704629831676241
+     },
+     "both": 0.3322784810126582,
+     "labels": {
+      "CD4 T": 240,
+      "CD8 T": 75,
+      "B": 1
+     },
+     "f_median": 0.7717966735356955,
+     "doublet_pct": 0.6785471826205024,
+     "genes_pct": 0.5853699932111337
+    },
+    {
+     "bin": "0.25-0.38",
+     "n": 139,
+     "mean": {
+      "CD3D": 2.2981168477655314,
+      "IL7R": 1.3293796426100697,
+      "CD8A": 1.0325919548384577,
+      "GZMK": 2.039711305563398,
+      "GZMH": 0.6890778129906963,
+      "GNLY": 0.7018548601822887,
+      "NKG7": 3.1092793366891875,
+      "FCGR3A": 0.17501608759379214
+     },
+     "both": 0.8561151079136691,
+     "labels": {
+      "CD8 T": 126,
+      "CD4 T": 7,
+      "Dendritic": 4
+     },
+     "f_median": 0.6738660662404159,
+     "doublet_pct": 0.6785471826205024,
+     "genes_pct": 0.5244399185336049
+    },
+    {
+     "bin": "0.38-0.50",
+     "n": 58,
+     "mean": {
+      "CD3D": 2.3233004315146086,
+      "IL7R": 0.7965346472016697,
+      "CD8A": 1.3725674604547435,
+      "GZMK": 1.1961690804053997,
+      "GZMH": 2.14634809206272,
+      "GNLY": 1.6685953489665328,
+      "NKG7": 4.157252800875697,
+      "FCGR3A": 0.7916867733001709
+     },
+     "both": 0.8793103448275862,
+     "labels": {
+      "CD8 T": 53,
+      "NK": 4,
+      "Dendritic": 1
+     },
+     "f_median": 0.6463628297559375,
+     "doublet_pct": 0.6785471826205024,
+     "genes_pct": 0.5139171758316361
+    },
+    {
+     "bin": "0.50-0.62",
+     "n": 44,
+     "mean": {
+      "CD3D": 2.1696316437287764,
+      "IL7R": 0.30608021400191565,
+      "CD8A": 0.9108360897411,
+      "GZMK": 0.2880128594962033,
+      "GZMH": 2.5776098749854346,
+      "GNLY": 2.155886939980767,
+      "NKG7": 4.427492954514244,
+      "FCGR3A": 1.4439893635836514
+     },
+     "both": 0.7272727272727273,
+     "labels": {
+      "CD8 T": 33,
+      "NK": 11
+     },
+     "f_median": 0.6279199472955399,
+     "doublet_pct": 0.7321792260692465,
+     "genes_pct": 0.5666848511298612
+    },
+    {
+     "bin": "0.62-0.75",
+     "n": 45,
+     "mean": {
+      "CD3D": 0.9043227831522623,
+      "IL7R": 0.34656831688351103,
+      "CD8A": 0.32728406058417425,
+      "GZMK": 0.3094116555319892,
+      "GZMH": 1.430254618326823,
+      "GNLY": 3.635031951798333,
+      "NKG7": 4.569780121909248,
+      "FCGR3A": 1.8212037324905395
+     },
+     "both": 0.3333333333333333,
+     "labels": {
+      "NK": 32,
+      "CD8 T": 13
+     },
+     "f_median": 0.6064904970219174,
+     "doublet_pct": 0.6821428571428572,
+     "genes_pct": 0.3892857142857143
+    },
+    {
+     "bin": "0.75-0.88",
+     "n": 44,
+     "mean": {
+      "CD3D": 0.17640960216522217,
+      "IL7R": 0.2128071134740656,
+      "CD8A": 0.15852445363998413,
+      "GZMK": 0.14016414230520075,
+      "GZMH": 1.8826350407166914,
+      "GNLY": 4.3623305342414165,
+      "NKG7": 4.844378449700096,
+      "FCGR3A": 2.1641241637143223
+     },
+     "both": 0.06818181818181818,
+     "labels": {
+      "NK": 43,
+      "CD8 T": 1
+     },
+     "f_median": 0.6055265702129056,
+     "doublet_pct": 0.5464285714285714,
+     "genes_pct": 0.5285714285714286
+    },
+    {
+     "bin": "0.88-1.00",
+     "n": 63,
+     "mean": {
+      "CD3D": 0.11994503604041205,
+      "IL7R": 0.1826125421221294,
+      "CD8A": 0.20323686183445036,
+      "GZMK": 0.03035795877850245,
+      "GZMH": 1.9082965226400466,
+      "GNLY": 4.289392891384306,
+      "NKG7": 4.798789648782639,
+      "FCGR3A": 2.6605865633676924
+     },
+     "both": 0.06349206349206349,
+     "labels": {
+      "NK": 62,
+      "CD8 T": 1
+     },
+     "f_median": 0.6289921146707308,
+     "doublet_pct": 0.3107142857142857,
+     "genes_pct": 0.6107142857142858
+    }
+   ]
+  }
+ },
+ "t_nk_boundary": {
+  "cross_edges": 232,
+  "t_side": 44,
+  "t_side_t_cells": 27,
+  "t_side_cd8": 1.0,
+  "t_basin_cd8": 0.21092669432918396,
+  "t_side_labels": {
+   "NK": 16,
+   "CD8 T": 27,
+   "Dendritic": 1
+  }
+ },
+ "monocyte_boundary": {
+  "cross_edges": 317,
+  "boundary": 149,
+  "both_boundary": 0.1476510067114094,
+  "both_rest": 0.0825147347740668,
+  "umi_boundary": 3223.0,
+  "umi_cd14": 2275.5,
+  "umi_fcgr3a": 3876.0,
+  "doublet_pct_boundary": 0.6637426900584795
+ },
+ "distinctness": [
+  {
+   "name": "CD14 mono",
+   "persistence": 0.3878358930807047,
+   "merges_into": "T",
+   "genes_d1": 189,
+   "genes_d2": 36
+  },
+  {
+   "name": "B",
+   "persistence": 0.2464587455154933,
+   "merges_into": "T",
+   "genes_d1": 68,
+   "genes_d2": 18
+  },
+  {
+   "name": "DC",
+   "persistence": 0.1154232197063314,
+   "merges_into": "CD14 mono",
+   "genes_d1": 132,
+   "genes_d2": 16
+  },
+  {
+   "name": "NK",
+   "persistence": 0.06870556498592362,
+   "merges_into": "T",
+   "genes_d1": 147,
+   "genes_d2": 29
+  },
+  {
+   "name": "FCGR3A mono",
+   "persistence": 0.05581295910930684,
+   "merges_into": "CD14 mono",
+   "genes_d1": 30,
+   "genes_d2": 4
+  }
+ ],
+ "distinct_spearman": 0.6,
+ "small_peaks": [
+  {
+   "host": "B",
+   "n": 227,
+   "persistence": 0.02265476630012908,
+   "labels": {
+    "B": 222,
+    "Dendritic": 3
+   },
+   "up_vs_host": [
+    "TCL1A (+0.4)",
+    "PTPRCAP (+0.4)",
+    "FCRLA (+0.4)",
+    "PPAPDC1B (+0.3)"
+   ],
+   "share": {
+    "CCR7": 0.14096916299559473,
+    "TCL1A": 0.6872246696035242,
+    "SLC4A10": 0.0,
+    "KLRB1": 0.0,
+    "ZBTB16": 0.01762114537444934,
+    "GZMK": 0.03524229074889868,
+    "XCL1": 0.0,
+    "FCGR3A": 0.048458149779735685,
+    "HLA-DRA": 1.0,
+    "JUN": 0.7180616740088106,
+    "ZFP36": 0.6035242290748899
+   },
+   "share_rest_of_basin": {
+    "CCR7": 0.1826086956521739,
+    "TCL1A": 0.4956521739130435,
+    "SLC4A10": 0.008695652173913044,
+    "KLRB1": 0.0,
+    "ZBTB16": 0.017391304347826087,
+    "GZMK": 0.034782608695652174,
+    "XCL1": 0.008695652173913044,
+    "FCGR3A": 0.02608695652173913,
+    "HLA-DRA": 0.991304347826087,
+    "JUN": 0.6608695652173913,
+    "ZFP36": 0.6086956521739131
+   }
+  },
+  {
+   "host": "CD14 mono",
+   "n": 127,
+   "persistence": 0.03091651673397866,
+   "labels": {
+    "CD14 monocyte": 110,
+    "FCGR3A monocyte": 12
+   },
+   "up_vs_host": [
+    "HLA-DPA1 (+1.3)",
+    "HLA-DRB5 (+1.2)",
+    "HLA-DRB1 (+1.2)",
+    "HLA-DPB1 (+1.2)"
+   ],
+   "share": {
+    "CCR7": 0.015748031496062992,
+    "TCL1A": 0.023622047244094488,
+    "SLC4A10": 0.015748031496062992,
+    "KLRB1": 0.007874015748031496,
+    "ZBTB16": 0.0,
+    "GZMK": 0.0,
+    "XCL1": 0.0,
+    "FCGR3A": 0.2677165354330709,
+    "HLA-DRA": 0.9921259842519685,
+    "JUN": 0.6771653543307087,
+    "ZFP36": 0.8818897637795275
+   },
+   "share_rest_of_basin": {
+    "CCR7": 0.027777777777777776,
+    "TCL1A": 0.013888888888888888,
+    "SLC4A10": 0.0,
+    "KLRB1": 0.013888888888888888,
+    "ZBTB16": 0.022222222222222223,
+    "GZMK": 0.019444444444444445,
+    "XCL1": 0.002777777777777778,
+    "FCGR3A": 0.075,
+    "HLA-DRA": 0.9111111111111111,
+    "JUN": 0.6111111111111112,
+    "ZFP36": 0.825
+   }
+  },
+  {
+   "host": "CD14 mono",
+   "n": 13,
+   "persistence": 0.02451349271247505,
+   "labels": {
+    "CD14 monocyte": 13
+   },
+   "up_vs_host": [
+    "UBE2Q1 (+2.3)",
+    "PRKCDBP (+2.0)",
+    "CSRP1 (+1.6)",
+    "SIK1 (+1.6)"
+   ],
+   "share": {
+    "CCR7": 0.0,
+    "TCL1A": 0.0,
+    "SLC4A10": 0.0,
+    "KLRB1": 0.0,
+    "ZBTB16": 0.0,
+    "GZMK": 0.07692307692307693,
+    "XCL1": 0.0,
+    "FCGR3A": 0.0,
+    "HLA-DRA": 1.0,
+    "JUN": 0.6923076923076923,
+    "ZFP36": 1.0
+   },
+   "share_rest_of_basin": {
+    "CCR7": 0.02531645569620253,
+    "TCL1A": 0.016877637130801686,
+    "SLC4A10": 0.004219409282700422,
+    "KLRB1": 0.012658227848101266,
+    "ZBTB16": 0.016877637130801686,
+    "GZMK": 0.012658227848101266,
+    "XCL1": 0.002109704641350211,
+    "FCGR3A": 0.12869198312236288,
+    "HLA-DRA": 0.930379746835443,
+    "JUN": 0.6265822784810127,
+    "ZFP36": 0.8354430379746836
+   }
+  },
+  {
+   "host": "NK",
+   "n": 9,
+   "persistence": 0.026235876408050807,
+   "labels": {
+    "NK": 9
+   },
+   "up_vs_host": [
+    "SBNO1 (+1.7)",
+    "HOXB-AS1 (+1.4)",
+    "SETD5-AS1 (+1.4)",
+    "HLA-DRB5 (+1.3)"
+   ],
+   "share": {
+    "CCR7": 0.0,
+    "TCL1A": 0.0,
+    "SLC4A10": 0.0,
+    "KLRB1": 0.1111111111111111,
+    "ZBTB16": 0.1111111111111111,
+    "GZMK": 0.3333333333333333,
+    "XCL1": 0.6666666666666666,
+    "FCGR3A": 0.3333333333333333,
+    "HLA-DRA": 0.2222222222222222,
+    "JUN": 0.5555555555555556,
+    "ZFP36": 0.4444444444444444
+   },
+   "share_rest_of_basin": {
+    "CCR7": 0.030534351145038167,
+    "TCL1A": 0.022900763358778626,
+    "SLC4A10": 0.007633587786259542,
+    "KLRB1": 0.2366412213740458,
+    "ZBTB16": 0.1297709923664122,
+    "GZMK": 0.06870229007633588,
+    "XCL1": 0.33587786259541985,
+    "FCGR3A": 0.8778625954198473,
+    "HLA-DRA": 0.33587786259541985,
+    "JUN": 0.7251908396946565,
+    "ZFP36": 0.5801526717557252
+   }
+  },
+  {
+   "host": "T",
+   "n": 119,
+   "persistence": 0.03098092471568603,
+   "labels": {
+    "CD4 T": 86,
+    "CD8 T": 32
+   },
+   "up_vs_host": [
+    "S100A4 (+0.4)",
+    "PEX16 (+0.4)",
+    "CMTM7 (+0.4)",
+    "EMP3 (+0.3)"
+   ],
+   "share": {
+    "CCR7": 0.18487394957983194,
+    "TCL1A": 0.01680672268907563,
+    "SLC4A10": 0.008403361344537815,
+    "KLRB1": 0.09243697478991597,
+    "ZBTB16": 0.0,
+    "GZMK": 0.2184873949579832,
+    "XCL1": 0.01680672268907563,
+    "FCGR3A": 0.1092436974789916,
+    "HLA-DRA": 0.33613445378151263,
+    "JUN": 0.8823529411764706,
+    "ZFP36": 0.8067226890756303
+   },
+   "share_rest_of_basin": {
+    "CCR7": 0.30797636632200887,
+    "TCL1A": 0.022895125553914326,
+    "SLC4A10": 0.01846381093057607,
+    "KLRB1": 0.06942392909896603,
+    "ZBTB16": 0.01772525849335303,
+    "GZMK": 0.17208271787296897,
+    "XCL1": 0.023633677991137372,
+    "FCGR3A": 0.08862629246676514,
+    "HLA-DRA": 0.2998522895125554,
+    "JUN": 0.8028064992614475,
+    "ZFP36": 0.6639586410635155
+   }
+  },
+  {
+   "host": "T",
+   "n": 22,
+   "persistence": 0.030691602184483857,
+   "labels": {
+    "CD4 T": 22
+   },
+   "up_vs_host": [
+    "ACTN1 (+0.9)",
+    "FHIT (+0.9)",
+    "UGP2 (+0.9)",
+    "CCR7 (+0.8)"
+   ],
+   "share": {
+    "CCR7": 0.6363636363636364,
+    "TCL1A": 0.045454545454545456,
+    "SLC4A10": 0.0,
+    "KLRB1": 0.0,
+    "ZBTB16": 0.0,
+    "GZMK": 0.0,
+    "XCL1": 0.0,
+    "FCGR3A": 0.09090909090909091,
+    "HLA-DRA": 0.22727272727272727,
+    "JUN": 0.8181818181818182,
+    "ZFP36": 0.45454545454545453
+   },
+   "share_rest_of_basin": {
+    "CCR7": 0.2929014472777395,
+    "TCL1A": 0.022053756030323914,
+    "SLC4A10": 0.01791867677463818,
+    "KLRB1": 0.07236388697450034,
+    "ZBTB16": 0.016540317022742935,
+    "GZMK": 0.17849758787043418,
+    "XCL1": 0.02343211578221916,
+    "FCGR3A": 0.09028256374913853,
+    "HLA-DRA": 0.3039283252929014,
+    "JUN": 0.8090971743625086,
+    "ZFP36": 0.6788421778084079
+   }
+  },
+  {
+   "host": "T",
+   "n": 62,
+   "persistence": 0.027191950197119952,
+   "labels": {
+    "CD4 T": 54,
+    "CD8 T": 8
+   },
+   "up_vs_host": [
+    "JUN (+0.7)",
+    "S100A10 (+0.6)",
+    "KLF6 (+0.6)",
+    "ZFP36 (+0.6)"
+   ],
+   "share": {
+    "CCR7": 0.1774193548387097,
+    "TCL1A": 0.016129032258064516,
+    "SLC4A10": 0.0,
+    "KLRB1": 0.03225806451612903,
+    "ZBTB16": 0.0,
+    "GZMK": 0.22580645161290322,
+    "XCL1": 0.0,
+    "FCGR3A": 0.04838709677419355,
+    "HLA-DRA": 0.2903225806451613,
+    "JUN": 1.0,
+    "ZFP36": 0.9193548387096774
+   },
+   "share_rest_of_basin": {
+    "CCR7": 0.3033309709425939,
+    "TCL1A": 0.022678951098511695,
+    "SLC4A10": 0.01842664776754075,
+    "KLRB1": 0.07299787384833452,
+    "ZBTB16": 0.01700921332388377,
+    "GZMK": 0.17363571934798017,
+    "XCL1": 0.024096385542168676,
+    "FCGR3A": 0.09213323883770376,
+    "HLA-DRA": 0.3033309709425939,
+    "JUN": 0.8008504606661941,
+    "ZFP36": 0.664776754075124
+   }
+  },
+  {
+   "host": "T",
+   "n": 41,
+   "persistence": 0.021858892784337614,
+   "labels": {
+    "CD8 T": 41
+   },
+   "up_vs_host": [
+    "SLC4A10 (+2.9)",
+    "NCR3 (+2.9)",
+    "IL18RAP (+2.5)",
+    "GZMK (+2.3)"
+   ],
+   "share": {
+    "CCR7": 0.04878048780487805,
+    "TCL1A": 0.0,
+    "SLC4A10": 0.34146341463414637,
+    "KLRB1": 0.4878048780487805,
+    "ZBTB16": 0.1951219512195122,
+    "GZMK": 0.9512195121951219,
+    "XCL1": 0.024390243902439025,
+    "FCGR3A": 0.12195121951219512,
+    "HLA-DRA": 0.2682926829268293,
+    "JUN": 0.7804878048780488,
+    "ZFP36": 0.5365853658536586
+   },
+   "share_rest_of_basin": {
+    "CCR7": 0.3051675977653631,
+    "TCL1A": 0.023044692737430168,
+    "SLC4A10": 0.008379888268156424,
+    "KLRB1": 0.05935754189944134,
+    "ZBTB16": 0.0111731843575419,
+    "GZMK": 0.15363128491620112,
+    "XCL1": 0.023044692737430168,
+    "FCGR3A": 0.0893854748603352,
+    "HLA-DRA": 0.30377094972067037,
+    "JUN": 0.8100558659217877,
+    "ZFP36": 0.6794692737430168
+   }
+  }
+ ],
+ "heights": [
+  {
+   "name": "T",
+   "n": 1473,
+   "share": 0.5583775587566339,
+   "height": 1.0
+  },
+  {
+   "name": "CD14 mono",
+   "n": 487,
+   "share": 0.1846095526914329,
+   "height": 0.8853666292265614
+  },
+  {
+   "name": "B",
+   "n": 342,
+   "share": 0.12964366944655042,
+   "height": 0.8885714749783937
+  },
+  {
+   "name": "FCGR3A mono",
+   "n": 171,
+   "share": 0.06482183472327521,
+   "height": 0.8660843849709288
+  },
+  {
+   "name": "NK",
+   "n": 140,
+   "share": 0.05307050796057619,
+   "height": 0.7207650209528519
+  },
+  {
+   "name": "DC",
+   "n": 25,
+   "share": 0.009476876421531463,
+   "height": 0.7146068559308085
+  }
+ ],
+ "height_spearman": 0.942857142857143,
+ "stability": [
+  {
+   "setting": "k = 10, 10 components",
+   "peaks": [
+    "T",
+    "B",
+    "CD14 mono",
+    "FCGR3A mono",
+    "?B",
+    "NK",
+    "DC",
+    "?CD14 mono"
+   ],
+   "found": [
+    "B",
+    "CD14 mono",
+    "DC",
+    "FCGR3A mono",
+    "NK",
+    "T"
+   ],
+   "highest": "CD14 mono -- FCGR3A mono",
+   "lineage": {
+    "lowest_within": 0.5644604646856966,
+    "highest_across": null,
+    "separated": null,
+    "inversions": 0,
+    "pairs": 0
+   },
+   "root_split": "lymphoid / myeloid"
+  },
+  {
+   "setting": "k = 10, 20 components",
+   "peaks": [
+    "T",
+    "B",
+    "CD14 mono",
+    "FCGR3A mono",
+    "NK",
+    "DC",
+    "?CD14 mono"
+   ],
+   "found": [
+    "B",
+    "CD14 mono",
+    "DC",
+    "FCGR3A mono",
+    "NK",
+    "T"
+   ],
+   "highest": "CD14 mono -- FCGR3A mono",
+   "lineage": {
+    "lowest_within": 0.5991836362244771,
+    "highest_across": 0.48689669749207404,
+    "separated": true,
+    "inversions": 0,
+    "pairs": 8
+   },
+   "root_split": "lymphoid / myeloid"
+  },
+  {
+   "setting": "k = 10, 30 components",
+   "peaks": [
+    "T",
+    "B",
+    "CD14 mono",
+    "FCGR3A mono",
+    "?B",
+    "?CD14 mono",
+    "NK",
+    "DC",
+    "?CD14 mono'"
+   ],
+   "found": [
+    "B",
+    "CD14 mono",
+    "DC",
+    "FCGR3A mono",
+    "NK",
+    "T"
+   ],
+   "highest": "CD14 mono -- FCGR3A mono",
+   "lineage": {
+    "lowest_within": 0.5991836362244771,
+    "highest_across": 0.48689669749207404,
+    "separated": true,
+    "inversions": 0,
+    "pairs": 8
+   },
+   "root_split": "lymphoid / myeloid"
+  },
+  {
+   "setting": "k = 15, 10 components",
+   "peaks": [
+    "T",
+    "B",
+    "CD14 mono",
+    "FCGR3A mono",
+    "NK",
+    "DC"
+   ],
+   "found": [
+    "B",
+    "CD14 mono",
+    "DC",
+    "FCGR3A mono",
+    "NK",
+    "T"
+   ],
+   "highest": "CD14 mono -- FCGR3A mono",
+   "lineage": {
+    "lowest_within": 0.5644604646856966,
+    "highest_across": 0.46821283986477064,
+    "separated": true,
+    "inversions": 0,
+    "pairs": 12
+   },
+   "root_split": "lymphoid / myeloid"
+  },
+  {
+   "setting": "k = 15, 20 components",
+   "peaks": [
+    "T",
+    "B",
+    "CD14 mono",
+    "FCGR3A mono",
+    "NK",
+    "DC"
+   ],
+   "found": [
+    "B",
+    "CD14 mono",
+    "DC",
+    "FCGR3A mono",
+    "NK",
+    "T"
+   ],
+   "highest": "CD14 mono -- FCGR3A mono",
+   "lineage": {
+    "lowest_within": 0.5107820947202718,
+    "highest_across": 0.4975307361458567,
+    "separated": true,
+    "inversions": 0,
+    "pairs": 20
+   },
+   "root_split": "lymphoid / myeloid"
+  },
+  {
+   "setting": "k = 15, 30 components",
+   "peaks": [
+    "T",
+    "B",
+    "CD14 mono",
+    "FCGR3A mono",
+    "DC"
+   ],
+   "found": [
+    "B",
+    "CD14 mono",
+    "DC",
+    "FCGR3A mono",
+    "T"
+   ],
+   "highest": "CD14 mono -- FCGR3A mono",
+   "lineage": {
+    "lowest_within": 0.5991836362244771,
+    "highest_across": 0.48689669749207404,
+    "separated": true,
+    "inversions": 0,
+    "pairs": 12
+   },
+   "root_split": "lymphoid / myeloid"
+  },
+  {
+   "setting": "k = 20, 10 components",
+   "peaks": [
+    "T",
+    "B",
+    "CD14 mono",
+    "FCGR3A mono",
+    "NK",
+    "DC"
+   ],
+   "found": [
+    "B",
+    "CD14 mono",
+    "DC",
+    "FCGR3A mono",
+    "NK",
+    "T"
+   ],
+   "highest": "CD14 mono -- FCGR3A mono",
+   "lineage": {
+    "lowest_within": 0.5644604646856966,
+    "highest_across": 0.48689669749207404,
+    "separated": true,
+    "inversions": 0,
+    "pairs": 16
+   },
+   "root_split": "lymphoid / myeloid"
+  },
+  {
+   "setting": "k = 20, 20 components",
+   "peaks": [
+    "T",
+    "B",
+    "CD14 mono",
+    "FCGR3A mono",
+    "NK",
+    "DC"
+   ],
+   "found": [
+    "B",
+    "CD14 mono",
+    "DC",
+    "FCGR3A mono",
+    "NK",
+    "T"
+   ],
+   "highest": "CD14 mono -- FCGR3A mono",
+   "lineage": {
+    "lowest_within": 0.5991836362244771,
+    "highest_across": 0.4975307361458567,
+    "separated": true,
+    "inversions": 0,
+    "pairs": 20
+   },
+   "root_split": "lymphoid / myeloid"
+  },
+  {
+   "setting": "k = 20, 30 components",
+   "peaks": [
+    "T",
+    "B",
+    "CD14 mono",
+    "FCGR3A mono",
+    "DC"
+   ],
+   "found": [
+    "B",
+    "CD14 mono",
+    "DC",
+    "FCGR3A mono",
+    "T"
+   ],
+   "highest": "CD14 mono -- FCGR3A mono",
+   "lineage": {
+    "lowest_within": 0.6117122144052312,
+    "highest_across": 0.4975307361458567,
+    "separated": true,
+    "inversions": 0,
+    "pairs": 9
+   },
+   "root_split": "lymphoid / myeloid"
+  },
+  {
+   "setting": "k = 30, 10 components",
+   "peaks": [
+    "T",
+    "B",
+    "CD14 mono",
+    "FCGR3A mono",
+    "NK",
+    "DC"
+   ],
+   "found": [
+    "B",
+    "CD14 mono",
+    "DC",
+    "FCGR3A mono",
+    "NK",
+    "T"
+   ],
+   "highest": "CD14 mono -- FCGR3A mono",
+   "lineage": {
+    "lowest_within": 0.5644604646856966,
+    "highest_across": 0.5422468466652504,
+    "separated": true,
+    "inversions": 0,
+    "pairs": 16
+   },
+   "root_split": "lymphoid / myeloid"
+  },
+  {
+   "setting": "k = 30, 20 components",
+   "peaks": [
+    "T",
+    "B",
+    "CD14 mono",
+    "FCGR3A mono",
+    "NK"
+   ],
+   "found": [
+    "B",
+    "CD14 mono",
+    "FCGR3A mono",
+    "NK",
+    "T"
+   ],
+   "highest": "CD14 mono -- FCGR3A mono",
+   "lineage": {
+    "lowest_within": 0.6421127294629004,
+    "highest_across": 0.4975307361458567,
+    "separated": true,
+    "inversions": 0,
+    "pairs": 12
+   },
+   "root_split": "lymphoid / myeloid"
+  },
+  {
+   "setting": "k = 30, 30 components",
+   "peaks": [
+    "T",
+    "B",
+    "CD14 mono",
+    "FCGR3A mono"
+   ],
+   "found": [
+    "B",
+    "CD14 mono",
+    "FCGR3A mono",
+    "T"
+   ],
+   "highest": "CD14 mono -- FCGR3A mono",
+   "lineage": {
+    "lowest_within": 0.7076336450328475,
+    "highest_across": 0.5422468466652504,
+    "separated": true,
+    "inversions": 0,
+    "pairs": 4
+   },
+   "root_split": "lymphoid / myeloid"
+  },
+  {
+   "setting": "80 % subsample 1",
+   "peaks": [
+    "T",
+    "B",
+    "CD14 mono",
+    "FCGR3A mono",
+    "NK",
+    "DC"
+   ],
+   "found": [
+    "B",
+    "CD14 mono",
+    "DC",
+    "FCGR3A mono",
+    "NK",
+    "T"
+   ],
+   "highest": "CD14 mono -- FCGR3A mono",
+   "lineage": {
+    "lowest_within": 0.6101968237506233,
+    "highest_across": 0.5344914187190503,
+    "separated": true,
+    "inversions": 0,
+    "pairs": 12
+   },
+   "root_split": "lymphoid / myeloid"
+  },
+  {
+   "setting": "80 % subsample 2",
+   "peaks": [
+    "T",
+    "CD14 mono",
+    "B",
+    "FCGR3A mono",
+    "NK",
+    "DC"
+   ],
+   "found": [
+    "B",
+    "CD14 mono",
+    "DC",
+    "FCGR3A mono",
+    "NK",
+    "T"
+   ],
+   "highest": "CD14 mono -- FCGR3A mono",
+   "lineage": {
+    "lowest_within": 0.6560543623244599,
+    "highest_across": 0.5483408861298178,
+    "separated": true,
+    "inversions": 0,
+    "pairs": 12
+   },
+   "root_split": "lymphoid / myeloid"
+  },
+  {
+   "setting": "80 % subsample 3",
+   "peaks": [
+    "T",
+    "B",
+    "FCGR3A mono",
+    "CD14 mono",
+    "DC",
+    "NK"
+   ],
+   "found": [
+    "B",
+    "CD14 mono",
+    "DC",
+    "FCGR3A mono",
+    "NK",
+    "T"
+   ],
+   "highest": "CD14 mono -- FCGR3A mono",
+   "lineage": {
+    "lowest_within": 0.5424319382263856,
+    "highest_across": 0.5388851381269902,
+    "separated": true,
+    "inversions": 0,
+    "pairs": 15
+   },
+   "root_split": "lymphoid / myeloid"
+  }
+ ],
+ "doublet_score_quantiles": {
+  "0.5": 0.38461538461538464,
+  "0.9": 0.7307692307692307,
+  "0.95": 0.8076923076923077,
+  "0.99": 0.9473076923076965
+ }
+}

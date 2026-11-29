@@ -6,6 +6,62 @@ and what is still open.
 
 ---
 
+## 2026-11-29 — pbmc3k: the top links are biology, the low ones are low-RNA cells, doublets and platelets
+
+**What we did.** `python3 -m comparison.pbmc3k_study` (written up in `comparison/results/pbmc3k_study.md`).
+The viewer's graph (k = 15, 20 components, density on 10) read against textbook marker genes and the blood
+family tree; each link's saddle cell and its neighbours profiled (RNA content and a Scrublet-style doublet
+score, both as percentiles within the basin); then the graph rebuilt without low-RNA (bottom 5 % of genes
+per basin), doublet-like (top 5 % per basin) or platelet-like cells, f kept on the full data's scale.
+
+**What we saw.**
+- 6 peaks, each topped by its textbook markers (ranks 1–4); CD4 and CD8 T share one peak; ARI 0.95 with
+  CD4/CD8 merged.
+- Merge tree = family tree: root split lymphoid | myeloid (15/15 settings); every within-branch link
+  (0.51–0.81) above every cross-branch one (0.16–0.50).
+- The two highest links are known continua and survive every removal: CD14 → FCGR3A monocytes (smooth
+  CD14 / FCGR3A gradient, border RNA between the two types, not their sum); T – NK only through CD8 T
+  (27/27 T cells on the border), via GZMK+ then GZMH+ cells, CD8A highest in the middle.
+- T – B and T – CD14 run through low-RNA cells (T – CD14 → 0.12 loop without them); the three DC loops vanish
+  without doublet-like cells; T – FCGR3A runs through the 12 platelets.
+- Small peaks: MAIT-like (SLC4A10, KLRB1, ZBTB16), naive CD4 (CCR7), naive B (TCL1A), CD56-bright-like NK.
+
+**Pitfalls.** (1) A group smaller than k (12 platelets, k = 15) cannot be a peak and becomes a bridge.
+(2) The doublet score is raised at every border, real ones included: a simulated mix of two neighbouring
+types lands between them. Use RNA content and removal, not the score alone. (3) Persistence is the dip
+between types in the data: NK differs from T in 147 genes but has persistence 0.069, since CD8 effector cells
+fill the gap.
+
+**Open.** A viewer panel with the RNA content and doublet score of the cells at a selected saddle; whether
+the DC loops are doublets or large DCs.
+
+---
+
+## 2026-11-29 — Alanine dipeptide: saddle heights predict how often the molecule changes shape
+
+**What we did.** `python3 -m comparison.alanine_dipeptide_study` (written up in
+`comparison/results/alanine_dipeptide_study.md`). The viewer's graph (5,000 shapes, 45 heavy-atom distances,
+k = 15) tested against the time order of the 30 ns run, which the graph never sees: each of the 15,000 frames
+takes its nearest shape's basin, a move is counted when the molecule reaches another basin's core (the part
+above every saddle out of it), a frame belongs to the last core it visited.
+
+**What we saw.**
+- Peaks: αR, PPII, β, 97–98% pure (ARI 0.94); 3 peaks for any threshold 0.057–0.193.
+- Moves per ns follow the saddle order: PPII–β 44.5 > αR–PPII 13.9 > αR–β 3.5 (loop). Rates fall
+  e^1.17 per kT of the graph's barrier (95%: 1.11–1.24; Arrhenius: 1). Same order with graph-free cores.
+- Persistence predicts stays: αR 51, PPII 15, β 5 ps. Detailed balance holds exactly (668/668, 209/209, 53/53).
+- C7eq (vacuum's favourite shape) has no peak; its frames sit at the αR–PPII saddle level.
+
+**Pitfalls.** (1) The loop filter (relief ≥ 0.5) drops the real αR–β pass in 6 of the 13 settings where it
+exists: the pass is low (0.13–0.34), near the floor of the data, where relief is unreliable. (2) β is under
+1 kT deep on the φ/ψ free energy, so the 1 kT threshold usually loses it (3 peaks at 1 kT in 2/14 settings);
+density keeps it in 14/14. (3) The fixed density threshold 0.08 gives a 4th peak (a PPII fragment) in 5/14.
+
+**Open.** Whether the relief rule should be relative to the saddle's height; the same calibration on a longer
+run that visits αL.
+
+---
+
 ## 2026-11-24 — Loss landscapes, step 5: viewer entries
 
 Four entries (`web/build_data.py`): `loss_cnn_m4_e30`, `loss_cnn_m4_e30_spawn2` (3-D, 32,768 Sobol samples,

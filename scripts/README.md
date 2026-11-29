@@ -17,3 +17,9 @@ The `add_*` scripts were written to patch an older tree; on this branch their co
 in place, so they only build the dataset (and print "already has ..."). Results:
 `comparison/results/scalar_case_study.md`, `pbmc3k_types.md`, `alanine_dipeptide.md`, `mapper_vs_spine.md`
 (Mapper: `python3 scripts/mapper_compare.py`, needs `kmapper`).
+
+Studies (does the graph tell the known science?): `comparison/results/alanine_dipeptide_study.md`, numbers by
+`python3 -m comparison.alanine_dipeptide_study` (saddle heights and persistence tested against the transitions
+in the trajectory); `comparison/results/pbmc3k_study.md`, numbers by `python3 -m comparison.pbmc3k_study`
+(marker genes, the blood family tree, and what each link is made of, tested by removing low-RNA, doublet-like
+and platelet cells).
