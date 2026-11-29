@@ -25,3 +25,5 @@ data/communities_crime/
 data/loss_landscape/
 # DomainNet metadata cache (branch domainnet)
 data/domainnet/
+# MNIST (torchvision downloads it again: landscape/mnist.py)
+data/mnist/

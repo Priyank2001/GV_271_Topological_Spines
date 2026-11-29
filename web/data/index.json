@@ -14978,6 +14978,3471 @@
    "id": "loss_cnn_m6_e30_spawn2"
   },
   {
+   "file": "loss_mnist_random_plane.json",
+   "label": "loss_mnist_random_plane (MNIST MLP, RANDOM network, Li plane, 2D)",
+   "text": "Loss around an untrained (randomly initialised) MLP: theta + a d1 + b d2 with filter-normalised random directions, (a, b) in [-1, 1]^2. Almost flat: loss 2.32-2.58 everywhere (chance level is ln 10 = 2.30). One peak, and it is NOT at the network (0, 0) but at (-0.56, -0.41), 0.5% lower loss. Data view: PCA 3D with X = a, Y = b draws the surface. Peaks are the MINIMA of the training loss (f = -log loss, scaled 0..1 per entry, so compare the loss ranges given here, not the heights); saddles: the lowest passes between them. Scalar: switch to accuracy on the evaluation images.",
+   "peaks": 1,
+   "saddles": 0,
+   "spine_stress": 0.0,
+   "crossings": 0,
+   "variants": [
+    {
+     "id": "ours",
+     "label": "Ours",
+     "summary": "Our pipeline: steepest ascent, AnyEG's saddles (the highest one per pair of maxima), then persistence simplification.",
+     "simplifiable": true,
+     "traits": {
+      "input": "the coordinates as given",
+      "function": "f as given",
+      "neighbourhood": "kNN graph, k = 15",
+      "ties": "broken by vertex index (a strict total order)",
+      "saddles": "AnyEG's: vertices whose higher neighbours fall into two or more separate groups; only the highest one per pair of maxima",
+      "links": "a saddle joins the maxima its higher neighbours climb to (two per link)",
+      "loops": "a loop-closing saddle is kept only if the valley below it runs deep (relief >= 0.5)",
+      "simplification": "persistence: the noise slider (p_lo) merges small peaks, p_hi cuts deep links"
+     },
+     "file": "loss_mnist_random_plane.json",
+     "peaks": 1,
+     "saddles": 0,
+     "notes": {
+      "maxima": 1,
+      "saddles": 0,
+      "loop_saddles": 0
+     }
+    },
+    {
+     "id": "anyeg",
+     "label": "AnyEG",
+     "summary": "AnyEG (BuptCIAGroup): steepest ascent on the GPU, true saddles by an upper-link test, arcs to every neighbouring basin; no simplification.",
+     "simplifiable": false,
+     "traits": {
+      "input": "the coordinates as given",
+      "function": "the (value, index) rank of f for every comparison; f itself only for the arc height filter",
+      "neighbourhood": "the same kNN graph as ours, k = 15 (AnyEG itself takes meshes only)",
+      "ties": "AnyEG breaks none; here values are replaced by their (value, index) rank first",
+      "saddles": "vertices whose higher neighbours fall into two or more separate groups (true saddles)",
+      "links": "a saddle gets an arc to every basin among its neighbours, also through lower neighbours, so it can join three or more maxima",
+      "loops": "no filter: every saddle is kept",
+      "simplification": "none: every maximum and saddle is shown, the slider does not apply"
+     },
+     "file": "loss_mnist_random_plane.anyeg.json",
+     "peaks": 1,
+     "saddles": 0,
+     "notes": {
+      "maxima": 1,
+      "saddles": 0,
+      "saddles_reaching_3plus": 0,
+      "pieces": 1
+     }
+    },
+    {
+     "id": "ours_gabriel",
+     "label": "Ours, relaxed Gabriel graph",
+     "summary": "Our pipeline on the relaxed Gabriel graph, NDDAV's default neighbourhood.",
+     "simplifiable": true,
+     "traits": {
+      "input": "the coordinates as given",
+      "function": "f as given",
+      "neighbourhood": "relaxed Gabriel graph (from the 30 nearest candidates)",
+      "ties": "broken by vertex index (a strict total order)",
+      "saddles": "AnyEG's: vertices whose higher neighbours fall into two or more separate groups; only the highest one per pair of maxima",
+      "links": "a saddle joins the maxima its higher neighbours climb to (two per link)",
+      "loops": "a loop-closing saddle is kept only if the valley below it runs deep (relief >= 0.5)",
+      "simplification": "persistence: the noise slider (p_lo) merges small peaks, p_hi cuts deep links"
+     },
+     "file": "loss_mnist_random_plane.ours_gabriel.json",
+     "peaks": 5,
+     "saddles": 4,
+     "notes": {
+      "maxima": 5,
+      "saddles": 4,
+      "loop_saddles": 0,
+      "edges": 18297,
+      "mean_degree": 4.5
+     }
+    },
+    {
+     "id": "ours_std",
+     "label": "Ours, standardised input",
+     "summary": "Our pipeline after scaling every coordinate to mean 0 and spread 1.",
+     "simplifiable": true,
+     "traits": {
+      "input": "every coordinate standardised (mean 0, standard deviation 1)",
+      "function": "f as given",
+      "neighbourhood": "kNN graph, k = 15",
+      "ties": "broken by vertex index (a strict total order)",
+      "saddles": "AnyEG's: vertices whose higher neighbours fall into two or more separate groups; only the highest one per pair of maxima",
+      "links": "a saddle joins the maxima its higher neighbours climb to (two per link)",
+      "loops": "a loop-closing saddle is kept only if the valley below it runs deep (relief >= 0.5)",
+      "simplification": "persistence: the noise slider (p_lo) merges small peaks, p_hi cuts deep links"
+     },
+     "file": "loss_mnist_random_plane.ours_std.json",
+     "peaks": 1,
+     "saddles": 0,
+     "notes": {
+      "maxima": 1,
+      "saddles": 0,
+      "loop_saddles": 0,
+      "edges": 64868,
+      "mean_degree": 15.8
+     }
+    },
+    {
+     "id": "ours_k8",
+     "label": "Ours, f = -log training loss (unsmoothed), k = 8",
+     "summary": "Same points and kNN graph (k = 8); f = -log training loss, unsmoothed. The main function, unscaled.",
+     "simplifiable": true,
+     "traits": {
+      "input": "the coordinates as given",
+      "function": "-log training loss, unsmoothed",
+      "neighbourhood": "kNN graph, k = 8",
+      "ties": "broken by vertex index (a strict total order)",
+      "saddles": "AnyEG's: vertices whose higher neighbours fall into two or more separate groups; only the highest one per pair of maxima",
+      "links": "a saddle joins the maxima its higher neighbours climb to (two per link)",
+      "loops": "a loop-closing saddle is kept only if the valley below it runs deep (relief >= 0.5)",
+      "simplification": "persistence: the noise slider (p_lo) merges small peaks, p_hi cuts deep links"
+     },
+     "file": "loss_mnist_random_plane.ours_k8.json",
+     "peaks": 2,
+     "saddles": 1,
+     "notes": {
+      "maxima": 2,
+      "saddles": 1,
+      "loop_saddles": 0,
+      "edges": 35220,
+      "mean_degree": 8.6
+     }
+    },
+    {
+     "id": "ours_k30",
+     "label": "Ours, f = -log training loss (unsmoothed), k = 30",
+     "summary": "Same points and kNN graph (k = 30); f = -log training loss, unsmoothed. The main function, unscaled.",
+     "simplifiable": true,
+     "traits": {
+      "input": "the coordinates as given",
+      "function": "-log training loss, unsmoothed",
+      "neighbourhood": "kNN graph, k = 30",
+      "ties": "broken by vertex index (a strict total order)",
+      "saddles": "AnyEG's: vertices whose higher neighbours fall into two or more separate groups; only the highest one per pair of maxima",
+      "links": "a saddle joins the maxima its higher neighbours climb to (two per link)",
+      "loops": "a loop-closing saddle is kept only if the valley below it runs deep (relief >= 0.5)",
+      "simplification": "persistence: the noise slider (p_lo) merges small peaks, p_hi cuts deep links"
+     },
+     "file": "loss_mnist_random_plane.ours_k30.json",
+     "peaks": 1,
+     "saddles": 0,
+     "notes": {
+      "maxima": 1,
+      "saddles": 0,
+      "loop_saddles": 0,
+      "edges": 128234,
+      "mean_degree": 31.3
+     }
+    },
+    {
+     "id": "ours_f_acc_s0",
+     "label": "Ours, f = accuracy on the evaluation images (unsmoothed), k = 15",
+     "summary": "Same points and kNN graph (k = 15); f = accuracy on the evaluation images, unsmoothed. Fraction of the 2000 evaluation images classified right.",
+     "simplifiable": true,
+     "traits": {
+      "input": "the coordinates as given",
+      "function": "accuracy on the evaluation images, unsmoothed",
+      "neighbourhood": "kNN graph, k = 15",
+      "ties": "broken by vertex index (a strict total order)",
+      "saddles": "AnyEG's: vertices whose higher neighbours fall into two or more separate groups; only the highest one per pair of maxima",
+      "links": "a saddle joins the maxima its higher neighbours climb to (two per link)",
+      "loops": "a loop-closing saddle is kept only if the valley below it runs deep (relief >= 0.5)",
+      "simplification": "persistence: the noise slider (p_lo) merges small peaks, p_hi cuts deep links"
+     },
+     "file": "loss_mnist_random_plane.ours_f_acc_s0.json",
+     "peaks": 110,
+     "saddles": 208,
+     "notes": {
+      "maxima": 110,
+      "saddles": 208,
+      "loop_saddles": 99,
+      "edges": 64868,
+      "mean_degree": 15.8
+     }
+    },
+    {
+     "id": "ours_f_acc_s0_k8",
+     "label": "Ours, f = accuracy on the evaluation images (unsmoothed), k = 8",
+     "summary": "Same points and kNN graph (k = 8); f = accuracy on the evaluation images, unsmoothed. Fraction of the 2000 evaluation images classified right.",
+     "simplifiable": true,
+     "traits": {
+      "input": "the coordinates as given",
+      "function": "accuracy on the evaluation images, unsmoothed",
+      "neighbourhood": "kNN graph, k = 8",
+      "ties": "broken by vertex index (a strict total order)",
+      "saddles": "AnyEG's: vertices whose higher neighbours fall into two or more separate groups; only the highest one per pair of maxima",
+      "links": "a saddle joins the maxima its higher neighbours climb to (two per link)",
+      "loops": "a loop-closing saddle is kept only if the valley below it runs deep (relief >= 0.5)",
+      "simplification": "persistence: the noise slider (p_lo) merges small peaks, p_hi cuts deep links"
+     },
+     "file": "loss_mnist_random_plane.ours_f_acc_s0_k8.json",
+     "peaks": 264,
+     "saddles": 593,
+     "notes": {
+      "maxima": 264,
+      "saddles": 593,
+      "loop_saddles": 330,
+      "edges": 35220,
+      "mean_degree": 8.6
+     }
+    },
+    {
+     "id": "ours_f_acc_s0_k30",
+     "label": "Ours, f = accuracy on the evaluation images (unsmoothed), k = 30",
+     "summary": "Same points and kNN graph (k = 30); f = accuracy on the evaluation images, unsmoothed. Fraction of the 2000 evaluation images classified right.",
+     "simplifiable": true,
+     "traits": {
+      "input": "the coordinates as given",
+      "function": "accuracy on the evaluation images, unsmoothed",
+      "neighbourhood": "kNN graph, k = 30",
+      "ties": "broken by vertex index (a strict total order)",
+      "saddles": "AnyEG's: vertices whose higher neighbours fall into two or more separate groups; only the highest one per pair of maxima",
+      "links": "a saddle joins the maxima its higher neighbours climb to (two per link)",
+      "loops": "a loop-closing saddle is kept only if the valley below it runs deep (relief >= 0.5)",
+      "simplification": "persistence: the noise slider (p_lo) merges small peaks, p_hi cuts deep links"
+     },
+     "file": "loss_mnist_random_plane.ours_f_acc_s0_k30.json",
+     "peaks": 43,
+     "saddles": 76,
+     "notes": {
+      "maxima": 43,
+      "saddles": 76,
+      "loop_saddles": 34,
+      "edges": 128234,
+      "mean_degree": 31.3
+     }
+    }
+   ],
+   "comparisons": [
+    {
+     "a": "ours",
+     "b": "anyeg",
+     "maxima_jaccard": 1.0,
+     "maxima_only_a": 0,
+     "maxima_only_b": 0,
+     "region_agreement": 1.0,
+     "saddle_jaccard": 1.0,
+     "pair_jaccard": 1.0,
+     "pairs_only_a": 0,
+     "pairs_only_b": 0
+    },
+    {
+     "a": "ours",
+     "b": "ours_gabriel",
+     "maxima_jaccard": 0.2,
+     "maxima_only_a": 0,
+     "maxima_only_b": 4,
+     "region_agreement": 0.12451171875,
+     "saddle_jaccard": 0.0,
+     "pair_jaccard": 0.0,
+     "pairs_only_a": 0,
+     "pairs_only_b": 4
+    },
+    {
+     "a": "ours",
+     "b": "ours_std",
+     "maxima_jaccard": 1.0,
+     "maxima_only_a": 0,
+     "maxima_only_b": 0,
+     "region_agreement": 1.0,
+     "saddle_jaccard": 1.0,
+     "pair_jaccard": 1.0,
+     "pairs_only_a": 0,
+     "pairs_only_b": 0
+    },
+    {
+     "a": "ours",
+     "b": "ours_k8",
+     "maxima_jaccard": 0.5,
+     "maxima_only_a": 0,
+     "maxima_only_b": 1,
+     "region_agreement": 0.1993408203125,
+     "saddle_jaccard": 0.0,
+     "pair_jaccard": 0.0,
+     "pairs_only_a": 0,
+     "pairs_only_b": 1
+    },
+    {
+     "a": "ours",
+     "b": "ours_k30",
+     "maxima_jaccard": 1.0,
+     "maxima_only_a": 0,
+     "maxima_only_b": 0,
+     "region_agreement": 1.0,
+     "saddle_jaccard": 1.0,
+     "pair_jaccard": 1.0,
+     "pairs_only_a": 0,
+     "pairs_only_b": 0
+    },
+    {
+     "a": "ours",
+     "b": "ours_f_acc_s0",
+     "maxima_jaccard": 0.0,
+     "maxima_only_a": 1,
+     "maxima_only_b": 110,
+     "region_agreement": 0.0,
+     "saddle_jaccard": 0.0,
+     "pair_jaccard": 0.0,
+     "pairs_only_a": 0,
+     "pairs_only_b": 208
+    },
+    {
+     "a": "ours",
+     "b": "ours_f_acc_s0_k8",
+     "maxima_jaccard": 0.0,
+     "maxima_only_a": 1,
+     "maxima_only_b": 264,
+     "region_agreement": 0.0,
+     "saddle_jaccard": 0.0,
+     "pair_jaccard": 0.0,
+     "pairs_only_a": 0,
+     "pairs_only_b": 593
+    },
+    {
+     "a": "ours",
+     "b": "ours_f_acc_s0_k30",
+     "maxima_jaccard": 0.0,
+     "maxima_only_a": 1,
+     "maxima_only_b": 43,
+     "region_agreement": 0.0,
+     "saddle_jaccard": 0.0,
+     "pair_jaccard": 0.0,
+     "pairs_only_a": 0,
+     "pairs_only_b": 76
+    },
+    {
+     "a": "anyeg",
+     "b": "ours_gabriel",
+     "maxima_jaccard": 0.2,
+     "maxima_only_a": 0,
+     "maxima_only_b": 4,
+     "region_agreement": 0.12451171875,
+     "saddle_jaccard": 0.0,
+     "pair_jaccard": 0.0,
+     "pairs_only_a": 0,
+     "pairs_only_b": 4
+    },
+    {
+     "a": "anyeg",
+     "b": "ours_std",
+     "maxima_jaccard": 1.0,
+     "maxima_only_a": 0,
+     "maxima_only_b": 0,
+     "region_agreement": 1.0,
+     "saddle_jaccard": 1.0,
+     "pair_jaccard": 1.0,
+     "pairs_only_a": 0,
+     "pairs_only_b": 0
+    },
+    {
+     "a": "anyeg",
+     "b": "ours_k8",
+     "maxima_jaccard": 0.5,
+     "maxima_only_a": 0,
+     "maxima_only_b": 1,
+     "region_agreement": 0.1993408203125,
+     "saddle_jaccard": 0.0,
+     "pair_jaccard": 0.0,
+     "pairs_only_a": 0,
+     "pairs_only_b": 1
+    },
+    {
+     "a": "anyeg",
+     "b": "ours_k30",
+     "maxima_jaccard": 1.0,
+     "maxima_only_a": 0,
+     "maxima_only_b": 0,
+     "region_agreement": 1.0,
+     "saddle_jaccard": 1.0,
+     "pair_jaccard": 1.0,
+     "pairs_only_a": 0,
+     "pairs_only_b": 0
+    },
+    {
+     "a": "anyeg",
+     "b": "ours_f_acc_s0",
+     "maxima_jaccard": 0.0,
+     "maxima_only_a": 1,
+     "maxima_only_b": 110,
+     "region_agreement": 0.0,
+     "saddle_jaccard": 0.0,
+     "pair_jaccard": 0.0,
+     "pairs_only_a": 0,
+     "pairs_only_b": 208
+    },
+    {
+     "a": "anyeg",
+     "b": "ours_f_acc_s0_k8",
+     "maxima_jaccard": 0.0,
+     "maxima_only_a": 1,
+     "maxima_only_b": 264,
+     "region_agreement": 0.0,
+     "saddle_jaccard": 0.0,
+     "pair_jaccard": 0.0,
+     "pairs_only_a": 0,
+     "pairs_only_b": 593
+    },
+    {
+     "a": "anyeg",
+     "b": "ours_f_acc_s0_k30",
+     "maxima_jaccard": 0.0,
+     "maxima_only_a": 1,
+     "maxima_only_b": 43,
+     "region_agreement": 0.0,
+     "saddle_jaccard": 0.0,
+     "pair_jaccard": 0.0,
+     "pairs_only_a": 0,
+     "pairs_only_b": 76
+    },
+    {
+     "a": "ours_gabriel",
+     "b": "ours_std",
+     "maxima_jaccard": 0.2,
+     "maxima_only_a": 4,
+     "maxima_only_b": 0,
+     "region_agreement": 0.12451171875,
+     "saddle_jaccard": 0.0,
+     "pair_jaccard": 0.0,
+     "pairs_only_a": 4,
+     "pairs_only_b": 0
+    },
+    {
+     "a": "ours_gabriel",
+     "b": "ours_k8",
+     "maxima_jaccard": 0.4,
+     "maxima_only_a": 3,
+     "maxima_only_b": 0,
+     "region_agreement": 0.8270263671875,
+     "saddle_jaccard": 0.25,
+     "pair_jaccard": 0.25,
+     "pairs_only_a": 3,
+     "pairs_only_b": 0
+    },
+    {
+     "a": "ours_gabriel",
+     "b": "ours_k30",
+     "maxima_jaccard": 0.2,
+     "maxima_only_a": 4,
+     "maxima_only_b": 0,
+     "region_agreement": 0.12451171875,
+     "saddle_jaccard": 0.0,
+     "pair_jaccard": 0.0,
+     "pairs_only_a": 4,
+     "pairs_only_b": 0
+    },
+    {
+     "a": "ours_gabriel",
+     "b": "ours_f_acc_s0",
+     "maxima_jaccard": 0.0,
+     "maxima_only_a": 5,
+     "maxima_only_b": 110,
+     "region_agreement": 0.0,
+     "saddle_jaccard": 0.0,
+     "pair_jaccard": 0.0,
+     "pairs_only_a": 4,
+     "pairs_only_b": 208
+    },
+    {
+     "a": "ours_gabriel",
+     "b": "ours_f_acc_s0_k8",
+     "maxima_jaccard": 0.0,
+     "maxima_only_a": 5,
+     "maxima_only_b": 264,
+     "region_agreement": 0.0,
+     "saddle_jaccard": 0.0,
+     "pair_jaccard": 0.0,
+     "pairs_only_a": 4,
+     "pairs_only_b": 593
+    },
+    {
+     "a": "ours_gabriel",
+     "b": "ours_f_acc_s0_k30",
+     "maxima_jaccard": 0.0,
+     "maxima_only_a": 5,
+     "maxima_only_b": 43,
+     "region_agreement": 0.0,
+     "saddle_jaccard": 0.0,
+     "pair_jaccard": 0.0,
+     "pairs_only_a": 4,
+     "pairs_only_b": 76
+    },
+    {
+     "a": "ours_std",
+     "b": "ours_k8",
+     "maxima_jaccard": 0.5,
+     "maxima_only_a": 0,
+     "maxima_only_b": 1,
+     "region_agreement": 0.1993408203125,
+     "saddle_jaccard": 0.0,
+     "pair_jaccard": 0.0,
+     "pairs_only_a": 0,
+     "pairs_only_b": 1
+    },
+    {
+     "a": "ours_std",
+     "b": "ours_k30",
+     "maxima_jaccard": 1.0,
+     "maxima_only_a": 0,
+     "maxima_only_b": 0,
+     "region_agreement": 1.0,
+     "saddle_jaccard": 1.0,
+     "pair_jaccard": 1.0,
+     "pairs_only_a": 0,
+     "pairs_only_b": 0
+    },
+    {
+     "a": "ours_std",
+     "b": "ours_f_acc_s0",
+     "maxima_jaccard": 0.0,
+     "maxima_only_a": 1,
+     "maxima_only_b": 110,
+     "region_agreement": 0.0,
+     "saddle_jaccard": 0.0,
+     "pair_jaccard": 0.0,
+     "pairs_only_a": 0,
+     "pairs_only_b": 208
+    },
+    {
+     "a": "ours_std",
+     "b": "ours_f_acc_s0_k8",
+     "maxima_jaccard": 0.0,
+     "maxima_only_a": 1,
+     "maxima_only_b": 264,
+     "region_agreement": 0.0,
+     "saddle_jaccard": 0.0,
+     "pair_jaccard": 0.0,
+     "pairs_only_a": 0,
+     "pairs_only_b": 593
+    },
+    {
+     "a": "ours_std",
+     "b": "ours_f_acc_s0_k30",
+     "maxima_jaccard": 0.0,
+     "maxima_only_a": 1,
+     "maxima_only_b": 43,
+     "region_agreement": 0.0,
+     "saddle_jaccard": 0.0,
+     "pair_jaccard": 0.0,
+     "pairs_only_a": 0,
+     "pairs_only_b": 76
+    },
+    {
+     "a": "ours_k8",
+     "b": "ours_k30",
+     "maxima_jaccard": 0.5,
+     "maxima_only_a": 1,
+     "maxima_only_b": 0,
+     "region_agreement": 0.1993408203125,
+     "saddle_jaccard": 0.0,
+     "pair_jaccard": 0.0,
+     "pairs_only_a": 1,
+     "pairs_only_b": 0
+    },
+    {
+     "a": "ours_k8",
+     "b": "ours_f_acc_s0",
+     "maxima_jaccard": 0.0,
+     "maxima_only_a": 2,
+     "maxima_only_b": 110,
+     "region_agreement": 0.0,
+     "saddle_jaccard": 0.0,
+     "pair_jaccard": 0.0,
+     "pairs_only_a": 1,
+     "pairs_only_b": 208
+    },
+    {
+     "a": "ours_k8",
+     "b": "ours_f_acc_s0_k8",
+     "maxima_jaccard": 0.0,
+     "maxima_only_a": 2,
+     "maxima_only_b": 264,
+     "region_agreement": 0.0,
+     "saddle_jaccard": 0.0,
+     "pair_jaccard": 0.0,
+     "pairs_only_a": 1,
+     "pairs_only_b": 593
+    },
+    {
+     "a": "ours_k8",
+     "b": "ours_f_acc_s0_k30",
+     "maxima_jaccard": 0.0,
+     "maxima_only_a": 2,
+     "maxima_only_b": 43,
+     "region_agreement": 0.0,
+     "saddle_jaccard": 0.0,
+     "pair_jaccard": 0.0,
+     "pairs_only_a": 1,
+     "pairs_only_b": 76
+    },
+    {
+     "a": "ours_k30",
+     "b": "ours_f_acc_s0",
+     "maxima_jaccard": 0.0,
+     "maxima_only_a": 1,
+     "maxima_only_b": 110,
+     "region_agreement": 0.0,
+     "saddle_jaccard": 0.0,
+     "pair_jaccard": 0.0,
+     "pairs_only_a": 0,
+     "pairs_only_b": 208
+    },
+    {
+     "a": "ours_k30",
+     "b": "ours_f_acc_s0_k8",
+     "maxima_jaccard": 0.0,
+     "maxima_only_a": 1,
+     "maxima_only_b": 264,
+     "region_agreement": 0.0,
+     "saddle_jaccard": 0.0,
+     "pair_jaccard": 0.0,
+     "pairs_only_a": 0,
+     "pairs_only_b": 593
+    },
+    {
+     "a": "ours_k30",
+     "b": "ours_f_acc_s0_k30",
+     "maxima_jaccard": 0.0,
+     "maxima_only_a": 1,
+     "maxima_only_b": 43,
+     "region_agreement": 0.0,
+     "saddle_jaccard": 0.0,
+     "pair_jaccard": 0.0,
+     "pairs_only_a": 0,
+     "pairs_only_b": 76
+    },
+    {
+     "a": "ours_f_acc_s0",
+     "b": "ours_f_acc_s0_k8",
+     "maxima_jaccard": 0.4166666666666667,
+     "maxima_only_a": 0,
+     "maxima_only_b": 154,
+     "region_agreement": 0.466796875,
+     "saddle_jaccard": 0.10687022900763359,
+     "pair_jaccard": 0.1442857142857143,
+     "pairs_only_a": 107,
+     "pairs_only_b": 492
+    },
+    {
+     "a": "ours_f_acc_s0",
+     "b": "ours_f_acc_s0_k30",
+     "maxima_jaccard": 0.39090909090909093,
+     "maxima_only_a": 67,
+     "maxima_only_b": 0,
+     "region_agreement": 0.447998046875,
+     "saddle_jaccard": 0.05668016194331984,
+     "pair_jaccard": 0.14979757085020243,
+     "pairs_only_a": 171,
+     "pairs_only_b": 39
+    },
+    {
+     "a": "ours_f_acc_s0_k8",
+     "b": "ours_f_acc_s0_k30",
+     "maxima_jaccard": 0.16287878787878787,
+     "maxima_only_a": 221,
+     "maxima_only_b": 0,
+     "region_agreement": 0.25048828125,
+     "saddle_jaccard": 0.0033112582781456954,
+     "pair_jaccard": 0.032407407407407406,
+     "pairs_only_a": 572,
+     "pairs_only_b": 55
+    }
+   ],
+   "k": 15,
+   "coords_file": "loss_mnist_random_plane.coords.json",
+   "classes": null,
+   "scalars": {
+    "main": "neg_log_loss_s0",
+    "choices": [
+     {
+      "id": "neg_log_loss_s0",
+      "label": "-log training loss (unsmoothed)"
+     },
+     {
+      "id": "acc_s0",
+      "label": "accuracy on the evaluation images (unsmoothed)"
+     }
+    ]
+   },
+   "id": "loss_mnist_random_plane"
+  },
+  {
+   "file": "loss_mnist_trained_plane.json",
+   "label": "loss_mnist_trained_plane (MNIST MLP, TRAINED network, Li plane, 2D)",
+   "text": "The same plane (same random directions) around the same MLP after training (98% test accuracy): one deep bowl, loss 0.047 at the network (0, 0) up to 5.7 at the corners. Compare loss_mnist_random_plane. Data view: PCA 3D with X = a, Y = b draws the surface. Peaks are the MINIMA of the training loss (f = -log loss, scaled 0..1 per entry, so compare the loss ranges given here, not the heights); saddles: the lowest passes between them. Scalar: switch to accuracy on the evaluation images.",
+   "peaks": 1,
+   "saddles": 0,
+   "spine_stress": 0.0,
+   "crossings": 0,
+   "variants": [
+    {
+     "id": "ours",
+     "label": "Ours",
+     "summary": "Our pipeline: steepest ascent, AnyEG's saddles (the highest one per pair of maxima), then persistence simplification.",
+     "simplifiable": true,
+     "traits": {
+      "input": "the coordinates as given",
+      "function": "f as given",
+      "neighbourhood": "kNN graph, k = 15",
+      "ties": "broken by vertex index (a strict total order)",
+      "saddles": "AnyEG's: vertices whose higher neighbours fall into two or more separate groups; only the highest one per pair of maxima",
+      "links": "a saddle joins the maxima its higher neighbours climb to (two per link)",
+      "loops": "a loop-closing saddle is kept only if the valley below it runs deep (relief >= 0.5)",
+      "simplification": "persistence: the noise slider (p_lo) merges small peaks, p_hi cuts deep links"
+     },
+     "file": "loss_mnist_trained_plane.json",
+     "peaks": 1,
+     "saddles": 0,
+     "notes": {
+      "maxima": 1,
+      "saddles": 0,
+      "loop_saddles": 0
+     }
+    },
+    {
+     "id": "anyeg",
+     "label": "AnyEG",
+     "summary": "AnyEG (BuptCIAGroup): steepest ascent on the GPU, true saddles by an upper-link test, arcs to every neighbouring basin; no simplification.",
+     "simplifiable": false,
+     "traits": {
+      "input": "the coordinates as given",
+      "function": "the (value, index) rank of f for every comparison; f itself only for the arc height filter",
+      "neighbourhood": "the same kNN graph as ours, k = 15 (AnyEG itself takes meshes only)",
+      "ties": "AnyEG breaks none; here values are replaced by their (value, index) rank first",
+      "saddles": "vertices whose higher neighbours fall into two or more separate groups (true saddles)",
+      "links": "a saddle gets an arc to every basin among its neighbours, also through lower neighbours, so it can join three or more maxima",
+      "loops": "no filter: every saddle is kept",
+      "simplification": "none: every maximum and saddle is shown, the slider does not apply"
+     },
+     "file": "loss_mnist_trained_plane.anyeg.json",
+     "peaks": 1,
+     "saddles": 0,
+     "notes": {
+      "maxima": 1,
+      "saddles": 0,
+      "saddles_reaching_3plus": 0,
+      "pieces": 1
+     }
+    },
+    {
+     "id": "ours_gabriel",
+     "label": "Ours, relaxed Gabriel graph",
+     "summary": "Our pipeline on the relaxed Gabriel graph, NDDAV's default neighbourhood.",
+     "simplifiable": true,
+     "traits": {
+      "input": "the coordinates as given",
+      "function": "f as given",
+      "neighbourhood": "relaxed Gabriel graph (from the 30 nearest candidates)",
+      "ties": "broken by vertex index (a strict total order)",
+      "saddles": "AnyEG's: vertices whose higher neighbours fall into two or more separate groups; only the highest one per pair of maxima",
+      "links": "a saddle joins the maxima its higher neighbours climb to (two per link)",
+      "loops": "a loop-closing saddle is kept only if the valley below it runs deep (relief >= 0.5)",
+      "simplification": "persistence: the noise slider (p_lo) merges small peaks, p_hi cuts deep links"
+     },
+     "file": "loss_mnist_trained_plane.ours_gabriel.json",
+     "peaks": 3,
+     "saddles": 3,
+     "notes": {
+      "maxima": 3,
+      "saddles": 3,
+      "loop_saddles": 1,
+      "edges": 18297,
+      "mean_degree": 4.5
+     }
+    },
+    {
+     "id": "ours_std",
+     "label": "Ours, standardised input",
+     "summary": "Our pipeline after scaling every coordinate to mean 0 and spread 1.",
+     "simplifiable": true,
+     "traits": {
+      "input": "every coordinate standardised (mean 0, standard deviation 1)",
+      "function": "f as given",
+      "neighbourhood": "kNN graph, k = 15",
+      "ties": "broken by vertex index (a strict total order)",
+      "saddles": "AnyEG's: vertices whose higher neighbours fall into two or more separate groups; only the highest one per pair of maxima",
+      "links": "a saddle joins the maxima its higher neighbours climb to (two per link)",
+      "loops": "a loop-closing saddle is kept only if the valley below it runs deep (relief >= 0.5)",
+      "simplification": "persistence: the noise slider (p_lo) merges small peaks, p_hi cuts deep links"
+     },
+     "file": "loss_mnist_trained_plane.ours_std.json",
+     "peaks": 1,
+     "saddles": 0,
+     "notes": {
+      "maxima": 1,
+      "saddles": 0,
+      "loop_saddles": 0,
+      "edges": 64868,
+      "mean_degree": 15.8
+     }
+    },
+    {
+     "id": "ours_k8",
+     "label": "Ours, f = -log training loss (unsmoothed), k = 8",
+     "summary": "Same points and kNN graph (k = 8); f = -log training loss, unsmoothed. The main function, unscaled.",
+     "simplifiable": true,
+     "traits": {
+      "input": "the coordinates as given",
+      "function": "-log training loss, unsmoothed",
+      "neighbourhood": "kNN graph, k = 8",
+      "ties": "broken by vertex index (a strict total order)",
+      "saddles": "AnyEG's: vertices whose higher neighbours fall into two or more separate groups; only the highest one per pair of maxima",
+      "links": "a saddle joins the maxima its higher neighbours climb to (two per link)",
+      "loops": "a loop-closing saddle is kept only if the valley below it runs deep (relief >= 0.5)",
+      "simplification": "persistence: the noise slider (p_lo) merges small peaks, p_hi cuts deep links"
+     },
+     "file": "loss_mnist_trained_plane.ours_k8.json",
+     "peaks": 1,
+     "saddles": 0,
+     "notes": {
+      "maxima": 1,
+      "saddles": 0,
+      "loop_saddles": 0,
+      "edges": 35220,
+      "mean_degree": 8.6
+     }
+    },
+    {
+     "id": "ours_k30",
+     "label": "Ours, f = -log training loss (unsmoothed), k = 30",
+     "summary": "Same points and kNN graph (k = 30); f = -log training loss, unsmoothed. The main function, unscaled.",
+     "simplifiable": true,
+     "traits": {
+      "input": "the coordinates as given",
+      "function": "-log training loss, unsmoothed",
+      "neighbourhood": "kNN graph, k = 30",
+      "ties": "broken by vertex index (a strict total order)",
+      "saddles": "AnyEG's: vertices whose higher neighbours fall into two or more separate groups; only the highest one per pair of maxima",
+      "links": "a saddle joins the maxima its higher neighbours climb to (two per link)",
+      "loops": "a loop-closing saddle is kept only if the valley below it runs deep (relief >= 0.5)",
+      "simplification": "persistence: the noise slider (p_lo) merges small peaks, p_hi cuts deep links"
+     },
+     "file": "loss_mnist_trained_plane.ours_k30.json",
+     "peaks": 1,
+     "saddles": 0,
+     "notes": {
+      "maxima": 1,
+      "saddles": 0,
+      "loop_saddles": 0,
+      "edges": 128234,
+      "mean_degree": 31.3
+     }
+    },
+    {
+     "id": "ours_f_acc_s0",
+     "label": "Ours, f = accuracy on the evaluation images (unsmoothed), k = 15",
+     "summary": "Same points and kNN graph (k = 15); f = accuracy on the evaluation images, unsmoothed. Fraction of the 2000 evaluation images classified right.",
+     "simplifiable": true,
+     "traits": {
+      "input": "the coordinates as given",
+      "function": "accuracy on the evaluation images, unsmoothed",
+      "neighbourhood": "kNN graph, k = 15",
+      "ties": "broken by vertex index (a strict total order)",
+      "saddles": "AnyEG's: vertices whose higher neighbours fall into two or more separate groups; only the highest one per pair of maxima",
+      "links": "a saddle joins the maxima its higher neighbours climb to (two per link)",
+      "loops": "a loop-closing saddle is kept only if the valley below it runs deep (relief >= 0.5)",
+      "simplification": "persistence: the noise slider (p_lo) merges small peaks, p_hi cuts deep links"
+     },
+     "file": "loss_mnist_trained_plane.ours_f_acc_s0.json",
+     "peaks": 15,
+     "saddles": 23,
+     "notes": {
+      "maxima": 15,
+      "saddles": 23,
+      "loop_saddles": 9,
+      "edges": 64868,
+      "mean_degree": 15.8
+     }
+    },
+    {
+     "id": "ours_f_acc_s0_k8",
+     "label": "Ours, f = accuracy on the evaluation images (unsmoothed), k = 8",
+     "summary": "Same points and kNN graph (k = 8); f = accuracy on the evaluation images, unsmoothed. Fraction of the 2000 evaluation images classified right.",
+     "simplifiable": true,
+     "traits": {
+      "input": "the coordinates as given",
+      "function": "accuracy on the evaluation images, unsmoothed",
+      "neighbourhood": "kNN graph, k = 8",
+      "ties": "broken by vertex index (a strict total order)",
+      "saddles": "AnyEG's: vertices whose higher neighbours fall into two or more separate groups; only the highest one per pair of maxima",
+      "links": "a saddle joins the maxima its higher neighbours climb to (two per link)",
+      "loops": "a loop-closing saddle is kept only if the valley below it runs deep (relief >= 0.5)",
+      "simplification": "persistence: the noise slider (p_lo) merges small peaks, p_hi cuts deep links"
+     },
+     "file": "loss_mnist_trained_plane.ours_f_acc_s0_k8.json",
+     "peaks": 37,
+     "saddles": 78,
+     "notes": {
+      "maxima": 37,
+      "saddles": 78,
+      "loop_saddles": 42,
+      "edges": 35220,
+      "mean_degree": 8.6
+     }
+    },
+    {
+     "id": "ours_f_acc_s0_k30",
+     "label": "Ours, f = accuracy on the evaluation images (unsmoothed), k = 30",
+     "summary": "Same points and kNN graph (k = 30); f = accuracy on the evaluation images, unsmoothed. Fraction of the 2000 evaluation images classified right.",
+     "simplifiable": true,
+     "traits": {
+      "input": "the coordinates as given",
+      "function": "accuracy on the evaluation images, unsmoothed",
+      "neighbourhood": "kNN graph, k = 30",
+      "ties": "broken by vertex index (a strict total order)",
+      "saddles": "AnyEG's: vertices whose higher neighbours fall into two or more separate groups; only the highest one per pair of maxima",
+      "links": "a saddle joins the maxima its higher neighbours climb to (two per link)",
+      "loops": "a loop-closing saddle is kept only if the valley below it runs deep (relief >= 0.5)",
+      "simplification": "persistence: the noise slider (p_lo) merges small peaks, p_hi cuts deep links"
+     },
+     "file": "loss_mnist_trained_plane.ours_f_acc_s0_k30.json",
+     "peaks": 11,
+     "saddles": 13,
+     "notes": {
+      "maxima": 11,
+      "saddles": 13,
+      "loop_saddles": 3,
+      "edges": 128234,
+      "mean_degree": 31.3
+     }
+    }
+   ],
+   "comparisons": [
+    {
+     "a": "ours",
+     "b": "anyeg",
+     "maxima_jaccard": 1.0,
+     "maxima_only_a": 0,
+     "maxima_only_b": 0,
+     "region_agreement": 1.0,
+     "saddle_jaccard": 1.0,
+     "pair_jaccard": 1.0,
+     "pairs_only_a": 0,
+     "pairs_only_b": 0
+    },
+    {
+     "a": "ours",
+     "b": "ours_gabriel",
+     "maxima_jaccard": 0.3333333333333333,
+     "maxima_only_a": 0,
+     "maxima_only_b": 2,
+     "region_agreement": 0.98193359375,
+     "saddle_jaccard": 0.0,
+     "pair_jaccard": 0.0,
+     "pairs_only_a": 0,
+     "pairs_only_b": 3
+    },
+    {
+     "a": "ours",
+     "b": "ours_std",
+     "maxima_jaccard": 1.0,
+     "maxima_only_a": 0,
+     "maxima_only_b": 0,
+     "region_agreement": 1.0,
+     "saddle_jaccard": 1.0,
+     "pair_jaccard": 1.0,
+     "pairs_only_a": 0,
+     "pairs_only_b": 0
+    },
+    {
+     "a": "ours",
+     "b": "ours_k8",
+     "maxima_jaccard": 1.0,
+     "maxima_only_a": 0,
+     "maxima_only_b": 0,
+     "region_agreement": 1.0,
+     "saddle_jaccard": 1.0,
+     "pair_jaccard": 1.0,
+     "pairs_only_a": 0,
+     "pairs_only_b": 0
+    },
+    {
+     "a": "ours",
+     "b": "ours_k30",
+     "maxima_jaccard": 1.0,
+     "maxima_only_a": 0,
+     "maxima_only_b": 0,
+     "region_agreement": 1.0,
+     "saddle_jaccard": 1.0,
+     "pair_jaccard": 1.0,
+     "pairs_only_a": 0,
+     "pairs_only_b": 0
+    },
+    {
+     "a": "ours",
+     "b": "ours_f_acc_s0",
+     "maxima_jaccard": 0.0,
+     "maxima_only_a": 1,
+     "maxima_only_b": 15,
+     "region_agreement": 0.0,
+     "saddle_jaccard": 0.0,
+     "pair_jaccard": 0.0,
+     "pairs_only_a": 0,
+     "pairs_only_b": 23
+    },
+    {
+     "a": "ours",
+     "b": "ours_f_acc_s0_k8",
+     "maxima_jaccard": 0.02702702702702703,
+     "maxima_only_a": 0,
+     "maxima_only_b": 36,
+     "region_agreement": 0.00048828125,
+     "saddle_jaccard": 0.0,
+     "pair_jaccard": 0.0,
+     "pairs_only_a": 0,
+     "pairs_only_b": 78
+    },
+    {
+     "a": "ours",
+     "b": "ours_f_acc_s0_k30",
+     "maxima_jaccard": 0.0,
+     "maxima_only_a": 1,
+     "maxima_only_b": 11,
+     "region_agreement": 0.0,
+     "saddle_jaccard": 0.0,
+     "pair_jaccard": 0.0,
+     "pairs_only_a": 0,
+     "pairs_only_b": 13
+    },
+    {
+     "a": "anyeg",
+     "b": "ours_gabriel",
+     "maxima_jaccard": 0.3333333333333333,
+     "maxima_only_a": 0,
+     "maxima_only_b": 2,
+     "region_agreement": 0.98193359375,
+     "saddle_jaccard": 0.0,
+     "pair_jaccard": 0.0,
+     "pairs_only_a": 0,
+     "pairs_only_b": 3
+    },
+    {
+     "a": "anyeg",
+     "b": "ours_std",
+     "maxima_jaccard": 1.0,
+     "maxima_only_a": 0,
+     "maxima_only_b": 0,
+     "region_agreement": 1.0,
+     "saddle_jaccard": 1.0,
+     "pair_jaccard": 1.0,
+     "pairs_only_a": 0,
+     "pairs_only_b": 0
+    },
+    {
+     "a": "anyeg",
+     "b": "ours_k8",
+     "maxima_jaccard": 1.0,
+     "maxima_only_a": 0,
+     "maxima_only_b": 0,
+     "region_agreement": 1.0,
+     "saddle_jaccard": 1.0,
+     "pair_jaccard": 1.0,
+     "pairs_only_a": 0,
+     "pairs_only_b": 0
+    },
+    {
+     "a": "anyeg",
+     "b": "ours_k30",
+     "maxima_jaccard": 1.0,
+     "maxima_only_a": 0,
+     "maxima_only_b": 0,
+     "region_agreement": 1.0,
+     "saddle_jaccard": 1.0,
+     "pair_jaccard": 1.0,
+     "pairs_only_a": 0,
+     "pairs_only_b": 0
+    },
+    {
+     "a": "anyeg",
+     "b": "ours_f_acc_s0",
+     "maxima_jaccard": 0.0,
+     "maxima_only_a": 1,
+     "maxima_only_b": 15,
+     "region_agreement": 0.0,
+     "saddle_jaccard": 0.0,
+     "pair_jaccard": 0.0,
+     "pairs_only_a": 0,
+     "pairs_only_b": 23
+    },
+    {
+     "a": "anyeg",
+     "b": "ours_f_acc_s0_k8",
+     "maxima_jaccard": 0.02702702702702703,
+     "maxima_only_a": 0,
+     "maxima_only_b": 36,
+     "region_agreement": 0.00048828125,
+     "saddle_jaccard": 0.0,
+     "pair_jaccard": 0.0,
+     "pairs_only_a": 0,
+     "pairs_only_b": 78
+    },
+    {
+     "a": "anyeg",
+     "b": "ours_f_acc_s0_k30",
+     "maxima_jaccard": 0.0,
+     "maxima_only_a": 1,
+     "maxima_only_b": 11,
+     "region_agreement": 0.0,
+     "saddle_jaccard": 0.0,
+     "pair_jaccard": 0.0,
+     "pairs_only_a": 0,
+     "pairs_only_b": 13
+    },
+    {
+     "a": "ours_gabriel",
+     "b": "ours_std",
+     "maxima_jaccard": 0.3333333333333333,
+     "maxima_only_a": 2,
+     "maxima_only_b": 0,
+     "region_agreement": 0.98193359375,
+     "saddle_jaccard": 0.0,
+     "pair_jaccard": 0.0,
+     "pairs_only_a": 3,
+     "pairs_only_b": 0
+    },
+    {
+     "a": "ours_gabriel",
+     "b": "ours_k8",
+     "maxima_jaccard": 0.3333333333333333,
+     "maxima_only_a": 2,
+     "maxima_only_b": 0,
+     "region_agreement": 0.98193359375,
+     "saddle_jaccard": 0.0,
+     "pair_jaccard": 0.0,
+     "pairs_only_a": 3,
+     "pairs_only_b": 0
+    },
+    {
+     "a": "ours_gabriel",
+     "b": "ours_k30",
+     "maxima_jaccard": 0.3333333333333333,
+     "maxima_only_a": 2,
+     "maxima_only_b": 0,
+     "region_agreement": 0.98193359375,
+     "saddle_jaccard": 0.0,
+     "pair_jaccard": 0.0,
+     "pairs_only_a": 3,
+     "pairs_only_b": 0
+    },
+    {
+     "a": "ours_gabriel",
+     "b": "ours_f_acc_s0",
+     "maxima_jaccard": 0.0,
+     "maxima_only_a": 3,
+     "maxima_only_b": 15,
+     "region_agreement": 0.0,
+     "saddle_jaccard": 0.0,
+     "pair_jaccard": 0.0,
+     "pairs_only_a": 3,
+     "pairs_only_b": 23
+    },
+    {
+     "a": "ours_gabriel",
+     "b": "ours_f_acc_s0_k8",
+     "maxima_jaccard": 0.02564102564102564,
+     "maxima_only_a": 2,
+     "maxima_only_b": 36,
+     "region_agreement": 0.00048828125,
+     "saddle_jaccard": 0.0,
+     "pair_jaccard": 0.0,
+     "pairs_only_a": 3,
+     "pairs_only_b": 78
+    },
+    {
+     "a": "ours_gabriel",
+     "b": "ours_f_acc_s0_k30",
+     "maxima_jaccard": 0.0,
+     "maxima_only_a": 3,
+     "maxima_only_b": 11,
+     "region_agreement": 0.0,
+     "saddle_jaccard": 0.0,
+     "pair_jaccard": 0.0,
+     "pairs_only_a": 3,
+     "pairs_only_b": 13
+    },
+    {
+     "a": "ours_std",
+     "b": "ours_k8",
+     "maxima_jaccard": 1.0,
+     "maxima_only_a": 0,
+     "maxima_only_b": 0,
+     "region_agreement": 1.0,
+     "saddle_jaccard": 1.0,
+     "pair_jaccard": 1.0,
+     "pairs_only_a": 0,
+     "pairs_only_b": 0
+    },
+    {
+     "a": "ours_std",
+     "b": "ours_k30",
+     "maxima_jaccard": 1.0,
+     "maxima_only_a": 0,
+     "maxima_only_b": 0,
+     "region_agreement": 1.0,
+     "saddle_jaccard": 1.0,
+     "pair_jaccard": 1.0,
+     "pairs_only_a": 0,
+     "pairs_only_b": 0
+    },
+    {
+     "a": "ours_std",
+     "b": "ours_f_acc_s0",
+     "maxima_jaccard": 0.0,
+     "maxima_only_a": 1,
+     "maxima_only_b": 15,
+     "region_agreement": 0.0,
+     "saddle_jaccard": 0.0,
+     "pair_jaccard": 0.0,
+     "pairs_only_a": 0,
+     "pairs_only_b": 23
+    },
+    {
+     "a": "ours_std",
+     "b": "ours_f_acc_s0_k8",
+     "maxima_jaccard": 0.02702702702702703,
+     "maxima_only_a": 0,
+     "maxima_only_b": 36,
+     "region_agreement": 0.00048828125,
+     "saddle_jaccard": 0.0,
+     "pair_jaccard": 0.0,
+     "pairs_only_a": 0,
+     "pairs_only_b": 78
+    },
+    {
+     "a": "ours_std",
+     "b": "ours_f_acc_s0_k30",
+     "maxima_jaccard": 0.0,
+     "maxima_only_a": 1,
+     "maxima_only_b": 11,
+     "region_agreement": 0.0,
+     "saddle_jaccard": 0.0,
+     "pair_jaccard": 0.0,
+     "pairs_only_a": 0,
+     "pairs_only_b": 13
+    },
+    {
+     "a": "ours_k8",
+     "b": "ours_k30",
+     "maxima_jaccard": 1.0,
+     "maxima_only_a": 0,
+     "maxima_only_b": 0,
+     "region_agreement": 1.0,
+     "saddle_jaccard": 1.0,
+     "pair_jaccard": 1.0,
+     "pairs_only_a": 0,
+     "pairs_only_b": 0
+    },
+    {
+     "a": "ours_k8",
+     "b": "ours_f_acc_s0",
+     "maxima_jaccard": 0.0,
+     "maxima_only_a": 1,
+     "maxima_only_b": 15,
+     "region_agreement": 0.0,
+     "saddle_jaccard": 0.0,
+     "pair_jaccard": 0.0,
+     "pairs_only_a": 0,
+     "pairs_only_b": 23
+    },
+    {
+     "a": "ours_k8",
+     "b": "ours_f_acc_s0_k8",
+     "maxima_jaccard": 0.02702702702702703,
+     "maxima_only_a": 0,
+     "maxima_only_b": 36,
+     "region_agreement": 0.00048828125,
+     "saddle_jaccard": 0.0,
+     "pair_jaccard": 0.0,
+     "pairs_only_a": 0,
+     "pairs_only_b": 78
+    },
+    {
+     "a": "ours_k8",
+     "b": "ours_f_acc_s0_k30",
+     "maxima_jaccard": 0.0,
+     "maxima_only_a": 1,
+     "maxima_only_b": 11,
+     "region_agreement": 0.0,
+     "saddle_jaccard": 0.0,
+     "pair_jaccard": 0.0,
+     "pairs_only_a": 0,
+     "pairs_only_b": 13
+    },
+    {
+     "a": "ours_k30",
+     "b": "ours_f_acc_s0",
+     "maxima_jaccard": 0.0,
+     "maxima_only_a": 1,
+     "maxima_only_b": 15,
+     "region_agreement": 0.0,
+     "saddle_jaccard": 0.0,
+     "pair_jaccard": 0.0,
+     "pairs_only_a": 0,
+     "pairs_only_b": 23
+    },
+    {
+     "a": "ours_k30",
+     "b": "ours_f_acc_s0_k8",
+     "maxima_jaccard": 0.02702702702702703,
+     "maxima_only_a": 0,
+     "maxima_only_b": 36,
+     "region_agreement": 0.00048828125,
+     "saddle_jaccard": 0.0,
+     "pair_jaccard": 0.0,
+     "pairs_only_a": 0,
+     "pairs_only_b": 78
+    },
+    {
+     "a": "ours_k30",
+     "b": "ours_f_acc_s0_k30",
+     "maxima_jaccard": 0.0,
+     "maxima_only_a": 1,
+     "maxima_only_b": 11,
+     "region_agreement": 0.0,
+     "saddle_jaccard": 0.0,
+     "pair_jaccard": 0.0,
+     "pairs_only_a": 0,
+     "pairs_only_b": 13
+    },
+    {
+     "a": "ours_f_acc_s0",
+     "b": "ours_f_acc_s0_k8",
+     "maxima_jaccard": 0.40540540540540543,
+     "maxima_only_a": 0,
+     "maxima_only_b": 22,
+     "region_agreement": 0.3489990234375,
+     "saddle_jaccard": 0.06097560975609756,
+     "pair_jaccard": 0.12222222222222222,
+     "pairs_only_a": 12,
+     "pairs_only_b": 67
+    },
+    {
+     "a": "ours_f_acc_s0",
+     "b": "ours_f_acc_s0_k30",
+     "maxima_jaccard": 0.7333333333333333,
+     "maxima_only_a": 4,
+     "maxima_only_b": 0,
+     "region_agreement": 0.51416015625,
+     "saddle_jaccard": 0.10714285714285714,
+     "pair_jaccard": 0.38461538461538464,
+     "pairs_only_a": 13,
+     "pairs_only_b": 3
+    },
+    {
+     "a": "ours_f_acc_s0_k8",
+     "b": "ours_f_acc_s0_k30",
+     "maxima_jaccard": 0.2972972972972973,
+     "maxima_only_a": 26,
+     "maxima_only_b": 0,
+     "region_agreement": 0.228271484375,
+     "saddle_jaccard": 0.0,
+     "pair_jaccard": 0.05813953488372093,
+     "pairs_only_a": 73,
+     "pairs_only_b": 8
+    }
+   ],
+   "k": 15,
+   "coords_file": "loss_mnist_trained_plane.coords.json",
+   "classes": null,
+   "scalars": {
+    "main": "neg_log_loss_s0",
+    "choices": [
+     {
+      "id": "neg_log_loss_s0",
+      "label": "-log training loss (unsmoothed)"
+     },
+     {
+      "id": "acc_s0",
+      "label": "accuracy on the evaluation images (unsmoothed)"
+     }
+    ]
+   },
+   "id": "loss_mnist_trained_plane"
+  },
+  {
+   "file": "loss_mnist_path.json",
+   "label": "loss_mnist_path (MNIST MLP, plane through random init and trained weights, 2D)",
+   "text": "The plane through network 0's random init (0, 0) and its trained weights (1, 0). One peak: the trained network (loss 0.047); the random init sits on its slope (2.33), not at a critical point. The small second peak on the edge behind the init (persistence 0.007 in -log loss, 0.0017 on the slider; the slider stops at the largest persistence, so it cannot be hidden) is box-edge noise (the box cuts off a slope there); a third, weaker one is hidden at the start. Clustering -> Known labels: nearer network. Data view: PCA 3D with X = init_to_trained, Y = random_dir. Peaks are the MINIMA of the training loss (f = -log loss, scaled 0..1 per entry, so compare the loss ranges given here, not the heights); saddles: the lowest passes between them. Scalar: switch to accuracy on the evaluation images.",
+   "peaks": 3,
+   "saddles": 2,
+   "spine_stress": 1.9319257993058068e-16,
+   "crossings": 0,
+   "variants": [
+    {
+     "id": "ours",
+     "label": "Ours",
+     "summary": "Our pipeline: steepest ascent, AnyEG's saddles (the highest one per pair of maxima), then persistence simplification.",
+     "simplifiable": true,
+     "traits": {
+      "input": "the coordinates as given",
+      "function": "f as given",
+      "neighbourhood": "kNN graph, k = 15",
+      "ties": "broken by vertex index (a strict total order)",
+      "saddles": "AnyEG's: vertices whose higher neighbours fall into two or more separate groups; only the highest one per pair of maxima",
+      "links": "a saddle joins the maxima its higher neighbours climb to (two per link)",
+      "loops": "a loop-closing saddle is kept only if the valley below it runs deep (relief >= 0.5)",
+      "simplification": "persistence: the noise slider (p_lo) merges small peaks, p_hi cuts deep links"
+     },
+     "file": "loss_mnist_path.json",
+     "peaks": 3,
+     "saddles": 2,
+     "notes": {
+      "maxima": 3,
+      "saddles": 2,
+      "loop_saddles": 0
+     }
+    },
+    {
+     "id": "anyeg",
+     "label": "AnyEG",
+     "summary": "AnyEG (BuptCIAGroup): steepest ascent on the GPU, true saddles by an upper-link test, arcs to every neighbouring basin; no simplification.",
+     "simplifiable": false,
+     "traits": {
+      "input": "the coordinates as given",
+      "function": "the (value, index) rank of f for every comparison; f itself only for the arc height filter",
+      "neighbourhood": "the same kNN graph as ours, k = 15 (AnyEG itself takes meshes only)",
+      "ties": "AnyEG breaks none; here values are replaced by their (value, index) rank first",
+      "saddles": "vertices whose higher neighbours fall into two or more separate groups (true saddles)",
+      "links": "a saddle gets an arc to every basin among its neighbours, also through lower neighbours, so it can join three or more maxima",
+      "loops": "no filter: every saddle is kept",
+      "simplification": "none: every maximum and saddle is shown, the slider does not apply"
+     },
+     "file": "loss_mnist_path.anyeg.json",
+     "peaks": 3,
+     "saddles": 2,
+     "notes": {
+      "maxima": 3,
+      "saddles": 2,
+      "saddles_reaching_3plus": 0,
+      "pieces": 1
+     }
+    },
+    {
+     "id": "ours_gabriel",
+     "label": "Ours, relaxed Gabriel graph",
+     "summary": "Our pipeline on the relaxed Gabriel graph, NDDAV's default neighbourhood.",
+     "simplifiable": true,
+     "traits": {
+      "input": "the coordinates as given",
+      "function": "f as given",
+      "neighbourhood": "relaxed Gabriel graph (from the 30 nearest candidates)",
+      "ties": "broken by vertex index (a strict total order)",
+      "saddles": "AnyEG's: vertices whose higher neighbours fall into two or more separate groups; only the highest one per pair of maxima",
+      "links": "a saddle joins the maxima its higher neighbours climb to (two per link)",
+      "loops": "a loop-closing saddle is kept only if the valley below it runs deep (relief >= 0.5)",
+      "simplification": "persistence: the noise slider (p_lo) merges small peaks, p_hi cuts deep links"
+     },
+     "file": "loss_mnist_path.ours_gabriel.json",
+     "peaks": 9,
+     "saddles": 14,
+     "notes": {
+      "maxima": 9,
+      "saddles": 14,
+      "loop_saddles": 6,
+      "edges": 18254,
+      "mean_degree": 4.5
+     }
+    },
+    {
+     "id": "ours_std",
+     "label": "Ours, standardised input",
+     "summary": "Our pipeline after scaling every coordinate to mean 0 and spread 1.",
+     "simplifiable": true,
+     "traits": {
+      "input": "every coordinate standardised (mean 0, standard deviation 1)",
+      "function": "f as given",
+      "neighbourhood": "kNN graph, k = 15",
+      "ties": "broken by vertex index (a strict total order)",
+      "saddles": "AnyEG's: vertices whose higher neighbours fall into two or more separate groups; only the highest one per pair of maxima",
+      "links": "a saddle joins the maxima its higher neighbours climb to (two per link)",
+      "loops": "a loop-closing saddle is kept only if the valley below it runs deep (relief >= 0.5)",
+      "simplification": "persistence: the noise slider (p_lo) merges small peaks, p_hi cuts deep links"
+     },
+     "file": "loss_mnist_path.ours_std.json",
+     "peaks": 3,
+     "saddles": 2,
+     "notes": {
+      "maxima": 3,
+      "saddles": 2,
+      "loop_saddles": 0,
+      "edges": 64868,
+      "mean_degree": 15.8
+     }
+    },
+    {
+     "id": "ours_k8",
+     "label": "Ours, f = -log training loss (unsmoothed), k = 8",
+     "summary": "Same points and kNN graph (k = 8); f = -log training loss, unsmoothed. The main function, unscaled.",
+     "simplifiable": true,
+     "traits": {
+      "input": "the coordinates as given",
+      "function": "-log training loss, unsmoothed",
+      "neighbourhood": "kNN graph, k = 8",
+      "ties": "broken by vertex index (a strict total order)",
+      "saddles": "AnyEG's: vertices whose higher neighbours fall into two or more separate groups; only the highest one per pair of maxima",
+      "links": "a saddle joins the maxima its higher neighbours climb to (two per link)",
+      "loops": "a loop-closing saddle is kept only if the valley below it runs deep (relief >= 0.5)",
+      "simplification": "persistence: the noise slider (p_lo) merges small peaks, p_hi cuts deep links"
+     },
+     "file": "loss_mnist_path.ours_k8.json",
+     "peaks": 4,
+     "saddles": 5,
+     "notes": {
+      "maxima": 4,
+      "saddles": 5,
+      "loop_saddles": 2,
+      "edges": 35307,
+      "mean_degree": 8.6
+     }
+    },
+    {
+     "id": "ours_k30",
+     "label": "Ours, f = -log training loss (unsmoothed), k = 30",
+     "summary": "Same points and kNN graph (k = 30); f = -log training loss, unsmoothed. The main function, unscaled.",
+     "simplifiable": true,
+     "traits": {
+      "input": "the coordinates as given",
+      "function": "-log training loss, unsmoothed",
+      "neighbourhood": "kNN graph, k = 30",
+      "ties": "broken by vertex index (a strict total order)",
+      "saddles": "AnyEG's: vertices whose higher neighbours fall into two or more separate groups; only the highest one per pair of maxima",
+      "links": "a saddle joins the maxima its higher neighbours climb to (two per link)",
+      "loops": "a loop-closing saddle is kept only if the valley below it runs deep (relief >= 0.5)",
+      "simplification": "persistence: the noise slider (p_lo) merges small peaks, p_hi cuts deep links"
+     },
+     "file": "loss_mnist_path.ours_k30.json",
+     "peaks": 2,
+     "saddles": 1,
+     "notes": {
+      "maxima": 2,
+      "saddles": 1,
+      "loop_saddles": 0,
+      "edges": 128347,
+      "mean_degree": 31.3
+     }
+    },
+    {
+     "id": "ours_f_acc_s0",
+     "label": "Ours, f = accuracy on the evaluation images (unsmoothed), k = 15",
+     "summary": "Same points and kNN graph (k = 15); f = accuracy on the evaluation images, unsmoothed. Fraction of the 2000 evaluation images classified right.",
+     "simplifiable": true,
+     "traits": {
+      "input": "the coordinates as given",
+      "function": "accuracy on the evaluation images, unsmoothed",
+      "neighbourhood": "kNN graph, k = 15",
+      "ties": "broken by vertex index (a strict total order)",
+      "saddles": "AnyEG's: vertices whose higher neighbours fall into two or more separate groups; only the highest one per pair of maxima",
+      "links": "a saddle joins the maxima its higher neighbours climb to (two per link)",
+      "loops": "a loop-closing saddle is kept only if the valley below it runs deep (relief >= 0.5)",
+      "simplification": "persistence: the noise slider (p_lo) merges small peaks, p_hi cuts deep links"
+     },
+     "file": "loss_mnist_path.ours_f_acc_s0.json",
+     "peaks": 52,
+     "saddles": 103,
+     "notes": {
+      "maxima": 52,
+      "saddles": 103,
+      "loop_saddles": 52,
+      "edges": 64921,
+      "mean_degree": 15.8
+     }
+    },
+    {
+     "id": "ours_f_acc_s0_k8",
+     "label": "Ours, f = accuracy on the evaluation images (unsmoothed), k = 8",
+     "summary": "Same points and kNN graph (k = 8); f = accuracy on the evaluation images, unsmoothed. Fraction of the 2000 evaluation images classified right.",
+     "simplifiable": true,
+     "traits": {
+      "input": "the coordinates as given",
+      "function": "accuracy on the evaluation images, unsmoothed",
+      "neighbourhood": "kNN graph, k = 8",
+      "ties": "broken by vertex index (a strict total order)",
+      "saddles": "AnyEG's: vertices whose higher neighbours fall into two or more separate groups; only the highest one per pair of maxima",
+      "links": "a saddle joins the maxima its higher neighbours climb to (two per link)",
+      "loops": "a loop-closing saddle is kept only if the valley below it runs deep (relief >= 0.5)",
+      "simplification": "persistence: the noise slider (p_lo) merges small peaks, p_hi cuts deep links"
+     },
+     "file": "loss_mnist_path.ours_f_acc_s0_k8.json",
+     "peaks": 112,
+     "saddles": 256,
+     "notes": {
+      "maxima": 112,
+      "saddles": 256,
+      "loop_saddles": 145,
+      "edges": 35307,
+      "mean_degree": 8.6
+     }
+    },
+    {
+     "id": "ours_f_acc_s0_k30",
+     "label": "Ours, f = accuracy on the evaluation images (unsmoothed), k = 30",
+     "summary": "Same points and kNN graph (k = 30); f = accuracy on the evaluation images, unsmoothed. Fraction of the 2000 evaluation images classified right.",
+     "simplifiable": true,
+     "traits": {
+      "input": "the coordinates as given",
+      "function": "accuracy on the evaluation images, unsmoothed",
+      "neighbourhood": "kNN graph, k = 30",
+      "ties": "broken by vertex index (a strict total order)",
+      "saddles": "AnyEG's: vertices whose higher neighbours fall into two or more separate groups; only the highest one per pair of maxima",
+      "links": "a saddle joins the maxima its higher neighbours climb to (two per link)",
+      "loops": "a loop-closing saddle is kept only if the valley below it runs deep (relief >= 0.5)",
+      "simplification": "persistence: the noise slider (p_lo) merges small peaks, p_hi cuts deep links"
+     },
+     "file": "loss_mnist_path.ours_f_acc_s0_k30.json",
+     "peaks": 31,
+     "saddles": 54,
+     "notes": {
+      "maxima": 31,
+      "saddles": 54,
+      "loop_saddles": 24,
+      "edges": 128347,
+      "mean_degree": 31.3
+     }
+    }
+   ],
+   "comparisons": [
+    {
+     "a": "ours",
+     "b": "anyeg",
+     "maxima_jaccard": 1.0,
+     "maxima_only_a": 0,
+     "maxima_only_b": 0,
+     "region_agreement": 1.0,
+     "saddle_jaccard": 1.0,
+     "pair_jaccard": 1.0,
+     "pairs_only_a": 0,
+     "pairs_only_b": 0
+    },
+    {
+     "a": "ours",
+     "b": "ours_gabriel",
+     "maxima_jaccard": 0.3333333333333333,
+     "maxima_only_a": 0,
+     "maxima_only_b": 6,
+     "region_agreement": 0.5067138671875,
+     "saddle_jaccard": 0.0,
+     "pair_jaccard": 0.0,
+     "pairs_only_a": 2,
+     "pairs_only_b": 14
+    },
+    {
+     "a": "ours",
+     "b": "ours_std",
+     "maxima_jaccard": 1.0,
+     "maxima_only_a": 0,
+     "maxima_only_b": 0,
+     "region_agreement": 0.9967041015625,
+     "saddle_jaccard": 1.0,
+     "pair_jaccard": 1.0,
+     "pairs_only_a": 0,
+     "pairs_only_b": 0
+    },
+    {
+     "a": "ours",
+     "b": "ours_k8",
+     "maxima_jaccard": 0.75,
+     "maxima_only_a": 0,
+     "maxima_only_b": 1,
+     "region_agreement": 0.975830078125,
+     "saddle_jaccard": 0.16666666666666666,
+     "pair_jaccard": 0.4,
+     "pairs_only_a": 0,
+     "pairs_only_b": 3
+    },
+    {
+     "a": "ours",
+     "b": "ours_k30",
+     "maxima_jaccard": 0.6666666666666666,
+     "maxima_only_a": 1,
+     "maxima_only_b": 0,
+     "region_agreement": 0.9674072265625,
+     "saddle_jaccard": 0.0,
+     "pair_jaccard": 0.5,
+     "pairs_only_a": 1,
+     "pairs_only_b": 0
+    },
+    {
+     "a": "ours",
+     "b": "ours_f_acc_s0",
+     "maxima_jaccard": 0.0,
+     "maxima_only_a": 3,
+     "maxima_only_b": 52,
+     "region_agreement": 0.0,
+     "saddle_jaccard": 0.0,
+     "pair_jaccard": 0.0,
+     "pairs_only_a": 2,
+     "pairs_only_b": 103
+    },
+    {
+     "a": "ours",
+     "b": "ours_f_acc_s0_k8",
+     "maxima_jaccard": 0.0,
+     "maxima_only_a": 3,
+     "maxima_only_b": 112,
+     "region_agreement": 0.0,
+     "saddle_jaccard": 0.0,
+     "pair_jaccard": 0.0,
+     "pairs_only_a": 2,
+     "pairs_only_b": 256
+    },
+    {
+     "a": "ours",
+     "b": "ours_f_acc_s0_k30",
+     "maxima_jaccard": 0.0,
+     "maxima_only_a": 3,
+     "maxima_only_b": 31,
+     "region_agreement": 0.0,
+     "saddle_jaccard": 0.0,
+     "pair_jaccard": 0.0,
+     "pairs_only_a": 2,
+     "pairs_only_b": 54
+    },
+    {
+     "a": "anyeg",
+     "b": "ours_gabriel",
+     "maxima_jaccard": 0.3333333333333333,
+     "maxima_only_a": 0,
+     "maxima_only_b": 6,
+     "region_agreement": 0.5067138671875,
+     "saddle_jaccard": 0.0,
+     "pair_jaccard": 0.0,
+     "pairs_only_a": 2,
+     "pairs_only_b": 14
+    },
+    {
+     "a": "anyeg",
+     "b": "ours_std",
+     "maxima_jaccard": 1.0,
+     "maxima_only_a": 0,
+     "maxima_only_b": 0,
+     "region_agreement": 0.9967041015625,
+     "saddle_jaccard": 1.0,
+     "pair_jaccard": 1.0,
+     "pairs_only_a": 0,
+     "pairs_only_b": 0
+    },
+    {
+     "a": "anyeg",
+     "b": "ours_k8",
+     "maxima_jaccard": 0.75,
+     "maxima_only_a": 0,
+     "maxima_only_b": 1,
+     "region_agreement": 0.975830078125,
+     "saddle_jaccard": 0.16666666666666666,
+     "pair_jaccard": 0.4,
+     "pairs_only_a": 0,
+     "pairs_only_b": 3
+    },
+    {
+     "a": "anyeg",
+     "b": "ours_k30",
+     "maxima_jaccard": 0.6666666666666666,
+     "maxima_only_a": 1,
+     "maxima_only_b": 0,
+     "region_agreement": 0.9674072265625,
+     "saddle_jaccard": 0.0,
+     "pair_jaccard": 0.5,
+     "pairs_only_a": 1,
+     "pairs_only_b": 0
+    },
+    {
+     "a": "anyeg",
+     "b": "ours_f_acc_s0",
+     "maxima_jaccard": 0.0,
+     "maxima_only_a": 3,
+     "maxima_only_b": 52,
+     "region_agreement": 0.0,
+     "saddle_jaccard": 0.0,
+     "pair_jaccard": 0.0,
+     "pairs_only_a": 2,
+     "pairs_only_b": 103
+    },
+    {
+     "a": "anyeg",
+     "b": "ours_f_acc_s0_k8",
+     "maxima_jaccard": 0.0,
+     "maxima_only_a": 3,
+     "maxima_only_b": 112,
+     "region_agreement": 0.0,
+     "saddle_jaccard": 0.0,
+     "pair_jaccard": 0.0,
+     "pairs_only_a": 2,
+     "pairs_only_b": 256
+    },
+    {
+     "a": "anyeg",
+     "b": "ours_f_acc_s0_k30",
+     "maxima_jaccard": 0.0,
+     "maxima_only_a": 3,
+     "maxima_only_b": 31,
+     "region_agreement": 0.0,
+     "saddle_jaccard": 0.0,
+     "pair_jaccard": 0.0,
+     "pairs_only_a": 2,
+     "pairs_only_b": 54
+    },
+    {
+     "a": "ours_gabriel",
+     "b": "ours_std",
+     "maxima_jaccard": 0.3333333333333333,
+     "maxima_only_a": 6,
+     "maxima_only_b": 0,
+     "region_agreement": 0.508056640625,
+     "saddle_jaccard": 0.0,
+     "pair_jaccard": 0.0,
+     "pairs_only_a": 14,
+     "pairs_only_b": 2
+    },
+    {
+     "a": "ours_gabriel",
+     "b": "ours_k8",
+     "maxima_jaccard": 0.4444444444444444,
+     "maxima_only_a": 5,
+     "maxima_only_b": 0,
+     "region_agreement": 0.52197265625,
+     "saddle_jaccard": 0.0,
+     "pair_jaccard": 0.05555555555555555,
+     "pairs_only_a": 13,
+     "pairs_only_b": 4
+    },
+    {
+     "a": "ours_gabriel",
+     "b": "ours_k30",
+     "maxima_jaccard": 0.2222222222222222,
+     "maxima_only_a": 7,
+     "maxima_only_b": 0,
+     "region_agreement": 0.504638671875,
+     "saddle_jaccard": 0.0,
+     "pair_jaccard": 0.0,
+     "pairs_only_a": 14,
+     "pairs_only_b": 1
+    },
+    {
+     "a": "ours_gabriel",
+     "b": "ours_f_acc_s0",
+     "maxima_jaccard": 0.0,
+     "maxima_only_a": 9,
+     "maxima_only_b": 52,
+     "region_agreement": 0.0,
+     "saddle_jaccard": 0.0,
+     "pair_jaccard": 0.0,
+     "pairs_only_a": 14,
+     "pairs_only_b": 103
+    },
+    {
+     "a": "ours_gabriel",
+     "b": "ours_f_acc_s0_k8",
+     "maxima_jaccard": 0.0,
+     "maxima_only_a": 9,
+     "maxima_only_b": 112,
+     "region_agreement": 0.0,
+     "saddle_jaccard": 0.004329004329004329,
+     "pair_jaccard": 0.0,
+     "pairs_only_a": 14,
+     "pairs_only_b": 256
+    },
+    {
+     "a": "ours_gabriel",
+     "b": "ours_f_acc_s0_k30",
+     "maxima_jaccard": 0.0,
+     "maxima_only_a": 9,
+     "maxima_only_b": 31,
+     "region_agreement": 0.0,
+     "saddle_jaccard": 0.01639344262295082,
+     "pair_jaccard": 0.0,
+     "pairs_only_a": 14,
+     "pairs_only_b": 54
+    },
+    {
+     "a": "ours_std",
+     "b": "ours_k8",
+     "maxima_jaccard": 0.75,
+     "maxima_only_a": 0,
+     "maxima_only_b": 1,
+     "region_agreement": 0.9755859375,
+     "saddle_jaccard": 0.16666666666666666,
+     "pair_jaccard": 0.4,
+     "pairs_only_a": 0,
+     "pairs_only_b": 3
+    },
+    {
+     "a": "ours_std",
+     "b": "ours_k30",
+     "maxima_jaccard": 0.6666666666666666,
+     "maxima_only_a": 1,
+     "maxima_only_b": 0,
+     "region_agreement": 0.9678955078125,
+     "saddle_jaccard": 0.0,
+     "pair_jaccard": 0.5,
+     "pairs_only_a": 1,
+     "pairs_only_b": 0
+    },
+    {
+     "a": "ours_std",
+     "b": "ours_f_acc_s0",
+     "maxima_jaccard": 0.0,
+     "maxima_only_a": 3,
+     "maxima_only_b": 52,
+     "region_agreement": 0.0,
+     "saddle_jaccard": 0.0,
+     "pair_jaccard": 0.0,
+     "pairs_only_a": 2,
+     "pairs_only_b": 103
+    },
+    {
+     "a": "ours_std",
+     "b": "ours_f_acc_s0_k8",
+     "maxima_jaccard": 0.0,
+     "maxima_only_a": 3,
+     "maxima_only_b": 112,
+     "region_agreement": 0.0,
+     "saddle_jaccard": 0.0,
+     "pair_jaccard": 0.0,
+     "pairs_only_a": 2,
+     "pairs_only_b": 256
+    },
+    {
+     "a": "ours_std",
+     "b": "ours_f_acc_s0_k30",
+     "maxima_jaccard": 0.0,
+     "maxima_only_a": 3,
+     "maxima_only_b": 31,
+     "region_agreement": 0.0,
+     "saddle_jaccard": 0.0,
+     "pair_jaccard": 0.0,
+     "pairs_only_a": 2,
+     "pairs_only_b": 54
+    },
+    {
+     "a": "ours_k8",
+     "b": "ours_k30",
+     "maxima_jaccard": 0.5,
+     "maxima_only_a": 2,
+     "maxima_only_b": 0,
+     "region_agreement": 0.9674072265625,
+     "saddle_jaccard": 0.0,
+     "pair_jaccard": 0.2,
+     "pairs_only_a": 4,
+     "pairs_only_b": 0
+    },
+    {
+     "a": "ours_k8",
+     "b": "ours_f_acc_s0",
+     "maxima_jaccard": 0.0,
+     "maxima_only_a": 4,
+     "maxima_only_b": 52,
+     "region_agreement": 0.0,
+     "saddle_jaccard": 0.0,
+     "pair_jaccard": 0.0,
+     "pairs_only_a": 5,
+     "pairs_only_b": 103
+    },
+    {
+     "a": "ours_k8",
+     "b": "ours_f_acc_s0_k8",
+     "maxima_jaccard": 0.0,
+     "maxima_only_a": 4,
+     "maxima_only_b": 112,
+     "region_agreement": 0.0,
+     "saddle_jaccard": 0.0,
+     "pair_jaccard": 0.0,
+     "pairs_only_a": 5,
+     "pairs_only_b": 256
+    },
+    {
+     "a": "ours_k8",
+     "b": "ours_f_acc_s0_k30",
+     "maxima_jaccard": 0.0,
+     "maxima_only_a": 4,
+     "maxima_only_b": 31,
+     "region_agreement": 0.0,
+     "saddle_jaccard": 0.0,
+     "pair_jaccard": 0.0,
+     "pairs_only_a": 5,
+     "pairs_only_b": 54
+    },
+    {
+     "a": "ours_k30",
+     "b": "ours_f_acc_s0",
+     "maxima_jaccard": 0.0,
+     "maxima_only_a": 2,
+     "maxima_only_b": 52,
+     "region_agreement": 0.0,
+     "saddle_jaccard": 0.0,
+     "pair_jaccard": 0.0,
+     "pairs_only_a": 1,
+     "pairs_only_b": 103
+    },
+    {
+     "a": "ours_k30",
+     "b": "ours_f_acc_s0_k8",
+     "maxima_jaccard": 0.0,
+     "maxima_only_a": 2,
+     "maxima_only_b": 112,
+     "region_agreement": 0.0,
+     "saddle_jaccard": 0.0,
+     "pair_jaccard": 0.0,
+     "pairs_only_a": 1,
+     "pairs_only_b": 256
+    },
+    {
+     "a": "ours_k30",
+     "b": "ours_f_acc_s0_k30",
+     "maxima_jaccard": 0.0,
+     "maxima_only_a": 2,
+     "maxima_only_b": 31,
+     "region_agreement": 0.0,
+     "saddle_jaccard": 0.0,
+     "pair_jaccard": 0.0,
+     "pairs_only_a": 1,
+     "pairs_only_b": 54
+    },
+    {
+     "a": "ours_f_acc_s0",
+     "b": "ours_f_acc_s0_k8",
+     "maxima_jaccard": 0.4642857142857143,
+     "maxima_only_a": 0,
+     "maxima_only_b": 60,
+     "region_agreement": 0.3514404296875,
+     "saddle_jaccard": 0.09608540925266904,
+     "pair_jaccard": 0.19666666666666666,
+     "pairs_only_a": 44,
+     "pairs_only_b": 197
+    },
+    {
+     "a": "ours_f_acc_s0",
+     "b": "ours_f_acc_s0_k30",
+     "maxima_jaccard": 0.5961538461538461,
+     "maxima_only_a": 21,
+     "maxima_only_b": 0,
+     "region_agreement": 0.5567626953125,
+     "saddle_jaccard": 0.12195121951219512,
+     "pair_jaccard": 0.2975206611570248,
+     "pairs_only_a": 67,
+     "pairs_only_b": 18
+    },
+    {
+     "a": "ours_f_acc_s0_k8",
+     "b": "ours_f_acc_s0_k30",
+     "maxima_jaccard": 0.2767857142857143,
+     "maxima_only_a": 81,
+     "maxima_only_b": 0,
+     "region_agreement": 0.24560546875,
+     "saddle_jaccard": 0.007575757575757576,
+     "pair_jaccard": 0.0726643598615917,
+     "pairs_only_a": 235,
+     "pairs_only_b": 33
+    }
+   ],
+   "k": 15,
+   "coords_file": "loss_mnist_path.coords.json",
+   "classes": "Nearer network",
+   "scalars": {
+    "main": "neg_log_loss_s0",
+    "choices": [
+     {
+      "id": "neg_log_loss_s0",
+      "label": "-log training loss (unsmoothed)"
+     },
+     {
+      "id": "acc_s0",
+      "label": "accuracy on the evaluation images (unsmoothed)"
+     }
+    ]
+   },
+   "id": "loss_mnist_path"
+  },
+  {
+   "file": "loss_mnist_random_m4.json",
+   "label": "loss_mnist_random_m4 (MNIST MLP, subspace through 4 RANDOM networks, 3D)",
+   "text": "The 3-D subspace through the random initial weights of 4 MLPs (32,768 samples). Loss 2.305-2.72: one real peak, at loss 2.305 = ln 10 near the centre of the 4 networks, where averaging has halved the weights and the network guesses every class with probability 1/10. None of the random networks is a minimum. The small second peak, on the box edge, is noise: persistence 0.0015 in -log loss (0.06% of the loss; 0.009 on the slider, which stops at the largest persistence, so it cannot be hidden); a third with persistence 0 is hidden at the start. Clustering -> Known labels: nearest random network. Data view: Scatter (u1, u2) or Parallel. Peaks are the MINIMA of the training loss (f = -log loss, scaled 0..1 per entry, so compare the loss ranges given here, not the heights); saddles: the lowest passes between them. Scalar: switch to accuracy on the evaluation images.",
+   "peaks": 3,
+   "saddles": 2,
+   "spine_stress": 0.0007235842429467717,
+   "crossings": 0,
+   "variants": [
+    {
+     "id": "ours",
+     "label": "Ours",
+     "summary": "Our pipeline: steepest ascent, AnyEG's saddles (the highest one per pair of maxima), then persistence simplification.",
+     "simplifiable": true,
+     "traits": {
+      "input": "the coordinates as given",
+      "function": "f as given",
+      "neighbourhood": "kNN graph, k = 15",
+      "ties": "broken by vertex index (a strict total order)",
+      "saddles": "AnyEG's: vertices whose higher neighbours fall into two or more separate groups; only the highest one per pair of maxima",
+      "links": "a saddle joins the maxima its higher neighbours climb to (two per link)",
+      "loops": "a loop-closing saddle is kept only if the valley below it runs deep (relief >= 0.5)",
+      "simplification": "persistence: the noise slider (p_lo) merges small peaks, p_hi cuts deep links"
+     },
+     "file": "loss_mnist_random_m4.json",
+     "peaks": 3,
+     "saddles": 2,
+     "notes": {
+      "maxima": 3,
+      "saddles": 2,
+      "loop_saddles": 0
+     }
+    },
+    {
+     "id": "anyeg",
+     "label": "AnyEG",
+     "summary": "AnyEG (BuptCIAGroup): steepest ascent on the GPU, true saddles by an upper-link test, arcs to every neighbouring basin; no simplification.",
+     "simplifiable": false,
+     "traits": {
+      "input": "the coordinates as given",
+      "function": "the (value, index) rank of f for every comparison; f itself only for the arc height filter",
+      "neighbourhood": "the same kNN graph as ours, k = 15 (AnyEG itself takes meshes only)",
+      "ties": "AnyEG breaks none; here values are replaced by their (value, index) rank first",
+      "saddles": "vertices whose higher neighbours fall into two or more separate groups (true saddles)",
+      "links": "a saddle gets an arc to every basin among its neighbours, also through lower neighbours, so it can join three or more maxima",
+      "loops": "no filter: every saddle is kept",
+      "simplification": "none: every maximum and saddle is shown, the slider does not apply"
+     },
+     "file": "loss_mnist_random_m4.anyeg.json",
+     "peaks": 3,
+     "saddles": 96,
+     "notes": {
+      "maxima": 3,
+      "saddles": 96,
+      "saddles_reaching_3plus": 0,
+      "pieces": 1
+     }
+    },
+    {
+     "id": "ours_gabriel",
+     "label": "Ours, relaxed Gabriel graph",
+     "summary": "Our pipeline on the relaxed Gabriel graph, NDDAV's default neighbourhood.",
+     "simplifiable": true,
+     "traits": {
+      "input": "the coordinates as given",
+      "function": "f as given",
+      "neighbourhood": "relaxed Gabriel graph (from the 30 nearest candidates)",
+      "ties": "broken by vertex index (a strict total order)",
+      "saddles": "AnyEG's: vertices whose higher neighbours fall into two or more separate groups; only the highest one per pair of maxima",
+      "links": "a saddle joins the maxima its higher neighbours climb to (two per link)",
+      "loops": "a loop-closing saddle is kept only if the valley below it runs deep (relief >= 0.5)",
+      "simplification": "persistence: the noise slider (p_lo) merges small peaks, p_hi cuts deep links"
+     },
+     "file": "loss_mnist_random_m4.ours_gabriel.json",
+     "peaks": 6,
+     "saddles": 8,
+     "notes": {
+      "maxima": 6,
+      "saddles": 8,
+      "loop_saddles": 3,
+      "edges": 153150,
+      "mean_degree": 9.3
+     }
+    },
+    {
+     "id": "ours_std",
+     "label": "Ours, standardised input",
+     "summary": "Our pipeline after scaling every coordinate to mean 0 and spread 1.",
+     "simplifiable": true,
+     "traits": {
+      "input": "every coordinate standardised (mean 0, standard deviation 1)",
+      "function": "f as given",
+      "neighbourhood": "kNN graph, k = 15",
+      "ties": "broken by vertex index (a strict total order)",
+      "saddles": "AnyEG's: vertices whose higher neighbours fall into two or more separate groups; only the highest one per pair of maxima",
+      "links": "a saddle joins the maxima its higher neighbours climb to (two per link)",
+      "loops": "a loop-closing saddle is kept only if the valley below it runs deep (relief >= 0.5)",
+      "simplification": "persistence: the noise slider (p_lo) merges small peaks, p_hi cuts deep links"
+     },
+     "file": "loss_mnist_random_m4.ours_std.json",
+     "peaks": 4,
+     "saddles": 4,
+     "notes": {
+      "maxima": 4,
+      "saddles": 4,
+      "loop_saddles": 1,
+      "edges": 267552,
+      "mean_degree": 16.3
+     }
+    },
+    {
+     "id": "ours_k8",
+     "label": "Ours, f = -log training loss (unsmoothed), k = 8",
+     "summary": "Same points and kNN graph (k = 8); f = -log training loss, unsmoothed. The main function, unscaled.",
+     "simplifiable": true,
+     "traits": {
+      "input": "the coordinates as given",
+      "function": "-log training loss, unsmoothed",
+      "neighbourhood": "kNN graph, k = 8",
+      "ties": "broken by vertex index (a strict total order)",
+      "saddles": "AnyEG's: vertices whose higher neighbours fall into two or more separate groups; only the highest one per pair of maxima",
+      "links": "a saddle joins the maxima its higher neighbours climb to (two per link)",
+      "loops": "a loop-closing saddle is kept only if the valley below it runs deep (relief >= 0.5)",
+      "simplification": "persistence: the noise slider (p_lo) merges small peaks, p_hi cuts deep links"
+     },
+     "file": "loss_mnist_random_m4.ours_k8.json",
+     "peaks": 23,
+     "saddles": 42,
+     "notes": {
+      "maxima": 23,
+      "saddles": 42,
+      "loop_saddles": 20,
+      "edges": 146862,
+      "mean_degree": 9.0
+     }
+    },
+    {
+     "id": "ours_k30",
+     "label": "Ours, f = -log training loss (unsmoothed), k = 30",
+     "summary": "Same points and kNN graph (k = 30); f = -log training loss, unsmoothed. The main function, unscaled.",
+     "simplifiable": true,
+     "traits": {
+      "input": "the coordinates as given",
+      "function": "-log training loss, unsmoothed",
+      "neighbourhood": "kNN graph, k = 30",
+      "ties": "broken by vertex index (a strict total order)",
+      "saddles": "AnyEG's: vertices whose higher neighbours fall into two or more separate groups; only the highest one per pair of maxima",
+      "links": "a saddle joins the maxima its higher neighbours climb to (two per link)",
+      "loops": "a loop-closing saddle is kept only if the valley below it runs deep (relief >= 0.5)",
+      "simplification": "persistence: the noise slider (p_lo) merges small peaks, p_hi cuts deep links"
+     },
+     "file": "loss_mnist_random_m4.ours_k30.json",
+     "peaks": 2,
+     "saddles": 1,
+     "notes": {
+      "maxima": 2,
+      "saddles": 1,
+      "loop_saddles": 0,
+      "edges": 526900,
+      "mean_degree": 32.2
+     }
+    },
+    {
+     "id": "ours_f_acc_s0",
+     "label": "Ours, f = accuracy on the evaluation images (unsmoothed), k = 15",
+     "summary": "Same points and kNN graph (k = 15); f = accuracy on the evaluation images, unsmoothed. Fraction of the 2000 evaluation images classified right.",
+     "simplifiable": true,
+     "traits": {
+      "input": "the coordinates as given",
+      "function": "accuracy on the evaluation images, unsmoothed",
+      "neighbourhood": "kNN graph, k = 15",
+      "ties": "broken by vertex index (a strict total order)",
+      "saddles": "AnyEG's: vertices whose higher neighbours fall into two or more separate groups; only the highest one per pair of maxima",
+      "links": "a saddle joins the maxima its higher neighbours climb to (two per link)",
+      "loops": "a loop-closing saddle is kept only if the valley below it runs deep (relief >= 0.5)",
+      "simplification": "persistence: the noise slider (p_lo) merges small peaks, p_hi cuts deep links"
+     },
+     "file": "loss_mnist_random_m4.ours_f_acc_s0.json",
+     "peaks": 244,
+     "saddles": 947,
+     "notes": {
+      "maxima": 244,
+      "saddles": 947,
+      "loop_saddles": 704,
+      "edges": 267145,
+      "mean_degree": 16.3
+     }
+    },
+    {
+     "id": "ours_f_acc_s0_k8",
+     "label": "Ours, f = accuracy on the evaluation images (unsmoothed), k = 8",
+     "summary": "Same points and kNN graph (k = 8); f = accuracy on the evaluation images, unsmoothed. Fraction of the 2000 evaluation images classified right.",
+     "simplifiable": true,
+     "traits": {
+      "input": "the coordinates as given",
+      "function": "accuracy on the evaluation images, unsmoothed",
+      "neighbourhood": "kNN graph, k = 8",
+      "ties": "broken by vertex index (a strict total order)",
+      "saddles": "AnyEG's: vertices whose higher neighbours fall into two or more separate groups; only the highest one per pair of maxima",
+      "links": "a saddle joins the maxima its higher neighbours climb to (two per link)",
+      "loops": "a loop-closing saddle is kept only if the valley below it runs deep (relief >= 0.5)",
+      "simplification": "persistence: the noise slider (p_lo) merges small peaks, p_hi cuts deep links"
+     },
+     "file": "loss_mnist_random_m4.ours_f_acc_s0_k8.json",
+     "peaks": 667,
+     "saddles": 3217,
+     "notes": {
+      "maxima": 667,
+      "saddles": 3217,
+      "loop_saddles": 2551,
+      "edges": 146862,
+      "mean_degree": 9.0
+     }
+    },
+    {
+     "id": "ours_f_acc_s0_k30",
+     "label": "Ours, f = accuracy on the evaluation images (unsmoothed), k = 30",
+     "summary": "Same points and kNN graph (k = 30); f = accuracy on the evaluation images, unsmoothed. Fraction of the 2000 evaluation images classified right.",
+     "simplifiable": true,
+     "traits": {
+      "input": "the coordinates as given",
+      "function": "accuracy on the evaluation images, unsmoothed",
+      "neighbourhood": "kNN graph, k = 30",
+      "ties": "broken by vertex index (a strict total order)",
+      "saddles": "AnyEG's: vertices whose higher neighbours fall into two or more separate groups; only the highest one per pair of maxima",
+      "links": "a saddle joins the maxima its higher neighbours climb to (two per link)",
+      "loops": "a loop-closing saddle is kept only if the valley below it runs deep (relief >= 0.5)",
+      "simplification": "persistence: the noise slider (p_lo) merges small peaks, p_hi cuts deep links"
+     },
+     "file": "loss_mnist_random_m4.ours_f_acc_s0_k30.json",
+     "peaks": 87,
+     "saddles": 276,
+     "notes": {
+      "maxima": 87,
+      "saddles": 276,
+      "loop_saddles": 190,
+      "edges": 526900,
+      "mean_degree": 32.2
+     }
+    }
+   ],
+   "comparisons": [
+    {
+     "a": "ours",
+     "b": "anyeg",
+     "maxima_jaccard": 1.0,
+     "maxima_only_a": 0,
+     "maxima_only_b": 0,
+     "region_agreement": 1.0,
+     "saddle_jaccard": 0.020833333333333332,
+     "pair_jaccard": 1.0,
+     "pairs_only_a": 0,
+     "pairs_only_b": 0
+    },
+    {
+     "a": "ours",
+     "b": "ours_gabriel",
+     "maxima_jaccard": 0.5,
+     "maxima_only_a": 0,
+     "maxima_only_b": 3,
+     "region_agreement": 0.834503173828125,
+     "saddle_jaccard": 0.25,
+     "pair_jaccard": 0.25,
+     "pairs_only_a": 0,
+     "pairs_only_b": 6
+    },
+    {
+     "a": "ours",
+     "b": "ours_std",
+     "maxima_jaccard": 0.75,
+     "maxima_only_a": 0,
+     "maxima_only_b": 1,
+     "region_agreement": 0.92431640625,
+     "saddle_jaccard": 0.5,
+     "pair_jaccard": 0.5,
+     "pairs_only_a": 0,
+     "pairs_only_b": 2
+    },
+    {
+     "a": "ours",
+     "b": "ours_k8",
+     "maxima_jaccard": 0.13043478260869565,
+     "maxima_only_a": 0,
+     "maxima_only_b": 20,
+     "region_agreement": 0.651031494140625,
+     "saddle_jaccard": 0.023255813953488372,
+     "pair_jaccard": 0.047619047619047616,
+     "pairs_only_a": 0,
+     "pairs_only_b": 40
+    },
+    {
+     "a": "ours",
+     "b": "ours_k30",
+     "maxima_jaccard": 0.6666666666666666,
+     "maxima_only_a": 1,
+     "maxima_only_b": 0,
+     "region_agreement": 0.92132568359375,
+     "saddle_jaccard": 0.5,
+     "pair_jaccard": 0.5,
+     "pairs_only_a": 1,
+     "pairs_only_b": 0
+    },
+    {
+     "a": "ours",
+     "b": "ours_f_acc_s0",
+     "maxima_jaccard": 0.0,
+     "maxima_only_a": 3,
+     "maxima_only_b": 244,
+     "region_agreement": 0.0,
+     "saddle_jaccard": 0.0,
+     "pair_jaccard": 0.0,
+     "pairs_only_a": 2,
+     "pairs_only_b": 947
+    },
+    {
+     "a": "ours",
+     "b": "ours_f_acc_s0_k8",
+     "maxima_jaccard": 0.0,
+     "maxima_only_a": 3,
+     "maxima_only_b": 667,
+     "region_agreement": 0.0,
+     "saddle_jaccard": 0.0,
+     "pair_jaccard": 0.0,
+     "pairs_only_a": 2,
+     "pairs_only_b": 3217
+    },
+    {
+     "a": "ours",
+     "b": "ours_f_acc_s0_k30",
+     "maxima_jaccard": 0.0,
+     "maxima_only_a": 3,
+     "maxima_only_b": 87,
+     "region_agreement": 0.0,
+     "saddle_jaccard": 0.0,
+     "pair_jaccard": 0.0,
+     "pairs_only_a": 2,
+     "pairs_only_b": 276
+    },
+    {
+     "a": "anyeg",
+     "b": "ours_gabriel",
+     "maxima_jaccard": 0.5,
+     "maxima_only_a": 0,
+     "maxima_only_b": 3,
+     "region_agreement": 0.834503173828125,
+     "saddle_jaccard": 0.0297029702970297,
+     "pair_jaccard": 0.25,
+     "pairs_only_a": 0,
+     "pairs_only_b": 6
+    },
+    {
+     "a": "anyeg",
+     "b": "ours_std",
+     "maxima_jaccard": 0.75,
+     "maxima_only_a": 0,
+     "maxima_only_b": 1,
+     "region_agreement": 0.92431640625,
+     "saddle_jaccard": 0.030927835051546393,
+     "pair_jaccard": 0.5,
+     "pairs_only_a": 0,
+     "pairs_only_b": 2
+    },
+    {
+     "a": "anyeg",
+     "b": "ours_k8",
+     "maxima_jaccard": 0.13043478260869565,
+     "maxima_only_a": 0,
+     "maxima_only_b": 20,
+     "region_agreement": 0.651031494140625,
+     "saddle_jaccard": 0.014705882352941176,
+     "pair_jaccard": 0.047619047619047616,
+     "pairs_only_a": 0,
+     "pairs_only_b": 40
+    },
+    {
+     "a": "anyeg",
+     "b": "ours_k30",
+     "maxima_jaccard": 0.6666666666666666,
+     "maxima_only_a": 1,
+     "maxima_only_b": 0,
+     "region_agreement": 0.92132568359375,
+     "saddle_jaccard": 0.010416666666666666,
+     "pair_jaccard": 0.5,
+     "pairs_only_a": 1,
+     "pairs_only_b": 0
+    },
+    {
+     "a": "anyeg",
+     "b": "ours_f_acc_s0",
+     "maxima_jaccard": 0.0,
+     "maxima_only_a": 3,
+     "maxima_only_b": 244,
+     "region_agreement": 0.0,
+     "saddle_jaccard": 0.0033783783783783786,
+     "pair_jaccard": 0.0,
+     "pairs_only_a": 2,
+     "pairs_only_b": 947
+    },
+    {
+     "a": "anyeg",
+     "b": "ours_f_acc_s0_k8",
+     "maxima_jaccard": 0.0,
+     "maxima_only_a": 3,
+     "maxima_only_b": 667,
+     "region_agreement": 0.0,
+     "saddle_jaccard": 0.005253940455341506,
+     "pair_jaccard": 0.0,
+     "pairs_only_a": 2,
+     "pairs_only_b": 3217
+    },
+    {
+     "a": "anyeg",
+     "b": "ours_f_acc_s0_k30",
+     "maxima_jaccard": 0.0,
+     "maxima_only_a": 3,
+     "maxima_only_b": 87,
+     "region_agreement": 0.0,
+     "saddle_jaccard": 0.0,
+     "pair_jaccard": 0.0,
+     "pairs_only_a": 2,
+     "pairs_only_b": 276
+    },
+    {
+     "a": "ours_gabriel",
+     "b": "ours_std",
+     "maxima_jaccard": 0.42857142857142855,
+     "maxima_only_a": 3,
+     "maxima_only_b": 1,
+     "region_agreement": 0.804534912109375,
+     "saddle_jaccard": 0.2,
+     "pair_jaccard": 0.2,
+     "pairs_only_a": 6,
+     "pairs_only_b": 2
+    },
+    {
+     "a": "ours_gabriel",
+     "b": "ours_k8",
+     "maxima_jaccard": 0.20833333333333334,
+     "maxima_only_a": 1,
+     "maxima_only_b": 18,
+     "region_agreement": 0.673614501953125,
+     "saddle_jaccard": 0.06382978723404255,
+     "pair_jaccard": 0.1111111111111111,
+     "pairs_only_a": 3,
+     "pairs_only_b": 37
+    },
+    {
+     "a": "ours_gabriel",
+     "b": "ours_k30",
+     "maxima_jaccard": 0.3333333333333333,
+     "maxima_only_a": 4,
+     "maxima_only_b": 0,
+     "region_agreement": 0.794403076171875,
+     "saddle_jaccard": 0.125,
+     "pair_jaccard": 0.125,
+     "pairs_only_a": 7,
+     "pairs_only_b": 0
+    },
+    {
+     "a": "ours_gabriel",
+     "b": "ours_f_acc_s0",
+     "maxima_jaccard": 0.0,
+     "maxima_only_a": 6,
+     "maxima_only_b": 244,
+     "region_agreement": 0.0,
+     "saddle_jaccard": 0.0,
+     "pair_jaccard": 0.0,
+     "pairs_only_a": 8,
+     "pairs_only_b": 947
+    },
+    {
+     "a": "ours_gabriel",
+     "b": "ours_f_acc_s0_k8",
+     "maxima_jaccard": 0.0,
+     "maxima_only_a": 6,
+     "maxima_only_b": 667,
+     "region_agreement": 0.0,
+     "saddle_jaccard": 0.0003595828838547285,
+     "pair_jaccard": 0.0,
+     "pairs_only_a": 8,
+     "pairs_only_b": 3217
+    },
+    {
+     "a": "ours_gabriel",
+     "b": "ours_f_acc_s0_k30",
+     "maxima_jaccard": 0.0,
+     "maxima_only_a": 6,
+     "maxima_only_b": 87,
+     "region_agreement": 0.0,
+     "saddle_jaccard": 0.00423728813559322,
+     "pair_jaccard": 0.0,
+     "pairs_only_a": 8,
+     "pairs_only_b": 276
+    },
+    {
+     "a": "ours_std",
+     "b": "ours_k8",
+     "maxima_jaccard": 0.17391304347826086,
+     "maxima_only_a": 0,
+     "maxima_only_b": 19,
+     "region_agreement": 0.638580322265625,
+     "saddle_jaccard": 0.045454545454545456,
+     "pair_jaccard": 0.06976744186046512,
+     "pairs_only_a": 1,
+     "pairs_only_b": 39
+    },
+    {
+     "a": "ours_std",
+     "b": "ours_k30",
+     "maxima_jaccard": 0.5,
+     "maxima_only_a": 2,
+     "maxima_only_b": 0,
+     "region_agreement": 0.872161865234375,
+     "saddle_jaccard": 0.25,
+     "pair_jaccard": 0.25,
+     "pairs_only_a": 3,
+     "pairs_only_b": 0
+    },
+    {
+     "a": "ours_std",
+     "b": "ours_f_acc_s0",
+     "maxima_jaccard": 0.0,
+     "maxima_only_a": 4,
+     "maxima_only_b": 244,
+     "region_agreement": 0.0,
+     "saddle_jaccard": 0.0,
+     "pair_jaccard": 0.0,
+     "pairs_only_a": 4,
+     "pairs_only_b": 947
+    },
+    {
+     "a": "ours_std",
+     "b": "ours_f_acc_s0_k8",
+     "maxima_jaccard": 0.0,
+     "maxima_only_a": 4,
+     "maxima_only_b": 667,
+     "region_agreement": 0.0,
+     "saddle_jaccard": 0.0,
+     "pair_jaccard": 0.0,
+     "pairs_only_a": 4,
+     "pairs_only_b": 3217
+    },
+    {
+     "a": "ours_std",
+     "b": "ours_f_acc_s0_k30",
+     "maxima_jaccard": 0.0,
+     "maxima_only_a": 4,
+     "maxima_only_b": 87,
+     "region_agreement": 0.0,
+     "saddle_jaccard": 0.0,
+     "pair_jaccard": 0.0,
+     "pairs_only_a": 4,
+     "pairs_only_b": 276
+    },
+    {
+     "a": "ours_k8",
+     "b": "ours_k30",
+     "maxima_jaccard": 0.08695652173913043,
+     "maxima_only_a": 21,
+     "maxima_only_b": 0,
+     "region_agreement": 0.60064697265625,
+     "saddle_jaccard": 0.0,
+     "pair_jaccard": 0.023809523809523808,
+     "pairs_only_a": 41,
+     "pairs_only_b": 0
+    },
+    {
+     "a": "ours_k8",
+     "b": "ours_f_acc_s0",
+     "maxima_jaccard": 0.0,
+     "maxima_only_a": 23,
+     "maxima_only_b": 244,
+     "region_agreement": 0.0,
+     "saddle_jaccard": 0.006009615384615385,
+     "pair_jaccard": 0.0,
+     "pairs_only_a": 42,
+     "pairs_only_b": 947
+    },
+    {
+     "a": "ours_k8",
+     "b": "ours_f_acc_s0_k8",
+     "maxima_jaccard": 0.0,
+     "maxima_only_a": 23,
+     "maxima_only_b": 667,
+     "region_agreement": 0.0,
+     "saddle_jaccard": 0.001422475106685633,
+     "pair_jaccard": 0.0,
+     "pairs_only_a": 42,
+     "pairs_only_b": 3217
+    },
+    {
+     "a": "ours_k8",
+     "b": "ours_f_acc_s0_k30",
+     "maxima_jaccard": 0.0,
+     "maxima_only_a": 23,
+     "maxima_only_b": 87,
+     "region_agreement": 0.0,
+     "saddle_jaccard": 0.003703703703703704,
+     "pair_jaccard": 0.0,
+     "pairs_only_a": 42,
+     "pairs_only_b": 276
+    },
+    {
+     "a": "ours_k30",
+     "b": "ours_f_acc_s0",
+     "maxima_jaccard": 0.0,
+     "maxima_only_a": 2,
+     "maxima_only_b": 244,
+     "region_agreement": 0.0,
+     "saddle_jaccard": 0.0,
+     "pair_jaccard": 0.0,
+     "pairs_only_a": 1,
+     "pairs_only_b": 947
+    },
+    {
+     "a": "ours_k30",
+     "b": "ours_f_acc_s0_k8",
+     "maxima_jaccard": 0.0,
+     "maxima_only_a": 2,
+     "maxima_only_b": 667,
+     "region_agreement": 0.0,
+     "saddle_jaccard": 0.0,
+     "pair_jaccard": 0.0,
+     "pairs_only_a": 1,
+     "pairs_only_b": 3217
+    },
+    {
+     "a": "ours_k30",
+     "b": "ours_f_acc_s0_k30",
+     "maxima_jaccard": 0.0,
+     "maxima_only_a": 2,
+     "maxima_only_b": 87,
+     "region_agreement": 0.0,
+     "saddle_jaccard": 0.0,
+     "pair_jaccard": 0.0,
+     "pairs_only_a": 1,
+     "pairs_only_b": 276
+    },
+    {
+     "a": "ours_f_acc_s0",
+     "b": "ours_f_acc_s0_k8",
+     "maxima_jaccard": 0.3658170914542729,
+     "maxima_only_a": 0,
+     "maxima_only_b": 423,
+     "region_agreement": 0.36737060546875,
+     "saddle_jaccard": 0.08151515151515151,
+     "pair_jaccard": 0.12601406165494863,
+     "pairs_only_a": 481,
+     "pairs_only_b": 2751
+    },
+    {
+     "a": "ours_f_acc_s0",
+     "b": "ours_f_acc_s0_k30",
+     "maxima_jaccard": 0.35655737704918034,
+     "maxima_only_a": 157,
+     "maxima_only_b": 0,
+     "region_agreement": 0.421722412109375,
+     "saddle_jaccard": 0.07450157397691501,
+     "pair_jaccard": 0.13979496738117428,
+     "pairs_only_a": 797,
+     "pairs_only_b": 126
+    },
+    {
+     "a": "ours_f_acc_s0_k8",
+     "b": "ours_f_acc_s0_k30",
+     "maxima_jaccard": 0.13043478260869565,
+     "maxima_only_a": 580,
+     "maxima_only_b": 0,
+     "region_agreement": 0.230194091796875,
+     "saddle_jaccard": 0.005356545028456646,
+     "pair_jaccard": 0.0303834808259587,
+     "pairs_only_a": 3114,
+     "pairs_only_b": 173
+    }
+   ],
+   "k": 15,
+   "coords_file": "loss_mnist_random_m4.coords.json",
+   "classes": "Nearest random network",
+   "scalars": {
+    "main": "neg_log_loss_s0",
+    "choices": [
+     {
+      "id": "neg_log_loss_s0",
+      "label": "-log training loss (unsmoothed)"
+     },
+     {
+      "id": "acc_s0",
+      "label": "accuracy on the evaluation images (unsmoothed)"
+     }
+    ]
+   },
+   "id": "loss_mnist_random_m4"
+  },
+  {
+   "file": "loss_mnist_trained_m4.json",
+   "label": "loss_mnist_trained_m4 (MNIST MLP, subspace through 4 TRAINED networks, 3D)",
+   "text": "The 3-D subspace through the same 4 MLPs after training (32,768 samples). Four peaks, one at each trained network (loss 0.046-0.048), and every pair linked: 6 saddles at loss 0.85-1.01 (67-72% accuracy), so the spine is a tetrahedron. Compare loss_mnist_random_m4. Clustering -> Known labels: nearest trained network. Data view: Scatter (u1, u2) or Parallel. Peaks are the MINIMA of the training loss (f = -log loss, scaled 0..1 per entry, so compare the loss ranges given here, not the heights); saddles: the lowest passes between them. Scalar: switch to accuracy on the evaluation images.",
+   "peaks": 4,
+   "saddles": 6,
+   "spine_stress": 0.2515350575654476,
+   "crossings": 1,
+   "variants": [
+    {
+     "id": "ours",
+     "label": "Ours",
+     "summary": "Our pipeline: steepest ascent, AnyEG's saddles (the highest one per pair of maxima), then persistence simplification.",
+     "simplifiable": true,
+     "traits": {
+      "input": "the coordinates as given",
+      "function": "f as given",
+      "neighbourhood": "kNN graph, k = 15",
+      "ties": "broken by vertex index (a strict total order)",
+      "saddles": "AnyEG's: vertices whose higher neighbours fall into two or more separate groups; only the highest one per pair of maxima",
+      "links": "a saddle joins the maxima its higher neighbours climb to (two per link)",
+      "loops": "a loop-closing saddle is kept only if the valley below it runs deep (relief >= 0.5)",
+      "simplification": "persistence: the noise slider (p_lo) merges small peaks, p_hi cuts deep links"
+     },
+     "file": "loss_mnist_trained_m4.json",
+     "peaks": 4,
+     "saddles": 6,
+     "notes": {
+      "maxima": 4,
+      "saddles": 6,
+      "loop_saddles": 3
+     }
+    },
+    {
+     "id": "anyeg",
+     "label": "AnyEG",
+     "summary": "AnyEG (BuptCIAGroup): steepest ascent on the GPU, true saddles by an upper-link test, arcs to every neighbouring basin; no simplification.",
+     "simplifiable": false,
+     "traits": {
+      "input": "the coordinates as given",
+      "function": "the (value, index) rank of f for every comparison; f itself only for the arc height filter",
+      "neighbourhood": "the same kNN graph as ours, k = 15 (AnyEG itself takes meshes only)",
+      "ties": "AnyEG breaks none; here values are replaced by their (value, index) rank first",
+      "saddles": "vertices whose higher neighbours fall into two or more separate groups (true saddles)",
+      "links": "a saddle gets an arc to every basin among its neighbours, also through lower neighbours, so it can join three or more maxima",
+      "loops": "no filter: every saddle is kept",
+      "simplification": "none: every maximum and saddle is shown, the slider does not apply"
+     },
+     "file": "loss_mnist_trained_m4.anyeg.json",
+     "peaks": 4,
+     "saddles": 157,
+     "notes": {
+      "maxima": 4,
+      "saddles": 145,
+      "saddles_reaching_3plus": 12,
+      "pieces": 1
+     }
+    },
+    {
+     "id": "ours_gabriel",
+     "label": "Ours, relaxed Gabriel graph",
+     "summary": "Our pipeline on the relaxed Gabriel graph, NDDAV's default neighbourhood.",
+     "simplifiable": true,
+     "traits": {
+      "input": "the coordinates as given",
+      "function": "f as given",
+      "neighbourhood": "relaxed Gabriel graph (from the 30 nearest candidates)",
+      "ties": "broken by vertex index (a strict total order)",
+      "saddles": "AnyEG's: vertices whose higher neighbours fall into two or more separate groups; only the highest one per pair of maxima",
+      "links": "a saddle joins the maxima its higher neighbours climb to (two per link)",
+      "loops": "a loop-closing saddle is kept only if the valley below it runs deep (relief >= 0.5)",
+      "simplification": "persistence: the noise slider (p_lo) merges small peaks, p_hi cuts deep links"
+     },
+     "file": "loss_mnist_trained_m4.ours_gabriel.json",
+     "peaks": 5,
+     "saddles": 9,
+     "notes": {
+      "maxima": 5,
+      "saddles": 9,
+      "loop_saddles": 5,
+      "edges": 153108,
+      "mean_degree": 9.3
+     }
+    },
+    {
+     "id": "ours_std",
+     "label": "Ours, standardised input",
+     "summary": "Our pipeline after scaling every coordinate to mean 0 and spread 1.",
+     "simplifiable": true,
+     "traits": {
+      "input": "every coordinate standardised (mean 0, standard deviation 1)",
+      "function": "f as given",
+      "neighbourhood": "kNN graph, k = 15",
+      "ties": "broken by vertex index (a strict total order)",
+      "saddles": "AnyEG's: vertices whose higher neighbours fall into two or more separate groups; only the highest one per pair of maxima",
+      "links": "a saddle joins the maxima its higher neighbours climb to (two per link)",
+      "loops": "a loop-closing saddle is kept only if the valley below it runs deep (relief >= 0.5)",
+      "simplification": "persistence: the noise slider (p_lo) merges small peaks, p_hi cuts deep links"
+     },
+     "file": "loss_mnist_trained_m4.ours_std.json",
+     "peaks": 5,
+     "saddles": 10,
+     "notes": {
+      "maxima": 5,
+      "saddles": 10,
+      "loop_saddles": 6,
+      "edges": 267552,
+      "mean_degree": 16.3
+     }
+    },
+    {
+     "id": "ours_k8",
+     "label": "Ours, f = -log training loss (unsmoothed), k = 8",
+     "summary": "Same points and kNN graph (k = 8); f = -log training loss, unsmoothed. The main function, unscaled.",
+     "simplifiable": true,
+     "traits": {
+      "input": "the coordinates as given",
+      "function": "-log training loss, unsmoothed",
+      "neighbourhood": "kNN graph, k = 8",
+      "ties": "broken by vertex index (a strict total order)",
+      "saddles": "AnyEG's: vertices whose higher neighbours fall into two or more separate groups; only the highest one per pair of maxima",
+      "links": "a saddle joins the maxima its higher neighbours climb to (two per link)",
+      "loops": "a loop-closing saddle is kept only if the valley below it runs deep (relief >= 0.5)",
+      "simplification": "persistence: the noise slider (p_lo) merges small peaks, p_hi cuts deep links"
+     },
+     "file": "loss_mnist_trained_m4.ours_k8.json",
+     "peaks": 9,
+     "saddles": 20,
+     "notes": {
+      "maxima": 9,
+      "saddles": 20,
+      "loop_saddles": 12,
+      "edges": 146860,
+      "mean_degree": 9.0
+     }
+    },
+    {
+     "id": "ours_k30",
+     "label": "Ours, f = -log training loss (unsmoothed), k = 30",
+     "summary": "Same points and kNN graph (k = 30); f = -log training loss, unsmoothed. The main function, unscaled.",
+     "simplifiable": true,
+     "traits": {
+      "input": "the coordinates as given",
+      "function": "-log training loss, unsmoothed",
+      "neighbourhood": "kNN graph, k = 30",
+      "ties": "broken by vertex index (a strict total order)",
+      "saddles": "AnyEG's: vertices whose higher neighbours fall into two or more separate groups; only the highest one per pair of maxima",
+      "links": "a saddle joins the maxima its higher neighbours climb to (two per link)",
+      "loops": "a loop-closing saddle is kept only if the valley below it runs deep (relief >= 0.5)",
+      "simplification": "persistence: the noise slider (p_lo) merges small peaks, p_hi cuts deep links"
+     },
+     "file": "loss_mnist_trained_m4.ours_k30.json",
+     "peaks": 4,
+     "saddles": 6,
+     "notes": {
+      "maxima": 4,
+      "saddles": 6,
+      "loop_saddles": 3,
+      "edges": 526897,
+      "mean_degree": 32.2
+     }
+    },
+    {
+     "id": "ours_f_acc_s0",
+     "label": "Ours, f = accuracy on the evaluation images (unsmoothed), k = 15",
+     "summary": "Same points and kNN graph (k = 15); f = accuracy on the evaluation images, unsmoothed. Fraction of the 2000 evaluation images classified right.",
+     "simplifiable": true,
+     "traits": {
+      "input": "the coordinates as given",
+      "function": "accuracy on the evaluation images, unsmoothed",
+      "neighbourhood": "kNN graph, k = 15",
+      "ties": "broken by vertex index (a strict total order)",
+      "saddles": "AnyEG's: vertices whose higher neighbours fall into two or more separate groups; only the highest one per pair of maxima",
+      "links": "a saddle joins the maxima its higher neighbours climb to (two per link)",
+      "loops": "a loop-closing saddle is kept only if the valley below it runs deep (relief >= 0.5)",
+      "simplification": "persistence: the noise slider (p_lo) merges small peaks, p_hi cuts deep links"
+     },
+     "file": "loss_mnist_trained_m4.ours_f_acc_s0.json",
+     "peaks": 22,
+     "saddles": 71,
+     "notes": {
+      "maxima": 22,
+      "saddles": 71,
+      "loop_saddles": 50,
+      "edges": 267117,
+      "mean_degree": 16.3
+     }
+    },
+    {
+     "id": "ours_f_acc_s0_k8",
+     "label": "Ours, f = accuracy on the evaluation images (unsmoothed), k = 8",
+     "summary": "Same points and kNN graph (k = 8); f = accuracy on the evaluation images, unsmoothed. Fraction of the 2000 evaluation images classified right.",
+     "simplifiable": true,
+     "traits": {
+      "input": "the coordinates as given",
+      "function": "accuracy on the evaluation images, unsmoothed",
+      "neighbourhood": "kNN graph, k = 8",
+      "ties": "broken by vertex index (a strict total order)",
+      "saddles": "AnyEG's: vertices whose higher neighbours fall into two or more separate groups; only the highest one per pair of maxima",
+      "links": "a saddle joins the maxima its higher neighbours climb to (two per link)",
+      "loops": "a loop-closing saddle is kept only if the valley below it runs deep (relief >= 0.5)",
+      "simplification": "persistence: the noise slider (p_lo) merges small peaks, p_hi cuts deep links"
+     },
+     "file": "loss_mnist_trained_m4.ours_f_acc_s0_k8.json",
+     "peaks": 38,
+     "saddles": 159,
+     "notes": {
+      "maxima": 38,
+      "saddles": 159,
+      "loop_saddles": 122,
+      "edges": 146860,
+      "mean_degree": 9.0
+     }
+    },
+    {
+     "id": "ours_f_acc_s0_k30",
+     "label": "Ours, f = accuracy on the evaluation images (unsmoothed), k = 30",
+     "summary": "Same points and kNN graph (k = 30); f = accuracy on the evaluation images, unsmoothed. Fraction of the 2000 evaluation images classified right.",
+     "simplifiable": true,
+     "traits": {
+      "input": "the coordinates as given",
+      "function": "accuracy on the evaluation images, unsmoothed",
+      "neighbourhood": "kNN graph, k = 30",
+      "ties": "broken by vertex index (a strict total order)",
+      "saddles": "AnyEG's: vertices whose higher neighbours fall into two or more separate groups; only the highest one per pair of maxima",
+      "links": "a saddle joins the maxima its higher neighbours climb to (two per link)",
+      "loops": "a loop-closing saddle is kept only if the valley below it runs deep (relief >= 0.5)",
+      "simplification": "persistence: the noise slider (p_lo) merges small peaks, p_hi cuts deep links"
+     },
+     "file": "loss_mnist_trained_m4.ours_f_acc_s0_k30.json",
+     "peaks": 17,
+     "saddles": 31,
+     "notes": {
+      "maxima": 17,
+      "saddles": 31,
+      "loop_saddles": 15,
+      "edges": 526897,
+      "mean_degree": 32.2
+     }
+    }
+   ],
+   "comparisons": [
+    {
+     "a": "ours",
+     "b": "anyeg",
+     "maxima_jaccard": 1.0,
+     "maxima_only_a": 0,
+     "maxima_only_b": 0,
+     "region_agreement": 1.0,
+     "saddle_jaccard": 0.041379310344827586,
+     "pair_jaccard": 1.0,
+     "pairs_only_a": 0,
+     "pairs_only_b": 0
+    },
+    {
+     "a": "ours",
+     "b": "ours_gabriel",
+     "maxima_jaccard": 0.8,
+     "maxima_only_a": 0,
+     "maxima_only_b": 1,
+     "region_agreement": 0.887908935546875,
+     "saddle_jaccard": 0.36363636363636365,
+     "pair_jaccard": 0.6666666666666666,
+     "pairs_only_a": 0,
+     "pairs_only_b": 3
+    },
+    {
+     "a": "ours",
+     "b": "ours_std",
+     "maxima_jaccard": 0.8,
+     "maxima_only_a": 0,
+     "maxima_only_b": 1,
+     "region_agreement": 0.852203369140625,
+     "saddle_jaccard": 0.45454545454545453,
+     "pair_jaccard": 0.6,
+     "pairs_only_a": 0,
+     "pairs_only_b": 4
+    },
+    {
+     "a": "ours",
+     "b": "ours_k8",
+     "maxima_jaccard": 0.4444444444444444,
+     "maxima_only_a": 0,
+     "maxima_only_b": 5,
+     "region_agreement": 0.767974853515625,
+     "saddle_jaccard": 0.19047619047619047,
+     "pair_jaccard": 0.3,
+     "pairs_only_a": 0,
+     "pairs_only_b": 14
+    },
+    {
+     "a": "ours",
+     "b": "ours_k30",
+     "maxima_jaccard": 1.0,
+     "maxima_only_a": 0,
+     "maxima_only_b": 0,
+     "region_agreement": 0.971527099609375,
+     "saddle_jaccard": 0.0,
+     "pair_jaccard": 1.0,
+     "pairs_only_a": 0,
+     "pairs_only_b": 0
+    },
+    {
+     "a": "ours",
+     "b": "ours_f_acc_s0",
+     "maxima_jaccard": 0.0,
+     "maxima_only_a": 4,
+     "maxima_only_b": 22,
+     "region_agreement": 0.0,
+     "saddle_jaccard": 0.0,
+     "pair_jaccard": 0.0,
+     "pairs_only_a": 6,
+     "pairs_only_b": 71
+    },
+    {
+     "a": "ours",
+     "b": "ours_f_acc_s0_k8",
+     "maxima_jaccard": 0.0,
+     "maxima_only_a": 4,
+     "maxima_only_b": 38,
+     "region_agreement": 0.0,
+     "saddle_jaccard": 0.0,
+     "pair_jaccard": 0.0,
+     "pairs_only_a": 6,
+     "pairs_only_b": 159
+    },
+    {
+     "a": "ours",
+     "b": "ours_f_acc_s0_k30",
+     "maxima_jaccard": 0.0,
+     "maxima_only_a": 4,
+     "maxima_only_b": 17,
+     "region_agreement": 0.0,
+     "saddle_jaccard": 0.0,
+     "pair_jaccard": 0.0,
+     "pairs_only_a": 6,
+     "pairs_only_b": 31
+    },
+    {
+     "a": "anyeg",
+     "b": "ours_gabriel",
+     "maxima_jaccard": 0.8,
+     "maxima_only_a": 0,
+     "maxima_only_b": 1,
+     "region_agreement": 0.887908935546875,
+     "saddle_jaccard": 0.02666666666666667,
+     "pair_jaccard": 0.6666666666666666,
+     "pairs_only_a": 0,
+     "pairs_only_b": 3
+    },
+    {
+     "a": "anyeg",
+     "b": "ours_std",
+     "maxima_jaccard": 0.8,
+     "maxima_only_a": 0,
+     "maxima_only_b": 1,
+     "region_agreement": 0.852203369140625,
+     "saddle_jaccard": 0.03333333333333333,
+     "pair_jaccard": 0.6,
+     "pairs_only_a": 0,
+     "pairs_only_b": 4
+    },
+    {
+     "a": "anyeg",
+     "b": "ours_k8",
+     "maxima_jaccard": 0.4444444444444444,
+     "maxima_only_a": 0,
+     "maxima_only_b": 5,
+     "region_agreement": 0.767974853515625,
+     "saddle_jaccard": 0.025,
+     "pair_jaccard": 0.3,
+     "pairs_only_a": 0,
+     "pairs_only_b": 14
+    },
+    {
+     "a": "anyeg",
+     "b": "ours_k30",
+     "maxima_jaccard": 1.0,
+     "maxima_only_a": 0,
+     "maxima_only_b": 0,
+     "region_agreement": 0.971527099609375,
+     "saddle_jaccard": 0.0,
+     "pair_jaccard": 1.0,
+     "pairs_only_a": 0,
+     "pairs_only_b": 0
+    },
+    {
+     "a": "anyeg",
+     "b": "ours_f_acc_s0",
+     "maxima_jaccard": 0.0,
+     "maxima_only_a": 4,
+     "maxima_only_b": 22,
+     "region_agreement": 0.0,
+     "saddle_jaccard": 0.07035175879396985,
+     "pair_jaccard": 0.0,
+     "pairs_only_a": 6,
+     "pairs_only_b": 71
+    },
+    {
+     "a": "anyeg",
+     "b": "ours_f_acc_s0_k8",
+     "maxima_jaccard": 0.0,
+     "maxima_only_a": 4,
+     "maxima_only_b": 38,
+     "region_agreement": 0.0,
+     "saddle_jaccard": 0.010273972602739725,
+     "pair_jaccard": 0.0,
+     "pairs_only_a": 6,
+     "pairs_only_b": 159
+    },
+    {
+     "a": "anyeg",
+     "b": "ours_f_acc_s0_k30",
+     "maxima_jaccard": 0.0,
+     "maxima_only_a": 4,
+     "maxima_only_b": 17,
+     "region_agreement": 0.0,
+     "saddle_jaccard": 0.005917159763313609,
+     "pair_jaccard": 0.0,
+     "pairs_only_a": 6,
+     "pairs_only_b": 31
+    },
+    {
+     "a": "ours_gabriel",
+     "b": "ours_std",
+     "maxima_jaccard": 0.6666666666666666,
+     "maxima_only_a": 1,
+     "maxima_only_b": 1,
+     "region_agreement": 0.763946533203125,
+     "saddle_jaccard": 0.26666666666666666,
+     "pair_jaccard": 0.46153846153846156,
+     "pairs_only_a": 3,
+     "pairs_only_b": 4
+    },
+    {
+     "a": "ours_gabriel",
+     "b": "ours_k8",
+     "maxima_jaccard": 0.4,
+     "maxima_only_a": 1,
+     "maxima_only_b": 5,
+     "region_agreement": 0.68304443359375,
+     "saddle_jaccard": 0.21739130434782608,
+     "pair_jaccard": 0.2608695652173913,
+     "pairs_only_a": 3,
+     "pairs_only_b": 14
+    },
+    {
+     "a": "ours_gabriel",
+     "b": "ours_k30",
+     "maxima_jaccard": 0.8,
+     "maxima_only_a": 1,
+     "maxima_only_b": 0,
+     "region_agreement": 0.888336181640625,
+     "saddle_jaccard": 0.0,
+     "pair_jaccard": 0.6666666666666666,
+     "pairs_only_a": 3,
+     "pairs_only_b": 0
+    },
+    {
+     "a": "ours_gabriel",
+     "b": "ours_f_acc_s0",
+     "maxima_jaccard": 0.0,
+     "maxima_only_a": 5,
+     "maxima_only_b": 22,
+     "region_agreement": 0.0,
+     "saddle_jaccard": 0.013157894736842105,
+     "pair_jaccard": 0.0,
+     "pairs_only_a": 9,
+     "pairs_only_b": 71
+    },
+    {
+     "a": "ours_gabriel",
+     "b": "ours_f_acc_s0_k8",
+     "maxima_jaccard": 0.0,
+     "maxima_only_a": 5,
+     "maxima_only_b": 38,
+     "region_agreement": 0.0,
+     "saddle_jaccard": 0.0,
+     "pair_jaccard": 0.0,
+     "pairs_only_a": 9,
+     "pairs_only_b": 159
+    },
+    {
+     "a": "ours_gabriel",
+     "b": "ours_f_acc_s0_k30",
+     "maxima_jaccard": 0.0,
+     "maxima_only_a": 5,
+     "maxima_only_b": 17,
+     "region_agreement": 0.0,
+     "saddle_jaccard": 0.030303030303030304,
+     "pair_jaccard": 0.0,
+     "pairs_only_a": 9,
+     "pairs_only_b": 31
+    },
+    {
+     "a": "ours_std",
+     "b": "ours_k8",
+     "maxima_jaccard": 0.5555555555555556,
+     "maxima_only_a": 0,
+     "maxima_only_b": 4,
+     "region_agreement": 0.83984375,
+     "saddle_jaccard": 0.20833333333333334,
+     "pair_jaccard": 0.5,
+     "pairs_only_a": 0,
+     "pairs_only_b": 10
+    },
+    {
+     "a": "ours_std",
+     "b": "ours_k30",
+     "maxima_jaccard": 0.8,
+     "maxima_only_a": 1,
+     "maxima_only_b": 0,
+     "region_agreement": 0.843902587890625,
+     "saddle_jaccard": 0.0,
+     "pair_jaccard": 0.6,
+     "pairs_only_a": 4,
+     "pairs_only_b": 0
+    },
+    {
+     "a": "ours_std",
+     "b": "ours_f_acc_s0",
+     "maxima_jaccard": 0.038461538461538464,
+     "maxima_only_a": 4,
+     "maxima_only_b": 21,
+     "region_agreement": 0.0185546875,
+     "saddle_jaccard": 0.0,
+     "pair_jaccard": 0.0,
+     "pairs_only_a": 10,
+     "pairs_only_b": 71
+    },
+    {
+     "a": "ours_std",
+     "b": "ours_f_acc_s0_k8",
+     "maxima_jaccard": 0.023809523809523808,
+     "maxima_only_a": 4,
+     "maxima_only_b": 37,
+     "region_agreement": 0.013824462890625,
+     "saddle_jaccard": 0.006289308176100629,
+     "pair_jaccard": 0.0,
+     "pairs_only_a": 10,
+     "pairs_only_b": 159
+    },
+    {
+     "a": "ours_std",
+     "b": "ours_f_acc_s0_k30",
+     "maxima_jaccard": 0.0,
+     "maxima_only_a": 5,
+     "maxima_only_b": 17,
+     "region_agreement": 0.0,
+     "saddle_jaccard": 0.0,
+     "pair_jaccard": 0.0,
+     "pairs_only_a": 10,
+     "pairs_only_b": 31
+    },
+    {
+     "a": "ours_k8",
+     "b": "ours_k30",
+     "maxima_jaccard": 0.4444444444444444,
+     "maxima_only_a": 5,
+     "maxima_only_b": 0,
+     "region_agreement": 0.766082763671875,
+     "saddle_jaccard": 0.0,
+     "pair_jaccard": 0.3,
+     "pairs_only_a": 14,
+     "pairs_only_b": 0
+    },
+    {
+     "a": "ours_k8",
+     "b": "ours_f_acc_s0",
+     "maxima_jaccard": 0.03333333333333333,
+     "maxima_only_a": 8,
+     "maxima_only_b": 21,
+     "region_agreement": 0.016357421875,
+     "saddle_jaccard": 0.011627906976744186,
+     "pair_jaccard": 0.0,
+     "pairs_only_a": 20,
+     "pairs_only_b": 71
+    },
+    {
+     "a": "ours_k8",
+     "b": "ours_f_acc_s0_k8",
+     "maxima_jaccard": 0.021739130434782608,
+     "maxima_only_a": 8,
+     "maxima_only_b": 37,
+     "region_agreement": 0.010162353515625,
+     "saddle_jaccard": 0.018072289156626505,
+     "pair_jaccard": 0.0,
+     "pairs_only_a": 20,
+     "pairs_only_b": 159
+    },
+    {
+     "a": "ours_k8",
+     "b": "ours_f_acc_s0_k30",
+     "maxima_jaccard": 0.0,
+     "maxima_only_a": 9,
+     "maxima_only_b": 17,
+     "region_agreement": 0.0,
+     "saddle_jaccard": 0.0,
+     "pair_jaccard": 0.0,
+     "pairs_only_a": 20,
+     "pairs_only_b": 31
+    },
+    {
+     "a": "ours_k30",
+     "b": "ours_f_acc_s0",
+     "maxima_jaccard": 0.0,
+     "maxima_only_a": 4,
+     "maxima_only_b": 22,
+     "region_agreement": 0.0,
+     "saddle_jaccard": 0.0,
+     "pair_jaccard": 0.0,
+     "pairs_only_a": 6,
+     "pairs_only_b": 71
+    },
+    {
+     "a": "ours_k30",
+     "b": "ours_f_acc_s0_k8",
+     "maxima_jaccard": 0.0,
+     "maxima_only_a": 4,
+     "maxima_only_b": 38,
+     "region_agreement": 0.0,
+     "saddle_jaccard": 0.0,
+     "pair_jaccard": 0.0,
+     "pairs_only_a": 6,
+     "pairs_only_b": 159
+    },
+    {
+     "a": "ours_k30",
+     "b": "ours_f_acc_s0_k30",
+     "maxima_jaccard": 0.0,
+     "maxima_only_a": 4,
+     "maxima_only_b": 17,
+     "region_agreement": 0.0,
+     "saddle_jaccard": 0.0,
+     "pair_jaccard": 0.0,
+     "pairs_only_a": 6,
+     "pairs_only_b": 31
+    },
+    {
+     "a": "ours_f_acc_s0",
+     "b": "ours_f_acc_s0_k8",
+     "maxima_jaccard": 0.5789473684210527,
+     "maxima_only_a": 0,
+     "maxima_only_b": 16,
+     "region_agreement": 0.651336669921875,
+     "saddle_jaccard": 0.06341463414634146,
+     "pair_jaccard": 0.36904761904761907,
+     "pairs_only_a": 9,
+     "pairs_only_b": 97
+    },
+    {
+     "a": "ours_f_acc_s0",
+     "b": "ours_f_acc_s0_k30",
+     "maxima_jaccard": 0.7727272727272727,
+     "maxima_only_a": 5,
+     "maxima_only_b": 0,
+     "region_agreement": 0.67596435546875,
+     "saddle_jaccard": 0.10714285714285714,
+     "pair_jaccard": 0.3076923076923077,
+     "pairs_only_a": 47,
+     "pairs_only_b": 7
+    },
+    {
+     "a": "ours_f_acc_s0_k8",
+     "b": "ours_f_acc_s0_k30",
+     "maxima_jaccard": 0.4473684210526316,
+     "maxima_only_a": 21,
+     "maxima_only_b": 0,
+     "region_agreement": 0.61273193359375,
+     "saddle_jaccard": 0.005747126436781609,
+     "pair_jaccard": 0.15151515151515152,
+     "pairs_only_a": 134,
+     "pairs_only_b": 6
+    }
+   ],
+   "k": 15,
+   "coords_file": "loss_mnist_trained_m4.coords.json",
+   "classes": "Nearest trained model",
+   "scalars": {
+    "main": "neg_log_loss_s0",
+    "choices": [
+     {
+      "id": "neg_log_loss_s0",
+      "label": "-log training loss (unsmoothed)"
+     },
+     {
+      "id": "acc_s0",
+      "label": "accuracy on the evaluation images (unsmoothed)"
+     }
+    ]
+   },
+   "id": "loss_mnist_trained_m4"
+  },
+  {
    "file": "two_peaks_2d.json",
    "label": "two_peaks_2d (2D, simplest case)",
    "text": "Two Gaussian peaks and one saddle between them: the spine is a single path, peak - saddle - peak.",

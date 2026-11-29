@@ -1,0 +1,826 @@
+{
+ "settings": {
+  "arch": {
+   "name": "MLP",
+   "hidden": [
+    64,
+    64
+   ]
+  },
+  "train": {
+   "epochs": 20,
+   "batch_size": 128,
+   "lr": 0.05,
+   "momentum": 0.9,
+   "weight_decay": 0.0005,
+   "augment": false,
+   "width": 32
+  },
+  "n_eval": 2000,
+  "tau_neg_log_loss": 0.01,
+  "n_grid": 65,
+  "n_plane": 8192,
+  "n_m4": 32768,
+  "ks": [
+   8,
+   15,
+   30
+  ],
+  "ln10": 2.302585092994046
+ },
+ "networks": {
+  "random": [
+   {
+    "loss": 2.330678770356139,
+    "acc": 0.0415,
+    "test_acc": 0.0459,
+    "weight_norm": 6.793874580471897,
+    "top_prob": 0.11815382540225983,
+    "entropy": 2.2957894802093506
+   },
+   {
+    "loss": 2.3179481086767373,
+    "acc": 0.103,
+    "test_acc": 0.1007,
+    "weight_norm": 6.789791793389234,
+    "top_prob": 0.11949638277292252,
+    "entropy": 2.2958896160125732
+   },
+   {
+    "loss": 2.3212486728272803,
+    "acc": 0.07,
+    "test_acc": 0.0777,
+    "weight_norm": 6.786760714554592,
+    "top_prob": 0.11390013247728348,
+    "entropy": 2.2992265224456787
+   },
+   {
+    "loss": 2.322330269505907,
+    "acc": 0.0925,
+    "test_acc": 0.0943,
+    "weight_norm": 6.827448042543437,
+    "top_prob": 0.11767718195915222,
+    "entropy": 2.297410249710083
+   }
+  ],
+  "random_distances": [
+   [
+    0.0,
+    9.629,
+    9.576,
+    9.627
+   ],
+   [
+    9.629,
+    0.0,
+    9.573,
+    9.628
+   ],
+   [
+    9.576,
+    9.573,
+    0.0,
+    9.648
+   ],
+   [
+    9.627,
+    9.628,
+    9.648,
+    0.0
+   ]
+  ],
+  "trained": [
+   {
+    "loss": 0.046862430736634667,
+    "acc": 1.0,
+    "test_acc": 0.9791,
+    "weight_norm": 12.77593871429814,
+    "top_prob": 0.9942933917045593,
+    "entropy": 0.024801185354590416
+   },
+   {
+    "loss": 0.04708671903899027,
+    "acc": 1.0,
+    "test_acc": 0.9827,
+    "weight_norm": 12.820114776262487,
+    "top_prob": 0.994342565536499,
+    "entropy": 0.02483842708170414
+   },
+   {
+    "loss": 0.04705923101641695,
+    "acc": 1.0,
+    "test_acc": 0.9815,
+    "weight_norm": 12.788498476824573,
+    "top_prob": 0.9941643476486206,
+    "entropy": 0.0247203279286623
+   },
+   {
+    "loss": 0.04644638321254034,
+    "acc": 1.0,
+    "test_acc": 0.9802,
+    "weight_norm": 12.800372544242537,
+    "top_prob": 0.9947813749313354,
+    "entropy": 0.02343786135315895
+   }
+  ],
+  "trained_distances": [
+   [
+    0.0,
+    17.953,
+    18.136,
+    18.053
+   ],
+   [
+    17.953,
+    0.0,
+    18.188,
+    18.157
+   ],
+   [
+    18.136,
+    18.188,
+    0.0,
+    18.204
+   ],
+   [
+    18.053,
+    18.157,
+    18.204,
+    0.0
+   ]
+  ]
+ },
+ "views": [
+  {
+   "view": "loss_mnist_random_plane",
+   "sampling": "sobol",
+   "k": 15,
+   "n": 8192,
+   "peaks_all": 1,
+   "saddles_all": 0,
+   "peaks": 1,
+   "peak_rows": [
+    {
+     "x": [
+      -0.5559,
+      -0.4118
+     ],
+     "loss": 2.3192028051710456,
+     "acc": 0.079,
+     "persistence": null,
+     "noise": false,
+     "on_boundary": false,
+     "region": 8192,
+     "nearest_network": 0,
+     "distance_unit_box": 0.3458734182511496,
+     "weight_norm": 8.227708387271555,
+     "top_prob": 0.12444532662630081,
+     "entropy": 2.2889106273651123
+    }
+   ],
+   "saddle_rows": [],
+   "saddles": 0,
+   "loss_range": [
+    2.3192028051710456,
+    2.3492092808460114,
+    2.5769081293245497
+   ],
+   "acc_range": [
+    0.0325,
+    0.116
+   ],
+   "robustness": [
+    {
+     "sampling": "sobol",
+     "k": 8,
+     "peaks_all": 2,
+     "saddles_all": 1,
+     "peaks": 1,
+     "saddles": 0
+    },
+    {
+     "sampling": "sobol",
+     "k": 30,
+     "peaks_all": 1,
+     "saddles_all": 0,
+     "peaks": 1,
+     "saddles": 0
+    },
+    {
+     "sampling": "grid 65x65 (PL)",
+     "k": null,
+     "peaks_all": 1,
+     "saddles_all": 0,
+     "peaks": 1,
+     "saddles": 0
+    }
+   ]
+  },
+  {
+   "view": "loss_mnist_trained_plane",
+   "sampling": "sobol",
+   "k": 15,
+   "n": 8192,
+   "peaks_all": 1,
+   "saddles_all": 0,
+   "peaks": 1,
+   "peak_rows": [
+    {
+     "x": [
+      -0.0111,
+      0.0082
+     ],
+     "loss": 0.046851024026160995,
+     "acc": 1.0,
+     "persistence": null,
+     "noise": false,
+     "on_boundary": false,
+     "region": 8192,
+     "nearest_network": 0,
+     "distance_unit_box": 0.0068796179561795255,
+     "weight_norm": 12.777042343460588,
+     "top_prob": 0.9943076372146606,
+     "entropy": 0.02477477304637432
+    }
+   ],
+   "saddle_rows": [],
+   "saddles": 0,
+   "loss_range": [
+    0.046851024026160995,
+    0.5131268117672265,
+    5.6968246501039825
+   ],
+   "acc_range": [
+    0.3865,
+    1.0
+   ],
+   "robustness": [
+    {
+     "sampling": "sobol",
+     "k": 8,
+     "peaks_all": 1,
+     "saddles_all": 0,
+     "peaks": 1,
+     "saddles": 0
+    },
+    {
+     "sampling": "sobol",
+     "k": 30,
+     "peaks_all": 1,
+     "saddles_all": 0,
+     "peaks": 1,
+     "saddles": 0
+    },
+    {
+     "sampling": "grid 65x65 (PL)",
+     "k": null,
+     "peaks_all": 1,
+     "saddles_all": 0,
+     "peaks": 1,
+     "saddles": 0
+    }
+   ]
+  },
+  {
+   "view": "loss_mnist_path",
+   "sampling": "sobol",
+   "k": 15,
+   "n": 8192,
+   "peaks_all": 3,
+   "saddles_all": 2,
+   "peaks": 1,
+   "peak_rows": [
+    {
+     "x": [
+      0.9659,
+      0.0278
+     ],
+     "loss": 0.04651075159052283,
+     "acc": 1.0,
+     "persistence": null,
+     "noise": false,
+     "on_boundary": false,
+     "region": 7799,
+     "nearest_network": 1,
+     "distance_unit_box": 0.02910544953035948,
+     "weight_norm": 12.423545748392437,
+     "top_prob": 0.99257493019104,
+     "entropy": 0.03193037956953049
+    },
+    {
+     "x": [
+      -0.2998,
+      -0.215
+     ],
+     "loss": 2.374825743735338,
+     "acc": 0.0905,
+     "persistence": 0.00705215819084869,
+     "noise": true,
+     "on_boundary": true,
+     "region": 163,
+     "nearest_network": 0,
+     "distance_unit_box": 0.2422702115418853
+    },
+    {
+     "x": [
+      -0.294,
+      -0.1429
+     ],
+     "loss": 2.375067989712226,
+     "acc": 0.0725,
+     "persistence": 0.000141120029330522,
+     "noise": true,
+     "on_boundary": true,
+     "region": 230,
+     "nearest_network": 0,
+     "distance_unit_box": 0.21021495831883416
+    }
+   ],
+   "saddle_rows": [
+    {
+     "x": [
+      -0.2907,
+      -0.1805
+     ],
+     "loss": 2.3754031830272853,
+     "acc": 0.0795,
+     "peaks": [
+      1,
+      2
+     ],
+     "between_real_peaks": false
+    },
+    {
+     "x": [
+      -0.178,
+      -0.2261
+     ],
+     "loss": 2.391632583146571,
+     "acc": 0.073,
+     "peaks": [
+      0,
+      1
+     ],
+     "between_real_peaks": false
+    }
+   ],
+   "saddles": 0,
+   "loss_range": [
+    0.04651075159052283,
+    0.7237646609141979,
+    2.7709615067355777
+   ],
+   "acc_range": [
+    0.014,
+    1.0
+   ],
+   "robustness": [
+    {
+     "sampling": "sobol",
+     "k": 8,
+     "peaks_all": 4,
+     "saddles_all": 5,
+     "peaks": 1,
+     "saddles": 0
+    },
+    {
+     "sampling": "sobol",
+     "k": 30,
+     "peaks_all": 2,
+     "saddles_all": 1,
+     "peaks": 1,
+     "saddles": 0
+    },
+    {
+     "sampling": "grid 65x65 (PL)",
+     "k": null,
+     "peaks_all": 2,
+     "saddles_all": 1,
+     "peaks": 1,
+     "saddles": 0
+    }
+   ],
+   "trajectory": [
+    [
+     -0.0,
+     -0.0,
+     0.0
+    ],
+    [
+     0.5386,
+     -0.0051,
+     0.6924
+    ],
+    [
+     0.7144,
+     -0.0027,
+     0.5738
+    ],
+    [
+     0.8328,
+     -0.0044,
+     0.4917
+    ],
+    [
+     0.9082,
+     -0.0028,
+     0.4257
+    ],
+    [
+     0.9607,
+     -0.0018,
+     0.3733
+    ],
+    [
+     0.9918,
+     -0.0032,
+     0.323
+    ],
+    [
+     1.0176,
+     -0.002,
+     0.273
+    ],
+    [
+     1.0288,
+     -0.0024,
+     0.2304
+    ],
+    [
+     1.0381,
+     -0.0002,
+     0.1887
+    ],
+    [
+     1.0386,
+     0.0002,
+     0.15
+    ],
+    [
+     1.0344,
+     0.0006,
+     0.1129
+    ],
+    [
+     1.0278,
+     -0.0001,
+     0.0833
+    ],
+    [
+     1.0214,
+     0.0004,
+     0.0578
+    ],
+    [
+     1.0147,
+     0.0003,
+     0.0384
+    ],
+    [
+     1.0094,
+     0.0002,
+     0.0232
+    ],
+    [
+     1.0053,
+     0.0001,
+     0.0128
+    ],
+    [
+     1.0026,
+     0.0,
+     0.0066
+    ],
+    [
+     1.0009,
+     0.0,
+     0.0026
+    ],
+    [
+     1.0002,
+     0.0,
+     0.0007
+    ],
+    [
+     1.0,
+     -0.0,
+     0.0
+    ]
+   ]
+  },
+  {
+   "view": "loss_mnist_random_m4",
+   "sampling": "sobol",
+   "k": 15,
+   "n": 32768,
+   "peaks_all": 3,
+   "saddles_all": 2,
+   "peaks": 1,
+   "peak_rows": [
+    {
+     "x": [
+      -0.0978,
+      -0.7669,
+      0.753
+     ],
+     "loss": 2.304759290330966,
+     "acc": 0.0955,
+     "persistence": null,
+     "noise": false,
+     "on_boundary": false,
+     "region": 26201,
+     "nearest_network": 1,
+     "distance_unit_box": 0.39724075213785787,
+     "weight_norm": 3.567979579013267,
+     "top_prob": 0.10848631709814072,
+     "entropy": 2.301887273788452
+    },
+    {
+     "x": [
+      2.8002,
+      -1.6593,
+      2.6222
+     ],
+     "loss": 2.305718659407213,
+     "acc": 0.0865,
+     "persistence": 1.6266048743487507e-06,
+     "noise": true,
+     "on_boundary": false,
+     "region": 1572,
+     "nearest_network": 1,
+     "distance_unit_box": 0.34258449037071154
+    },
+    {
+     "x": [
+      -4.3944,
+      2.2827,
+      -7.7122
+     ],
+     "loss": 2.307034701674243,
+     "acc": 0.138,
+     "persistence": 0.0014785256675704515,
+     "noise": true,
+     "on_boundary": true,
+     "region": 4995,
+     "nearest_network": 2,
+     "distance_unit_box": 0.5359567719163145
+    }
+   ],
+   "saddle_rows": [
+    {
+     "x": [
+      2.7749,
+      -1.4421,
+      2.3999
+     ],
+     "loss": 2.3057224099034737,
+     "acc": 0.0865,
+     "peaks": [
+      0,
+      1
+     ],
+     "between_real_peaks": false
+    },
+    {
+     "x": [
+      -3.0736,
+      0.6079,
+      -4.1544
+     ],
+     "loss": 2.3104482345728052,
+     "acc": 0.125,
+     "peaks": [
+      0,
+      2
+     ],
+     "between_real_peaks": false
+    }
+   ],
+   "saddles": 0,
+   "loss_range": [
+    2.304759290330966,
+    2.325600777919725,
+    2.7239762740892752
+   ],
+   "acc_range": [
+    0.0355,
+    0.1755
+   ],
+   "robustness": [
+    {
+     "sampling": "sobol",
+     "k": 8,
+     "peaks_all": 23,
+     "saddles_all": 42,
+     "peaks": 1,
+     "saddles": 0
+    },
+    {
+     "sampling": "sobol",
+     "k": 30,
+     "peaks_all": 2,
+     "saddles_all": 1,
+     "peaks": 1,
+     "saddles": 0
+    }
+   ]
+  },
+  {
+   "view": "loss_mnist_trained_m4",
+   "sampling": "sobol",
+   "k": 15,
+   "n": 32768,
+   "peaks_all": 4,
+   "saddles_all": 6,
+   "peaks": 4,
+   "peak_rows": [
+    {
+     "x": [
+      3.9527,
+      -5.652,
+      8.572
+     ],
+     "loss": 0.046415280928160677,
+     "acc": 1.0,
+     "persistence": null,
+     "noise": false,
+     "on_boundary": false,
+     "region": 5528,
+     "nearest_network": 3,
+     "distance_unit_box": 0.027431067668889735,
+     "weight_norm": 12.692124901743227,
+     "top_prob": 0.9941674470901489,
+     "entropy": 0.02625868283212185
+    },
+    {
+     "x": [
+      3.6827,
+      -5.1953,
+      -8.8292
+     ],
+     "loss": 0.0468508029101125,
+     "acc": 1.0,
+     "persistence": 2.988747870048173,
+     "noise": false,
+     "on_boundary": false,
+     "region": 5397,
+     "nearest_network": 2,
+     "distance_unit_box": 0.0103667814059841,
+     "weight_norm": 12.54504954253139,
+     "top_prob": 0.9929446578025818,
+     "entropy": 0.02968369796872139
+    },
+    {
+     "x": [
+      -11.1218,
+      -0.0737,
+      0.2138
+     ],
+     "loss": 0.04712410476925706,
+     "acc": 1.0,
+     "persistence": 2.8903642904520863,
+     "noise": false,
+     "on_boundary": false,
+     "region": 13119,
+     "nearest_network": 0,
+     "distance_unit_box": 0.0092040790559039,
+     "weight_norm": 12.874943637311883,
+     "top_prob": 0.9946405291557312,
+     "entropy": 0.02324669249355793
+    },
+    {
+     "x": [
+      3.671,
+      9.7859,
+      -0.5414
+     ],
+     "loss": 0.04797137418776237,
+     "acc": 1.0,
+     "persistence": 2.914564465522692,
+     "noise": false,
+     "on_boundary": false,
+     "region": 8724,
+     "nearest_network": 1,
+     "distance_unit_box": 0.03371358537332433,
+     "weight_norm": 12.292669426737945,
+     "top_prob": 0.9905673265457153,
+     "entropy": 0.03990544006228447
+    }
+   ],
+   "saddle_rows": [
+    {
+     "x": [
+      -4.2345,
+      -2.51,
+      4.9277
+     ],
+     "loss": 0.8482275517311688,
+     "acc": 0.717,
+     "peaks": [
+      0,
+      2
+     ],
+     "between_real_peaks": true
+    },
+    {
+     "x": [
+      5.0244,
+      3.355,
+      6.0518
+     ],
+     "loss": 0.8846295125246632,
+     "acc": 0.7025,
+     "peaks": [
+      0,
+      3
+     ],
+     "between_real_peaks": true
+    },
+    {
+     "x": [
+      5.4583,
+      3.0595,
+      -5.8834
+     ],
+     "loss": 0.9304943615525104,
+     "acc": 0.6955,
+     "peaks": [
+      1,
+      3
+     ],
+     "between_real_peaks": true
+    },
+    {
+     "x": [
+      4.7793,
+      -6.6946,
+      -0.2629
+     ],
+     "loss": 0.9752771550355492,
+     "acc": 0.674,
+     "peaks": [
+      0,
+      1
+     ],
+     "between_real_peaks": true
+    },
+    {
+     "x": [
+      -4.4892,
+      5.9403,
+      -0.0505
+     ],
+     "loss": 0.9983681524992598,
+     "acc": 0.692,
+     "peaks": [
+      2,
+      3
+     ],
+     "between_real_peaks": true
+    },
+    {
+     "x": [
+      -4.6642,
+      -3.5061,
+      -5.5573
+     ],
+     "loss": 1.0073959193235484,
+     "acc": 0.6755,
+     "peaks": [
+      1,
+      2
+     ],
+     "between_real_peaks": true
+    }
+   ],
+   "saddles": 6,
+   "loss_range": [
+    0.046415280928160677,
+    1.295382351889688,
+    31.359123571537687
+   ],
+   "acc_range": [
+    0.1345,
+    1.0
+   ],
+   "robustness": [
+    {
+     "sampling": "sobol",
+     "k": 8,
+     "peaks_all": 9,
+     "saddles_all": 20,
+     "peaks": 6,
+     "saddles": 10
+    },
+    {
+     "sampling": "sobol",
+     "k": 30,
+     "peaks_all": 4,
+     "saddles_all": 6,
+     "peaks": 4,
+     "saddles": 6
+    }
+   ]
+  }
+ ]
+}

@@ -126,6 +126,45 @@ ENTRIES = {
         k=30, initial_threshold=0.005, embed=EMBEDS,
         text="6 CNNs from one parent, 5-D subspace (65,536 samples, k = 30): six shallow minima, every pair linked "
              "(15 saddles). Peaks are the MINIMA of the training loss (f = -log loss, scaled 0..1); saddles: the lowest passes between them (barriers); Clustering -> Known labels colours each sample by the trained model it is closest to, to compare with the peak regions. Scalar: switch to accuracy on the evaluation images. Data view: use Scatter (axes u1, u2 = subspace axes) or Parallel; a PCA of a uniformly sampled box shows little."),
+    "loss_mnist_random_plane": dict(
+        label="loss_mnist_random_plane (MNIST MLP, RANDOM network, Li plane, 2D)", dataset="loss_mnist_random_plane",
+        k=15, initial_threshold=0.01, embed=["pca"],
+        text="Loss around an untrained (randomly initialised) MLP: theta + a d1 + b d2 with filter-normalised random "
+             "directions, (a, b) in [-1, 1]^2. Almost flat: loss 2.32-2.58 everywhere (chance level is ln 10 = 2.30). One "
+             "peak, and it is NOT at the network (0, 0) but at (-0.56, -0.41), 0.5% lower loss. Data view: PCA 3D with "
+             "X = a, Y = b draws the surface. Peaks are the MINIMA of the training loss (f = -log loss, scaled 0..1 per entry, so compare the loss ranges given here, not the heights); saddles: the lowest passes between them. Scalar: switch to accuracy on the evaluation images."),
+    "loss_mnist_trained_plane": dict(
+        label="loss_mnist_trained_plane (MNIST MLP, TRAINED network, Li plane, 2D)", dataset="loss_mnist_trained_plane",
+        k=15, initial_threshold=0.01, embed=["pca"],
+        text="The same plane (same random directions) around the same MLP after training (98% test accuracy): one deep "
+             "bowl, loss 0.047 at the network (0, 0) up to 5.7 at the corners. Compare loss_mnist_random_plane. Data "
+             "view: PCA 3D with X = a, Y = b draws the surface. Peaks are the MINIMA of the training loss (f = -log loss, scaled 0..1 per entry, so compare the loss ranges given here, not the heights); saddles: the lowest passes between them. Scalar: switch to accuracy on the evaluation images."),
+    "loss_mnist_path": dict(
+        label="loss_mnist_path (MNIST MLP, plane through random init and trained weights, 2D)", dataset="loss_mnist_path",
+        k=15, initial_threshold=0.001, embed=["pca"],
+        text="The plane through network 0's random init (0, 0) and its trained weights (1, 0). One peak: the trained "
+             "network (loss 0.047); the random init sits on its slope (2.33), not at a critical point. The small second "
+             "peak on the edge behind the init (persistence 0.007 in -log loss, 0.0017 on the slider; the slider stops "
+             "at the largest persistence, so it cannot be hidden) is box-edge noise (the box cuts off a slope "
+             "there); a third, weaker one is hidden at the start. Clustering "
+             "-> Known labels: nearer network. Data view: PCA 3D with X = init_to_trained, Y = random_dir. Peaks are the MINIMA of the training loss (f = -log loss, scaled 0..1 per entry, so compare the loss ranges given here, not the heights); saddles: the lowest passes between them. Scalar: switch to accuracy on the evaluation images."),
+    "loss_mnist_random_m4": dict(
+        label="loss_mnist_random_m4 (MNIST MLP, subspace through 4 RANDOM networks, 3D)", dataset="loss_mnist_random_m4",
+        k=15, initial_threshold=0.001, embed=["pca"],
+        text="The 3-D subspace through the random initial weights of 4 MLPs (32,768 samples). Loss 2.305-2.72: one real "
+             "peak, at loss 2.305 = ln 10 near the centre of the 4 networks, where averaging has halved the weights and "
+             "the network guesses every class with probability 1/10. None of the random networks is a minimum. The small "
+             "second peak, on the box edge, is noise: persistence 0.0015 in -log loss (0.06% of the loss; 0.009 on the "
+             "slider, which stops at the largest persistence, so it cannot be hidden); a third with persistence 0 is "
+             "hidden at the start. Clustering -> Known labels: nearest "
+             "random network. Data view: Scatter (u1, u2) or Parallel. Peaks are the MINIMA of the training loss (f = -log loss, scaled 0..1 per entry, so compare the loss ranges given here, not the heights); saddles: the lowest passes between them. Scalar: switch to accuracy on the evaluation images."),
+    "loss_mnist_trained_m4": dict(
+        label="loss_mnist_trained_m4 (MNIST MLP, subspace through 4 TRAINED networks, 3D)", dataset="loss_mnist_trained_m4",
+        k=15, initial_threshold=0.02, embed=["pca"],
+        text="The 3-D subspace through the same 4 MLPs after training (32,768 samples). Four peaks, one at each trained "
+             "network (loss 0.046-0.048), and every pair linked: 6 saddles at loss 0.85-1.01 (67-72% accuracy), so the "
+             "spine is a tetrahedron. Compare loss_mnist_random_m4. Clustering -> Known labels: nearest trained network. "
+             "Data view: Scatter (u1, u2) or Parallel. Peaks are the MINIMA of the training loss (f = -log loss, scaled 0..1 per entry, so compare the loss ranges given here, not the heights); saddles: the lowest passes between them. Scalar: switch to accuracy on the evaluation images."),
     "two_peaks_2d": dict(
         label="two_peaks_2d (2D, simplest case)", dataset="two_peaks_2d", k=15,
         initial_threshold=0.02, embed=["pca"],

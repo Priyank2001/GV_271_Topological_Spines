@@ -27,6 +27,20 @@ def f_from_loss(loss: np.ndarray, lo: float, hi: float) -> np.ndarray:
 
 
 def write(run: LandscapeRun, samples: dict, name: str, description: str, k: int = 15) -> dict:
+    """A sample set of ``run``'s own subspace; ground-truth minima = the run's models."""
+    anchors = run.anchors()
+    maxima = [{"center": a.tolist(), "model": m["file"], "loss": float(l), "test_acc": m["test"]["acc"]}
+              for a, l, m in zip(anchors["x"], anchors["loss"], run.meta["models"])]
+    return write_dataset(name, samples, run.box, description, run.name, run.n_eval, run.l2, k=k, maxima=maxima,
+                         markers=anchors["x"], marker_names=[f"model {i}" for i in range(len(maxima))])
+
+
+def write_dataset(name: str, samples: dict, box, description: str, run_name: str, n_eval: int, l2: float,
+                  k: int = 15, maxima: list | None = None, markers: np.ndarray | None = None,
+                  marker_names: list | None = None, dimension_names: list | None = None,
+                  classes_title: str = "Nearest trained model") -> dict:
+    """Any landscape sample set (``samples``: x, loss, ce, acc). ``maxima``: known minima of the loss (truth);
+    ``markers`` (+ ``marker_names``): points whose nearest one labels each sample (Known labels; >= 2 needed)."""
     out = ROOT / "generator" / "datasets" / name
     (out / "scalars").mkdir(parents=True, exist_ok=True)
     x, loss = samples["x"].astype(np.float32), samples["loss"]
@@ -38,37 +52,35 @@ def write(run: LandscapeRun, samples: dict, name: str, description: str, k: int 
         np.save(out / f"{key}.npy", samples[key])
     np.save(out / "scalars" / "acc.npy", samples["acc"])
     np.save(out / "scalars" / "neg_log_loss.npy", g)
-    anchors = run.anchors()
-    models = run.meta["models"]
     d = x.shape[1]
-    # known labels for the viewer: the trained model each sample is closest to (box scaled to the unit cube).
-    # Purely geometric, no topology, so it can be compared with the peak regions.
-    unit, unit_models = run.box.normalise(x), run.box.normalise(anchors["x"])
-    nearest = np.argmin(((unit[:, None, :] - unit_models[None]) ** 2).sum(-1), axis=1)
+    maxima = maxima or []
     truth = {
         "name": name, "dimensions": d, "num_points": int(len(x)), "mode": "loss_landscape",
-        "has_extrema_labels": True,
+        "has_extrema_labels": bool(maxima),
         "description": description,
         "formula": "f = -log L(x), scaled to 0..1; L = CE on the evaluation images + (wd/2)||theta||^2",
-        "neg_log_loss_range": [lo, hi],
-        "run": run.name, "box": run.box.to_dict(), "n_eval": run.n_eval, "weight_decay": run.l2,
-        "dimension_names": [f"u{i + 1}" for i in range(d)],
-        "extrema": {"maxima": [
-            {"center": a.tolist(), "model": m["file"], "loss": float(l), "test_acc": m["test"]["acc"]}
-            for a, l, m in zip(anchors["x"], anchors["loss"], models)]},
+        "neg_log_loss_range": [lo, hi], "loss_range": [float(loss.min()), float(loss.max())],
+        "run": run_name, "box": box.to_dict(), "n_eval": n_eval, "weight_decay": l2,
+        "dimension_names": dimension_names or [f"u{i + 1}" for i in range(d)],
+        "extrema": {"maxima": maxima},
         "scalars": {
             "functions": [
                 {"id": "neg_log_loss", "label": "-log training loss", "file": "scalars/neg_log_loss.npy",
                  "summary": "The main function, unscaled."},
                 {"id": "acc", "label": "accuracy on the evaluation images", "file": "scalars/acc.npy",
-                 "summary": f"Fraction of the {run.n_eval} evaluation images classified right."},
+                 "summary": f"Fraction of the {n_eval} evaluation images classified right."},
             ],
             "smooths": [0], "ks": [8, 30] if k == 15 else [15, 50],      # compare-mode k around the entry's k
             "main": {"id": "neg_log_loss", "smooth": 0},
         },
-        "point_classes": [{"name": "Nearest trained model", "names": [f"model {i}" for i in range(len(models))],
-                           "values": nearest.astype(int).tolist()}],
     }
+    if markers is not None and len(markers) >= 2:
+        # known labels for the viewer: the marker (e.g. trained model) each sample is closest to (box scaled to the
+        # unit cube). Purely geometric, no topology, so it can be compared with the peak regions.
+        unit, unit_m = box.normalise(x), box.normalise(np.asarray(markers))
+        nearest = np.argmin(((unit[:, None, :] - unit_m[None]) ** 2).sum(-1), axis=1)
+        truth["point_classes"] = [{"name": classes_title, "names": list(marker_names),
+                                   "values": nearest.astype(int).tolist()}]
     (out / "truth.json").write_text(json.dumps(truth, indent=1))
     print(f"wrote {out}: N={len(x)}, d={d}, loss {loss.min():.3f}..{loss.max():.3f}")
     return truth

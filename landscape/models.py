@@ -1,4 +1,5 @@
-"""The network whose loss landscape is studied: a small CNN without normalisation layers.
+"""The networks whose loss landscapes are studied: a small CNN (CIFAR-10) and an MLP (MNIST), both
+without normalisation layers.
 
 No BatchNorm on purpose: with BatchNorm the loss at theta(x) would also depend on running
 statistics that are not part of the weight vector, so a point of the subspace would not fix
@@ -27,10 +28,33 @@ class SmallCNN(nn.Module):
         return self.head(self.features(x))
 
 
+class MLP(nn.Module):
+    """Fully connected ReLU network for MNIST (28x28 grey images), no normalisation layers.
+    784-64-64-10 has 55,050 parameters."""
+
+    def __init__(self, in_dim: int = 784, hidden: tuple = (64, 64), num_classes: int = 10):
+        super().__init__()
+        layers, prev = [nn.Flatten()], in_dim
+        for h in hidden:
+            layers += [nn.Linear(prev, h), nn.ReLU()]
+            prev = h
+        layers.append(nn.Linear(prev, num_classes))
+        self.net = nn.Sequential(*layers)
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        return self.net(x)
+
+
+ARCHITECTURES = {"SmallCNN": SmallCNN, "MLP": MLP}
+
+
 def build(arch: dict) -> nn.Module:
-    """Model from its saved description, e.g. ``{"name": "SmallCNN", "width": 32}``."""
+    """Model from its saved description, e.g. ``{"name": "SmallCNN", "width": 32}`` or
+    ``{"name": "MLP", "hidden": [64, 64]}``."""
     arch = dict(arch)
     name = arch.pop("name")
-    if name != "SmallCNN":
+    if name not in ARCHITECTURES:
         raise ValueError(f"unknown architecture {name!r}")
-    return SmallCNN(**arch)
+    if "hidden" in arch:
+        arch["hidden"] = tuple(arch["hidden"])
+    return ARCHITECTURES[name](**arch)

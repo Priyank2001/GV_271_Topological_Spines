@@ -465,6 +465,23 @@ Viewer entries `loss_cnn_m4_e30`, `loss_cnn_m4_e30_spawn2` (3-D, k = 15) and `lo
 sample; second scalar: accuracy on the evaluation images. The Scatter mode (axes = subspace coordinates) is
 the useful data view; a PCA of a uniformly sampled box shows little.
 
+**Random vs trained network (MNIST).** `landscape/mnist_study.py`: an MLP 784-64-64-10, four seeds, each seen
+twice: its random initial weights (run `mlp_mnist_m4_init`) and the trained weights (`mlp_mnist_m4_e20`, ~98%
+test accuracy). MNIST is downloaded by torchvision to `data/mnist/` (ignored by git); everything runs on a
+laptop CPU in about two minutes. Report: `comparison/results/loss_landscape_mnist.md`.
+
+```bash
+python3 -m landscape.mnist_study all       # train, sample, analyse, plot, export
+python3 web/build_data.py loss_mnist_random_plane loss_mnist_trained_plane loss_mnist_path \
+    loss_mnist_random_m4 loss_mnist_trained_m4
+```
+
+Viewer entries: `loss_mnist_random_plane` / `loss_mnist_trained_plane` (Li et al.'s plane around one network,
+2-D), `loss_mnist_path` (plane through a network's random init and its trained weights, 2-D),
+`loss_mnist_random_m4` / `loss_mnist_trained_m4` (3-D subspace through the four networks). For the 2-D
+entries, PCA 3D with the two plane axes as X and Y draws the loss surface. The random landscape has one
+basin, at the uniform guess (loss ln 10); the trained one has a peak per network, every pair linked.
+
 ## References
 
 1. C. Correa, P. Lindstrom, P.-T. Bremer. *Topological Spines: A

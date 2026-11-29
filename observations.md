@@ -6,6 +6,38 @@ and what is still open.
 
 ---
 
+## 2026-11-29 — MNIST: a random network's landscape has one basin, at the uniform guess; trained ones have one per network
+
+**What we did.** `python3 -m landscape.mnist_study train|sample|analyse|plot|export` (`landscape/mnist_study.py`,
+report `comparison/results/loss_landscape_mnist.md`, figure `loss_landscape_mnist.png`). An MLP 784-64-64-10
+(55k weights, no normalisation); seeds 0–3 give four random initial weight vectors, each trained 20 epochs to
+~98% test accuracy (seconds on the M3's CPU). L = CE on 2,000 training images + weight decay, f = −log L.
+The same views for the random and the trained weights: Li et al.'s plane (2-D, filter-normalised directions,
+same seed), the 3-D subspace through the four networks, and a plane through init (0, 0) and trained (1, 0).
+kNN k = 15 on Sobol samples; k = 8 / 30 and a 65² PL grid as checks; noise = persistence < 0.01 in −log L.
+Five viewer entries `loss_mnist_*`; the 2-D ones show the surface in PCA 3D with the plane axes as X, Y.
+
+**What we saw.**
+- Random weights: loss 2.32–2.58 over the whole Li plane (trained: 0.047–5.7). One peak, not at the network
+  but at (−0.56, −0.41), 0.5% lower loss. A random network is a point on a gentle slope.
+- Subspace through the four random networks: one real peak, loss 2.3048 ≈ ln 10, near the networks' centre,
+  where averaging halves the weights (norm 3.6 vs 6.8) and the outputs are uniform (entropy 2.302 nats).
+  None of the random networks is a minimum. The landscape's best point is to know nothing.
+- Subspace through the four trained networks: 4 peaks, each 0.009–0.034 (unit box) from a different
+  network, every pair linked (6 saddles: a tetrahedron), saddles at loss 0.85–1.01 / 67–72% accuracy, i.e.
+  below chance, unlike CIFAR-10 (barriers ≈ chance). Persistence ≈ 2.9 in −log L. k = 8 splits basins (6 peaks).
+- Init → trained plane: one peak, the trained network; the init is on its slope, not a critical point.
+  The projected trajectory covers 54% of the way in epoch 1 and overshoots to 1.04, but the plane misses
+  much of the motion (out-of-plane part 69% of the displacement after epoch 1).
+
+**Pitfalls.** (1) f is scaled 0..1 per entry, so in the viewer the random landscape looks as tall as the
+trained one; compare loss ranges. (2) The viewer's persistence slider stops at the largest finite
+persistence, so a single remaining noise peak (random_m4: 0.0015; path: 0.007, both on the box edge) cannot
+be hidden; the entry texts say so. (3) f = accuracy on a random landscape is a plateau of ties (667 peaks at
+k = 8 in compare mode): not a useful function there.
+
+---
+
 ## 2026-11-29 — pbmc3k: the top links are biology, the low ones are low-RNA cells, doublets and platelets
 
 **What we did.** `python3 -m comparison.pbmc3k_study` (written up in `comparison/results/pbmc3k_study.md`).

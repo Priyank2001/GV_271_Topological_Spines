@@ -15,13 +15,19 @@ from typing import Optional, Tuple
 import numpy as np
 import torch
 
-from . import WORK, cifar
+from . import WORK, cifar, mnist
 from .evaluator import LossEvaluator
 from .models import build
 from .sampling import SAMPLERS, Box, grid
 from .subspace import Subspace
 
 N_EVAL, EVAL_SEED, MARGIN = 2000, 0, 0.3
+DATASETS = {"cifar10": cifar.load, "mnist": mnist.load}
+
+
+def load_data(meta: dict):
+    """(train, test) of the dataset a run was trained on (``models.json``: ``dataset``, default CIFAR-10)."""
+    return DATASETS[meta.get("dataset", "cifar10")]()
 
 
 @dataclass
@@ -53,7 +59,7 @@ class LandscapeRun:
     @property
     def evaluator(self) -> LossEvaluator:
         if self._evaluator is None:
-            train, _ = cifar.load()
+            train, _ = load_data(self.meta)
             data = train.subset(self.n_eval, EVAL_SEED)
             self._evaluator = LossEvaluator(build(self.meta["arch"]), data, self.subspace, self.l2, self.device,
                                             param_batch=self.param_batch)
