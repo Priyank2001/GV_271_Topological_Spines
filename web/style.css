@@ -158,6 +158,7 @@ body.mode-height #spines { flex: 2 1 0; }              /* flat + landscape get t
 }
 .pc-axes-list h4:first-child { margin-top: 0; }
 .pc-axes-list .share { color: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+.pc-axes-list .attrs { color: var(--muted); font-size: 11px; max-width: 220px; overflow: hidden; text-overflow: ellipsis; }
 .pc-axes-sort { display: flex; align-items: center; gap: 5px; margin-bottom: 6px; font-size: 13px; color: var(--text); }
 .pc-axes-note { margin: 6px 0 0; font-size: 11px; color: var(--muted); }
 
@@ -193,6 +194,7 @@ body.mode-height #spines { flex: 2 1 0; }              /* flat + landscape get t
   background: var(--panel); border: 1px solid var(--border); border-radius: 6px;
   padding: 3px 8px; font-size: 12px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
 }
+.pc-tip.pc-tip-axis { white-space: pre-wrap; max-width: min(460px, 70%); line-height: 1.45; padding: 6px 10px; }
 #dataCanvas, #volumeCanvas { position: relative; flex: 1; min-height: 0; }
 #volumeCanvas canvas { display: block; }
 #volumeControls { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; }

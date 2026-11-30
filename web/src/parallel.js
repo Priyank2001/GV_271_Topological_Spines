@@ -18,7 +18,7 @@
 // ``share`` (coordinates and components of a point cloud) is the column's part of the
 // total variance, in the data's own units; the menu can sort by it (axisOrder).
 
-import { pca, topLoadings } from './pca.js';
+import { pca } from './pca.js';
 
 export const PCA_MIN_DIMS = 4;      // fewer coordinates: they are drawn as they are, no components
 export const PCA_AXES = 10;         // components offered
@@ -104,10 +104,59 @@ export function pcaColumns(columns, max = PCA_AXES) {
     for (const x of s) { if (x < lo) lo = x; if (x > hi) hi = x; }
     const span = hi - lo || 1, v = new Float32Array(s.length);
     for (let i = 0; i < s.length; i++) v[i] = (s[i] - lo) / span;
-    const loads = topLoadings(res, k).map((r) => `${r.label} (${r.weight >= 0 ? '+' : '−'}${Math.abs(r.weight).toFixed(2)})`);
-    return { key: `pc:${k}`, label: `PC${k + 1}`, v, lo, hi, kind: 'pca', share: comp.ratio,
-             meaning: loads.length ? `mostly ${loads.join(', ')}` : null };
+    const loadings = pcLoadings(res.dims, comp.vector);
+    return { key: `pc:${k}`, label: `PC${k + 1}`, v, lo, hi, kind: 'pca', share: comp.ratio, loadings,
+             ...pcSemantics(`PC${k + 1}`, comp.ratio, loadings) };
   });
+}
+
+/**
+ * The attributes that make up a component: [{label, weight, text, lowTag, highTag}] by |weight|,
+ * at most ``max``, leaving out those below ``minShare`` of the largest. ``text`` and the tags come
+ * from the attribute's ``meaning`` in the coords file (null when it has none): ``low_tag`` and
+ * ``high_tag``, or the longer ``low`` and ``high`` when a file has no tags.
+ */
+export function pcLoadings(dims, vector, max = 3, minShare = 0.25) {
+  const rows = [...vector].map((weight, a) => ({ dim: dims[a], weight }))
+    .sort((p, q) => Math.abs(q.weight) - Math.abs(p.weight));
+  const top = Math.abs(rows[0]?.weight ?? 0);
+  return rows.filter((r) => top > 0 && Math.abs(r.weight) >= minShare * top).slice(0, max).map(({ dim, weight }) => ({
+    // short tags; else the longer low/high text (pbmc3k: "leans to the + side, ...: T cell genes")
+    label: dim.label, weight, text: dim.meaning?.text ?? null,
+    lowTag: dim.meaning?.low_tag ?? dim.meaning?.low ?? null, highTag: dim.meaning?.high_tag ?? dim.meaning?.high ?? null,
+  }));
+}
+
+const sign = (w) => (w >= 0 ? '+' : '−');
+const shortText = (t) => t.replace(/\s*\([^)]*\)\s*$/, '');      // "tracks phi (R² 0.73)" -> "tracks phi"
+
+/**
+ * What a component stands for, from its loadings:
+ *   attrs  the attribute names, signed: "+ACE:O-NME:C −ACE:CH3-NME:N" (at most two; drawn under the name)
+ *   sense  what the leading attribute means, short ("tracks phi"), or null
+ *   high, low  what a high or low value of the component means, from the attributes' tags
+ *              (a negative loading swaps them), or null without tags
+ *   description  all of it, several lines (tooltips)
+ */
+export function pcSemantics(name, ratio, loadings) {
+  const lead = loadings.slice(0, 2);
+  const attrs = lead.map((r) => `${sign(r.weight)}${r.label}`).join(' ');
+  const sense = loadings[0]?.text ? shortText(loadings[0].text) : null;
+  const tags = (high) => {
+    const t = lead.map((r) => ((r.weight >= 0) === high ? r.highTag : r.lowTag)).filter(Boolean);
+    return t.length ? [...new Set(t)].join('; ') : null;
+  };
+  const high = tags(true), low = tags(false);
+  const lines = [`${name}: ${(100 * ratio).toFixed(1)}% of the variance`];
+  if (loadings.length) {
+    lines.push('made mostly of');
+    for (const r of loadings) {
+      lines.push(`  ${sign(r.weight)} ${r.label} (weight ${Math.abs(r.weight).toFixed(2)})${r.text ? `: ${r.text}` : ''}`);
+    }
+  }
+  if (high) lines.push(`high ${name}: ${high}`);
+  if (low) lines.push(`low ${name}: ${low}`);
+  return { attrs, sense, high, low, description: lines.join('\n') };
 }
 
 /**

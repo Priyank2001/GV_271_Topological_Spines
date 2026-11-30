@@ -20,7 +20,7 @@ function rng(seed) {
 }
 
 /** A coords file (base64 little-endian uint16 per axis, as web/build_data.py writes). */
-function coordsFile(names, cols) {
+function coordsFile(names, cols, meanings = {}) {
   const n = cols[0].length;
   const axes = names.map((name, a) => {
     const x = cols[a];
@@ -28,7 +28,7 @@ function coordsFile(names, cols) {
     for (const v of x) { if (v < min) min = v; if (v > max) max = v; }
     const buf = Buffer.alloc(2 * n);
     for (let i = 0; i < n; i++) buf.writeUInt16LE(Math.round(((x[i] - min) / (max - min || 1)) * 65535), 2 * i);
-    return { name, min, max, data: buf.toString('base64') };
+    return { name, min, max, data: buf.toString('base64'), ...(meanings[name] ? { meaning: meanings[name] } : {}) };
   });
   return { num_points: n, axes };
 }
@@ -51,7 +51,9 @@ function fixture(name = 'toy') {
   const doc = { meta: { name, kind: 'pointcloud', num_points: n, value_range: [Math.min(...values), Math.max(...values)] },
                 data: { values }, region, peaks: [{ value: 0.9 }, { value: 1 }] };
   const vis = { peaks: [0, 1], owner: Int32Array.from([0, 1]) };
-  return { doc, vis, coords: coordsFile(['e', 'd', 'c', 'b', 'a'], cols) };
+  const meanings = { a: { text: 'tracks phi (R² 0.73)', low_tag: 'alpha phi', high_tag: 'beta phi' },
+                     b: { text: 'tracks psi', low_tag: 'helical psi', high_tag: 'extended psi' } };
+  return { doc, vis, coords: coordsFile(['e', 'd', 'c', 'b', 'a'], cols, meanings) };
 }
 
 function view() {
@@ -86,7 +88,7 @@ test('pcaColumns: components in [0, 1], largest share first, shares of every coo
   assert.ok(pcs.every((c) => c.kind === 'pca' && Math.min(...c.v) === 0 && Math.max(...c.v) === 1));
   for (let k = 1; k < pcs.length; k++) assert.ok(pcs[k - 1].share >= pcs[k].share);
   assert.ok(pcs[0].share > 0.9, `PC1 carries a and b: ${pcs[0].share}`);
-  assert.match(pcs[0].meaning, /\b[ab] \(/);
+  assert.match(pcs[0].attrs, /^\+[ab] \+[ab]$/);
   const coordCols = columns.filter((c) => c.kind === 'coord');
   assert.ok(Math.abs(coordCols.reduce((s, c) => s + c.share, 0) - 1) < 1e-9);
   assert.ok(coordCols.find((c) => c.label === 'a').share > coordCols.find((c) => c.label === 'e').share);
@@ -160,4 +162,51 @@ test('view: a dataset starts with PC1-PC3 and f; the menu lists coordinates by v
   pv.showAllAxes(); pv.flush();
   load(pv, fixture('other'));
   assert.equal(pv.order.join(), 'pc:0,pc:1,pc:2,value');
+});
+
+test('pcSemantics: attribute names, what they mean, and what high and low values stand for', () => {
+  const loadings = [
+    { label: 'a', weight: 0.8, text: 'tracks phi (R² 0.73)', lowTag: 'alpha phi', highTag: 'beta phi' },
+    { label: 'b', weight: -0.5, text: 'tracks psi', lowTag: 'helical psi', highTag: 'extended psi' },
+    { label: 'c', weight: 0.3, text: null, lowTag: null, highTag: null },
+  ];
+  const s = PC.pcSemantics('PC1', 0.66, loadings);
+  assert.equal(s.attrs, '+a −b');
+  assert.equal(s.sense, 'tracks phi');
+  assert.equal(s.high, 'beta phi; helical psi', 'a negative loading takes the low tag for the high end');
+  assert.equal(s.low, 'alpha phi; extended psi');
+  assert.match(s.description, /^PC1: 66\.0% of the variance\nmade mostly of\n  \+ a \(weight 0\.80\): tracks phi \(R² 0\.73\)\n  − b/);
+  assert.match(s.description, /\n  \+ c \(weight 0\.30\)\n/);
+  const bare = PC.pcSemantics('PC2', 0.1, [{ label: 'x', weight: 1, text: null, lowTag: null, highTag: null }]);
+  assert.equal(bare.attrs, '+x');
+  assert.equal(bare.sense, null);
+  assert.equal(bare.high, null);
+});
+
+test('pcaColumns: a component is named after its attributes and their meaning', () => {
+  const { doc, coords } = fixture();
+  const pcs = PC.pcaColumns(PC.baseColumns(doc, coords).columns);
+  const pc1 = pcs[0];
+  assert.deepEqual(new Set(pc1.loadings.slice(0, 2).map((r) => r.label)), new Set(['a', 'b']));
+  assert.ok(pc1.loadings.every((r) => r.weight > 0), 'a and b rise together');
+  assert.match(pc1.attrs, /^\+[ab] \+[ab]$/);
+  assert.match(pc1.sense, /^tracks (phi|psi)$/);
+  assert.equal(new Set(pc1.high.split('; ')).size, 2);
+  assert.ok(pc1.high.includes('beta phi') && pc1.high.includes('extended psi'));
+  assert.ok(pc1.low.includes('alpha phi') && pc1.low.includes('helical psi'));
+});
+
+test('view: the menu carries each component\'s attributes; their lines take room at the top', () => {
+  const { pv, axesSeen } = view();
+  load(pv, fixture());
+  const pc1 = axesSeen.at(-1).find((a) => a.key === 'pc:0');
+  assert.match(pc1.attrs, /^\+[ab] \+[ab]$/);
+  assert.match(pc1.description, /^PC1: \d+\.\d% of the variance\n/);
+  const coordA = axesSeen.at(-1).find((a) => a.key === 'c:a');
+  assert.equal(coordA.description, 'tracks phi (R² 0.73)');
+  const value = pv.columns().find((c) => c.key === 'value'), top = value.v.indexOf(Math.max(...value.v));
+  const yTopWithPcs = pv.yPx(value, top);
+  pv.showAllAxes(); for (const a of pv.axes()) if (a.kind === 'pca') pv.setAxisShown(a.key, false);
+  pv.flush();
+  assert.ok(yTopWithPcs > pv.yPx(value, top), 'no component drawn: the plot starts higher');
 });

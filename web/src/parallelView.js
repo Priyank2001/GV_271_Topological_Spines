@@ -27,6 +27,7 @@ import { baseColumns, peakColumn, shown, brushMask, andMask, lineIndex, pickLine
          defaultOpacity, pcaColumns, defaultHidden, axisOrder } from './parallel.js';
 
 const M = { left: 46, right: 46, top: 48, bottom: 30 };   // plot margins in CSS pixels
+const PC_HEAD = 28;                                         // extra top margin for a component's attribute lines
 const AXIS_HIT = 12;                                        // pixels either side of an axis that brush
 const CONTEXT = 0.22;                                       // context opacity, relative to the lines in focus
 
@@ -130,7 +131,8 @@ export class ParallelView {
     const peak = this.peakCol ?? { key: 'peak', label: 'peak', kind: 'peak' };
     const byKey = new Map([...this.base, peak].map((c) => [c.key, c]));
     return this.#naturalOrder().map((k) => byKey.get(k)).map((c) => ({
-      key: c.key, label: c.label, kind: c.kind, share: c.share ?? null, meaning: c.meaning ?? null,
+      key: c.key, label: c.label, kind: c.kind, share: c.share ?? null, attrs: c.attrs ?? null,
+      description: c.kind === 'pca' ? c.description : (c.meaning?.text ?? null),
       shown: !this.hiddenAxes.has(c.key),
     }));
   }
@@ -244,7 +246,7 @@ export class ParallelView {
     const { w } = this.size;
     return A < 2 ? w / 2 : M.left + (k * (w - M.left - M.right)) / (A - 1);
   }
-  yPx(col, i) { const { h } = this.size; return h - M.bottom - shown(col, col.v[i]) * (h - M.top - M.bottom); }
+  yPx(col, i) { const { h } = this.size; return h - M.bottom - shown(col, col.v[i]) * (h - this.#top() - M.bottom); }
 
   dispose() {
     this.stopped = true;
@@ -283,6 +285,9 @@ export class ParallelView {
     this.order = order;
     for (const k of [...this.brushes.keys()]) if (!order.includes(k)) this.brushes.delete(k);
   }
+
+  /** Top margin: room for the attribute lines when a component is drawn. */
+  #top() { return M.top + (this.order.some((k) => k.startsWith('pc:')) ? PC_HEAD : 0); }
 
   #naturalOrder() { return [...axisOrder(this.base, this.sortByVariance), 'peak']; }
 
@@ -366,7 +371,7 @@ export class ParallelView {
     const { w, h } = this.size, A = Math.max(this.bufA || 0, 1);
     const sx = A < 2 ? (w - M.left - M.right) : (w - M.left - M.right) / (A - 1);
     const x0 = A < 2 ? w / 2 : M.left;
-    const plotH = h - M.top - M.bottom, yBottom = h - M.bottom;
+    const plotH = h - this.#top() - M.bottom, yBottom = h - M.bottom;
     const c = this.camera;
     c.left = -x0 / sx; c.right = (w - x0) / sx;
     c.top = yBottom / plotH; c.bottom = -(h - yBottom) / plotH;
@@ -382,7 +387,7 @@ export class ParallelView {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, w, h);
     const cols = this.columns(), A = cols.length;
-    const top = M.top, bottom = h - M.bottom;
+    const top = this.#top(), bottom = h - M.bottom;
     ctx.font = '12px system-ui, sans-serif';
     ctx.textAlign = 'center';
 
@@ -404,7 +409,18 @@ export class ParallelView {
       // name (click: flip, drag: move) and the range at both ends
       ctx.fillStyle = t.text; ctx.font = '600 12px system-ui, sans-serif';
       const share = c.kind === 'pca' ? ` · ${Math.round(100 * c.share)}%` : '';
-      this.#text(ctx, c.label + share + (c.flipped ? ' ↕' : ''), x, top - 26);
+      this.#text(ctx, c.label + share + (c.flipped ? ' ↕' : ''), x, M.top - 26);   // names in one row
+      if (c.kind === 'pca') {                     // what the component is made of, and what that means
+        // each axis may use the room halfway to its neighbours (or to the edge)
+        const lo = k > 0 ? (this.axisX(k - 1, A) + this.axisX(k, A)) / 2 + 4 : 2;
+        const hi = k < A - 1 ? (this.axisX(k, A) + this.axisX(k + 1, A)) / 2 - 4 : w - 2;
+        ctx.font = '11px system-ui, sans-serif'; ctx.fillStyle = t.text;
+        this.#textIn(ctx, c.attrs, x, lo, hi, top - 38);
+        if (c.sense) {
+          ctx.font = 'italic 11px system-ui, sans-serif'; ctx.fillStyle = t.muted;
+          this.#textIn(ctx, c.sense, x, lo, hi, top - 25);
+        }
+      }
       ctx.font = '11px system-ui, sans-serif'; ctx.fillStyle = t.muted;
       if (c.kind === 'peak') {
         this.#drawPeakBands(ctx, c, x, top, bottom);
@@ -460,6 +476,24 @@ export class ParallelView {
     this.#text(ctx, c.flipped ? 'high' : 'low', x, bottom + 15);
   }
 
+  /** ``str`` centred on ``x`` as far as it can be while staying in [lo, hi] (cut to fit). */
+  #textIn(ctx, str, x, lo, hi, y) {
+    const fitted = this.#fit(ctx, str, hi - lo);
+    const half = (ctx.measureText ? ctx.measureText(fitted).width : 0) / 2;
+    this.#text(ctx, fitted, Math.min(hi - half, Math.max(lo + half, x)), y);
+  }
+
+  /** ``str`` cut with an ellipsis to fit ``width`` pixels in the current font. */
+  #fit(ctx, str, width) {
+    if (!str || !ctx.measureText || ctx.measureText(str).width <= width) return str ?? '';
+    let lo = 0, hi = str.length;
+    while (lo < hi) {
+      const mid = (lo + hi + 1) >> 1;
+      if (ctx.measureText(`${str.slice(0, mid)}…`).width <= width) lo = mid; else hi = mid - 1;
+    }
+    return `${str.slice(0, lo)}…`;
+  }
+
   /** Text with a halo in the background colour, so it stays readable over the lines. */
   #text(ctx, str, x, y) {
     ctx.save();
@@ -469,12 +503,12 @@ export class ParallelView {
     ctx.fillText(str, x, y);
   }
 
-  #yOfValue(c, v) { const { h } = this.size; return h - M.bottom - shown(c, v) * (h - M.top - M.bottom); }
+  #yOfValue(c, v) { const { h } = this.size; return h - M.bottom - shown(c, v) * (h - this.#top() - M.bottom); }
 
   /** Normalised value of a column under pixel y (clamped to the axis). */
   #valueAt(c, y) {
     const { h } = this.size;
-    const s = Math.min(1, Math.max(0, (h - M.bottom - y) / (h - M.top - M.bottom)));
+    const s = Math.min(1, Math.max(0, (h - M.bottom - y) / (h - this.#top() - M.bottom)));
     return c.flipped ? 1 - s : s;
   }
 
@@ -492,8 +526,9 @@ export class ParallelView {
     if (!A) return { type: 'plot', k: -1 };
     const k = this.#slotAt(x), dx = Math.abs(this.axisX(k) - x);
     const spacing = A > 1 ? this.axisX(1) - this.axisX(0) : this.size.w;
-    if (y < M.top - 16 && dx < Math.min(40, spacing / 2)) return { type: 'label', k };
-    if (dx <= AXIS_HIT && y >= M.top - 16 && y <= this.size.h - M.bottom + 6) return { type: 'axis', k };
+    const top = this.#top();
+    if (y < top - 16 && dx < Math.min(60, spacing / 2)) return { type: 'label', k };
+    if (dx <= AXIS_HIT && y >= top - 16 && y <= this.size.h - M.bottom + 6) return { type: 'axis', k };
     return { type: 'plot', k };
   }
 
@@ -509,6 +544,7 @@ export class ParallelView {
 
   #showTip(i, x, y) {
     if (!this.tip) return;
+    this.tip.classList.remove('pc-tip-axis');
     if (i < 0) { this.tip.hidden = true; return; }
     const p = this.vis.owner[this.doc.region[i]];
     const val = this.doc.data?.values?.[i];
@@ -519,6 +555,18 @@ export class ParallelView {
     this.tip.style.left = `${right ? x - 12 : x + 12}px`;
     this.tip.style.top = `${y}px`;
     this.tip.style.transform = right ? 'translate(-100%, -50%)' : 'translate(0, -50%)';
+  }
+
+  /** A component's full description under its name (hovering the name). */
+  #showAxisTip(col, k) {
+    if (!this.tip) return;
+    this.tip.textContent = `${col.description}\n(click: flip · drag: move)`;
+    this.tip.classList.add('pc-tip-axis');
+    this.tip.hidden = false;
+    const x = this.axisX(k), right = x > this.size.w / 2;
+    this.tip.style.left = `${x}px`;
+    this.tip.style.top = `${this.#top() + 4}px`;
+    this.tip.style.transform = right ? 'translate(-100%, 0)' : 'translate(0, 0)';
   }
 
   #bindEvents() {
@@ -545,7 +593,9 @@ export class ParallelView {
             if (this.drag || !this.active) return;
             const i = hit.type === 'plot' ? this.#pick(x, y) : -1;
             if (i !== this.hovered) { this.hovered = i; this.#drawOverlay(); }
-            this.#showTip(i, x, y);
+            const col = hit.type === 'label' ? this.columns()[hit.k] : null;
+            if (col?.kind === 'pca') this.#showAxisTip(col, hit.k);
+            else this.#showTip(i, x, y);
           });
         }
         return;

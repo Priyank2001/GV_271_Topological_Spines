@@ -1531,7 +1531,13 @@ function renderAxesMenu(axes) {
       sh.className = 'share'; sh.textContent = pctOf(a.share);
       label.append(sh);
     }
-    const tip = [a.share !== null ? `${pctOf(a.share)} of the variance` : '', a.meaning ?? ''].filter(Boolean).join('; ');
+    if (a.attrs) {                                         // a component: the attributes it is made of
+      const at = document.createElement('span');
+      at.className = 'attrs'; at.textContent = a.attrs;
+      label.append(at);
+    }
+    const tip = a.kind === 'pca' ? a.description
+      : [a.share !== null ? `${pctOf(a.share)} of the variance` : '', a.description ?? ''].filter(Boolean).join('; ');
     label.title = box.disabled ? 'At least two axes are drawn' : tip;
     return label;
   };
@@ -1543,7 +1549,7 @@ function renderAxesMenu(axes) {
     ...(pcs.length ? [head('principal components'), ...pcs.map(item)] : []),
     ...(dims.length ? [head(sorted ? 'original dimensions · by variance' : 'original dimensions'), ...dims.map(item)] : []),
     ...(pcs.length || dims.length ? [head('value and peak')] : []), ...rest.map(item));
-  const longest = Math.max(0, ...axes.map((a) => a.label.length));
+  const longest = Math.max(0, ...axes.map((a) => a.label.length + (a.attrs ? a.attrs.length + 2 : 0)));
   el.pcAxesList.style.gridTemplateColumns = `repeat(${longest > 20 ? 2 : 3}, auto)`;   // long names: two columns fit
   el.pcAxesCoords.disabled = !axes.some((a) => a.kind === 'coord' || a.kind === 'pca');
   el.pcAxesDefault.hidden = !pcs.length;
