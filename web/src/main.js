@@ -15,7 +15,7 @@ import { PersistencePlot, sliderToThreshold, thresholdToSlider } from './persist
 import { ParallelView } from './parallelView.js';
 import { PcaView } from './pcaView.js';
 import { pca, topLoadings } from './pca.js';
-import { profileColumns, peakProfile, peakSaddleTop, orderRows, reading, peakReading, PROFILE_BINS, STRONG_D } from './profile.js';
+import { profileColumns, peakProfile, peakSaddleTop, orderRows, reading, peakReading, saddleSplit, splitReading, PROFILE_BINS, STRONG_D } from './profile.js';
 import { kmeans, dbscan, dbscanCost, agreement } from './cluster.js';
 
 const $ = (id) => document.getElementById(id);
@@ -1698,18 +1698,22 @@ function profileSvg(r) {
 function renderProfile(node) {
   if (!el.profile) return;
   const vis = state.vis, doc = state.doc;
-  // the peak: the one hovered or clicked; a hovered saddle keeps the selected peak's profile
-  const sel = view.selected?.kind === 'peak' ? view.selected : null;
-  const peak = node?.kind === 'peak' ? node : sel;
-  prof.last = peak;
-  if (!peak || !vis || !doc) {
-    el.profile.innerHTML = '<p class="muted">Select a peak to see what sets its region apart.</p>';
+  // the node: the one hovered or clicked. A hovered saddle keeps a selected peak's profile; a
+  // selected saddle, or one hovered while no peak is selected, shows its split (renderSplit)
+  const sel = view.selected?.kind === 'peak' || view.selected?.kind === 'saddle' ? view.selected : null;
+  let target = node?.kind === 'peak' ? node : node?.kind === 'saddle' && sel?.kind !== 'peak' ? node : sel;
+  if (node?.kind === 'saddle' && sel?.kind === 'peak') target = sel;
+  prof.last = target;
+  if (!target || !vis || !doc) {
+    el.profile.innerHTML = '<p class="muted">Select a peak to see what sets its region apart, or a saddle to see what splits its two peaks.</p>';
     return;
   }
   const data = profileData();
   if (data === null) { el.profile.innerHTML = '<p class="muted">This file has no per-point regions to profile.</p>'; return; }
   if (data === 'loading') { el.profile.innerHTML = '<p class="muted">Loading the coordinates…</p>'; return; }
   if (prof.vis !== vis) { prof.vis = vis; prof.cache = new Map(); }
+  if (target.kind === 'saddle') { renderSplit(target); return; }
+  const peak = target;
   // "only above its saddle": the region's points above the peak's highest saddle (this peak's own part)
   const aboveOn = Boolean(el.profileAbove?.checked);
   const top = aboveOn ? peakSaddleTop(doc, vis, peak.index) : null;
@@ -1765,6 +1769,94 @@ function renderProfile(node) {
   }).join('');
   el.profile.innerHTML = sum + body;
 }
+// ---- saddle split: what tells apart the two peaks a saddle joins -----------------
+// Above the saddle value its two peaks are separate hills; at the saddle they merge into one. The
+// panel compares those two hills with each other, dimension by dimension (see saddleSplit).
+
+const rgbCss = (id) => `rgb(${regionColor(id).map((c) => Math.round(c * 255)).join(',')})`;
+
+/** A split row: the two groups' histograms (each scaled to its own peak), their medians and the saddle point. */
+function splitSvg(r, colA, colB) {
+  const W = 160, H = 30, bw = W / PROFILE_BINS;
+  const span = r.hi - r.lo || 1;
+  const xOf = (v) => Math.min(W, Math.max(0, ((v - r.lo) / span) * W));
+  const amax = Math.max(...r.all) || 1;
+  let area = `M0 ${H}`;
+  r.all.forEach((c, i) => { const y = H - (c / amax) * (H - 2); area += ` L${(i * bw).toFixed(1)} ${y.toFixed(1)} L${((i + 1) * bw).toFixed(1)} ${y.toFixed(1)}`; });
+  area += ` L${W} ${H} Z`;
+  const step = (hist) => {
+    const m = Math.max(...hist) || 1;
+    let d = `M0 ${H}`;
+    hist.forEach((c, i) => { const y = H - (c / m) * (H - 3); d += ` L${(i * bw).toFixed(1)} ${y.toFixed(1)} L${((i + 1) * bw).toFixed(1)} ${y.toFixed(1)}`; });
+    return d + ` L${W} ${H} Z`;
+  };
+  const tick = (v, col, dash = '') => (Number.isFinite(v)
+    ? `<line x1="${xOf(v).toFixed(1)}" x2="${xOf(v).toFixed(1)}" y1="0" y2="${H}" stroke="${col}" stroke-width="1.6"${dash}/>` : '');
+  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">` +
+    `<path d="${area}" fill="var(--muted)" opacity="0.18"/>` +
+    `<path d="${step(r.histA)}" fill="${colA}" fill-opacity="0.35" stroke="${colA}" stroke-width="1"/>` +
+    `<path d="${step(r.histB)}" fill="${colB}" fill-opacity="0.35" stroke="${colB}" stroke-width="1"/>` +
+    tick(r.medA, colA) + tick(r.medB, colB) +
+    tick(r.at, 'var(--saddle)', ' stroke-dasharray="3 2"') + '</svg>';
+}
+
+function renderSplit(node) {
+  const vis = state.vis, doc = state.doc;
+  const key = `split|${node.index}`;
+  let p = prof.cache.get(key);
+  if (!p) { p = saddleSplit(prof.cols, doc, vis, node.index); prof.cache.set(key, p); }
+  const idA = vis.peaks[p.a], idB = vis.peaks[p.b];
+  const colA = rgbCss(idA), colB = rgbCss(idB);
+  const sw = (col) => `<span class="pswatch" style="background:${col}"></span>`;
+  const nameA = `${sw(colA)}peak ${idA}`, nameB = `${sw(colB)}peak ${idB}`;
+  const s = p.saddle;
+
+  const show = el.profileShow?.value ?? '8';
+  const rows = orderRows(p.rows, { sort: el.profileOrder?.checked ? 'order' : 'distinctive',
+                                   limit: show === 'all' ? Infinity : Number(show) });
+  const dims = p.rows.filter((r) => r.kind !== 'value').length;
+  // the dimensions the split runs along: the strongest ones, and whether the saddle point lies between the two hills there
+  const top = p.rows.filter((r) => r.kind !== 'value').sort((x, y) => Math.abs(y.d) - Math.abs(x.d));
+  const strong = top.filter((r) => Math.abs(r.d) >= STRONG_D);
+  const along = (strong.length ? strong : top).slice(0, 3)
+    .map((r) => `<b>${esc(r.label)}</b> (d ${r.d >= 0 ? '+' : ''}${r.d.toFixed(2)})`).join(', ');
+  const hasMeanings = p.rows.some((r) => r.meaning);
+  const rd = hasMeanings ? splitReading(p.rows) : null;
+  const reads = !rd ? ''
+    : `<br><span class="preads">reads as: ${nameA} <b>${rd.a.length ? rd.a.map(esc).join(' · ') : '–'}</b>` +
+      ` vs ${nameB} <b>${rd.b.length ? rd.b.map(esc).join(' · ') : '–'}</b></span>`;
+  const scope = p.scope === 'above'
+    ? `above f = ${fmt(s.value, 3)} they are two separate hills (${count(p.nA)} and ${count(p.nB)} points); at the saddle they merge into one`
+    : `too few points above the saddle value, so the whole regions are compared (${count(p.nA)} and ${count(p.nB)} points)`;
+  const sum = `<p class="psum"><b>Saddle ${node.docId}</b> · value <b>${fmt(s.value, 3)}</b>` +
+    (isSimplifiable(doc) && s.persistence !== undefined ? ` · persistence <b>${fmt(s.persistence, 3)}</b>` : '') +
+    `<br>splits ${nameA} (${fmt(doc.peaks[idA].value, 3)}) from ${nameB} (${fmt(doc.peaks[idB].value, 3)})` +
+    `<br>${scope}` +
+    (isSimplifiable(doc) && s.persistence !== undefined
+      ? `<br>with p_lo above ${fmt(s.persistence, 3)} they are one peak; below it, peak ${idB} splits off` : '') +
+    `<br>the split runs along: ${along || '–'}` + reads +
+    (dims > rows.length - 1 ? `<br>showing ${rows.length - 1} of ${dims} dimensions` : '') +
+    (prof.note ? `<br>${esc(prof.note)}` : '') + '</p>';
+  const body = rows.map((r) => {
+    const isStrong = Math.abs(r.d) >= STRONG_D;
+    const ov = Number.isFinite(r.overlap) ? `${Math.round(100 * r.overlap)} % overlap` : '';
+    // the meaning of each side's end of the dimension, when the two hills sit clearly apart on it
+    const m = r.meaning;
+    let mean = '';
+    if (m) {
+      const sideA = r.d > 0 ? 'high' : 'low', sideB = sideA === 'high' ? 'low' : 'high';
+      const ends = isStrong && (m[sideA] || m[sideB])
+        ? ` · ${nameA}: <b>${esc(m[sideA] ?? '–')}</b>, ${nameB}: <b>${esc(m[sideB] ?? '–')}</b>` : '';
+      mean = `<span class="pmean"><span class="pfull">${esc(r.label)}</span> ${esc(m.text)}${ends}</span>`;
+    }
+    return `<div class="prow"><span class="pname" title="${esc(r.label)}">${esc(r.label)}</span>${splitSvg(r, colA, colB)}` +
+      `<span class="pstat"><span><span style="color:${colA}">${fz(r.medA, r)}</span> vs <span style="color:${colB}">${fz(r.medB, r)}</span>` +
+      ` <span class="prange">saddle ${fz(r.at, r)}${r.between ? ' (between)' : ''}${ov ? ' · ' + ov : ''}</span></span>` +
+      `<span><span class="pd${isStrong ? ' strong' : ''}">d ${r.d >= 0 ? '+' : ''}${r.d.toFixed(2)}</span></span></span>${mean}</div>`;
+  }).join('');
+  el.profile.innerHTML = sum + body;
+}
+
 el.profileShow?.addEventListener('change', () => renderProfile(prof.last));
 el.profileOrder?.addEventListener('change', () => renderProfile(prof.last));
 el.profileAbove?.addEventListener('change', () => renderProfile(prof.last));

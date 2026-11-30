@@ -147,6 +147,127 @@ export function peakReading(rows, { strong = STRONG_D, max = 3 } = {}) {
   return tags;
 }
 
+// ---- saddle split: what tells apart the two peaks a saddle joins --------------------------------
+// Above the value of a saddle s, the two peaks it joins are separate hills (two components of the
+// superlevel set); at f(s) they merge into one. So the points of the two regions with f > f(s) are
+// exactly the two groups that the saddle splits one hill into, and comparing them with each other
+// (not with all points) says which dimensions the split runs along. Lowering the noise threshold
+// p_lo below the saddle's persistence is the same event seen from the slider: one peak becomes two.
+
+/** Fewest points a lobe needs above the saddle before ``saddleSplit`` falls back to whole regions. */
+export const SPLIT_MIN = 5;
+
+/** Histogram overlap of two count arrays, each normalised to sum 1: 1 identical, 0 disjoint. */
+function overlap(h1, h2) {
+  let s1 = 0, s2 = 0;
+  for (let i = 0; i < h1.length; i++) { s1 += h1[i]; s2 += h2[i]; }
+  if (!s1 || !s2) return NaN;
+  let o = 0;
+  for (let i = 0; i < h1.length; i++) o += Math.min(h1[i] / s1, h2[i] / s2);
+  return o;
+}
+
+/**
+ * The split at visible saddle ``j`` (index into ``vis.saddles``): the two peaks it joins
+ * (``a``, ``b``: indices into ``vis.peaks``; ``a`` the higher of the two, ``b`` the one that splits
+ * off from it when p_lo drops below the saddle's persistence) and, for
+ * every column, their two groups of points side by side.
+ *
+ * ``above`` (default true): each group is the region's points with f above the saddle value (the
+ * two hills that merge at the saddle). When either group has fewer than ``SPLIT_MIN`` points it
+ * falls back to the whole regions (``scope: 'regions'``; otherwise ``'above'``).
+ *
+ * Returns ``{ a, b, saddle, cut, scope, nA, nB, total, rows }`` (``saddle``: the document saddle).
+ * Each row: ``{ key, label, kind, lo, hi, meaning, histA, histB, all, medA, medB, q05A, q95A, q05B,
+ * q95B, at, d, overlap, between }`` in the column's own units; ``at`` is the saddle point's own
+ * value, ``d`` the effect size of a against b (mean of a minus mean of b, over the pooled standard
+ * deviation of the two groups; Cohen's d), ``overlap`` the shared area of their two histograms
+ * (0: fully apart, 1: alike) and ``between`` whether the saddle point lies between the two medians.
+ */
+export function saddleSplit(columns, doc, vis, j, { above = true } = {}) {
+  let [a, b] = vis.saddleEnds[j];
+  const hv = (k) => doc.peaks?.[vis.peaks[k]]?.value ?? -Infinity;
+  if (hv(b) > hv(a)) [a, b] = [b, a];                  // a: the higher peak, b: the one that splits off
+  const saddle = doc.saddles[vis.saddles[j]];
+  const region = doc.region, owner = vis.owner, n = doc.meta.num_points;
+  const values = doc.data?.values;
+  const collect = (cut) => {
+    const A = [], B = [];
+    for (let i = 0; i < n; i++) {
+      if (cut !== null && !(values[i] > cut)) continue;
+      const o = owner[region[i]];
+      if (o === a) A.push(i); else if (o === b) B.push(i);
+    }
+    return [A, B];
+  };
+  let cut = above && values ? saddle.value : null;
+  let [A, B] = collect(cut);
+  if (cut !== null && (A.length < SPLIT_MIN || B.length < SPLIT_MIN)) { cut = null; [A, B] = collect(null); }
+
+  const sv = saddle.vertex;
+  const rows = columns.map((c) => {
+    const span = c.hi - c.lo;
+    const toUnits = (x) => c.lo + x * span;
+    const group = (members) => {
+      const vals = new Float32Array(members.length);
+      const hist = new Float64Array(PROFILE_BINS);
+      let s = 0, s2 = 0;
+      members.forEach((i, k) => {
+        const x = c.v[i];
+        vals[k] = x; s += x; s2 += x * x;
+        hist[Math.min(PROFILE_BINS - 1, Math.max(0, Math.floor(x * PROFILE_BINS)))]++;
+      });
+      vals.sort();
+      const m = members.length ? s / members.length : NaN;
+      const v = members.length ? Math.max(0, s2 / members.length - m * m) : NaN;
+      return { vals, hist, m, v };
+    };
+    const ga = group(A), gb = group(B);
+    // pooled standard deviation; floored at a small share of all points' spread, so two groups
+    // that are each constant on a column still give a finite (large) d
+    const pooled = Math.sqrt(((A.length * ga.v) + (B.length * gb.v)) / Math.max(1, A.length + B.length));
+    const sd = Math.max(pooled, 0.02 * c.std, 1e-12);
+    const medA = quantile(ga.vals, 0.5), medB = quantile(gb.vals, 0.5);
+    const at = sv !== undefined && sv !== null && sv < c.v.length ? c.v[sv] : NaN;
+    const between = Number.isFinite(at) && Math.abs(medA - medB) > 1e-9 &&
+      at >= Math.min(medA, medB) && at <= Math.max(medA, medB);
+    return {
+      key: c.key, label: c.label, kind: c.kind, lo: c.lo, hi: c.hi, meaning: c.meaning ?? null,
+      histA: ga.hist, histB: gb.hist, all: c.hist,
+      medA: toUnits(medA), medB: toUnits(medB),
+      q05A: toUnits(quantile(ga.vals, 0.05)), q95A: toUnits(quantile(ga.vals, 0.95)),
+      q05B: toUnits(quantile(gb.vals, 0.05)), q95B: toUnits(quantile(gb.vals, 0.95)),
+      at: toUnits(at),
+      d: A.length && B.length && c.std > 1e-12 ? (ga.m - gb.m) / sd : 0,
+      overlap: overlap(ga.hist, gb.hist),
+      between,
+    };
+  });
+  return { a, b, saddle, cut, scope: cut === null ? 'regions' : 'above', nA: A.length, nB: B.length, total: n, rows };
+}
+
+/**
+ * How the split reads for each side, from the dimensions' meanings: ``{ a: tags[], b: tags[] }``,
+ * the distinct tags of the strongest rows (|d| >= ``strong``), the end of each dimension that side
+ * sits on (d > 0: a high, b low). A tag found on both sides is dropped. Empty lists when no dimension
+ * with a meaning separates them.
+ */
+export function splitReading(rows, { strong = STRONG_D, max = 3 } = {}) {
+  const out = { a: [], b: [] };
+  const sorted = rows.filter((r) => r.kind !== 'value').sort((x, y) => Math.abs(y.d) - Math.abs(x.d));
+  for (const r of sorted) {
+    const m = r.meaning;
+    if (!m || !(Math.abs(r.d) >= strong)) continue;
+    const sideA = r.d > 0 ? 'high' : 'low', sideB = sideA === 'high' ? 'low' : 'high';
+    const ta = m[`${sideA}_tag`], tb = m[`${sideB}_tag`];
+    if (ta && !out.a.includes(ta)) out.a.push(ta);
+    if (tb && !out.b.includes(tb)) out.b.push(tb);
+  }
+  // a tag on both sides (two dimensions reading the same state at opposite ends) tells them nothing apart
+  const both = out.a.filter((t) => out.b.includes(t));
+  return { a: out.a.filter((t) => !both.includes(t)).slice(0, max), b: out.b.filter((t) => !both.includes(t)).slice(0, max) };
+}
+
 /** The rows to show: the value first, then the coordinates by |d| (or in their own order). */
 export function orderRows(rows, { sort = 'distinctive', limit = Infinity } = {}) {
   const value = rows.filter((r) => r.kind === 'value');

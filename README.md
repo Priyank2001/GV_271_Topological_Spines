@@ -346,6 +346,15 @@ as a `file://` page).
   Colour by peak region, value, cluster or a dimension. Linked to the spine
   like the data view. Drag to orbit, shift-drag to pan, wheel to zoom,
   double-click to reset.
+- **Peak / saddle profile** (`src/profile.js`, side panel): for a selected peak, every
+  dimension of its region against all points, sorted by effect size. For a selected **saddle**,
+  what splits its two peaks: above the saddle value the two peaks are separate hills (two
+  components of the superlevel set) that merge at the saddle, so the panel compares those two
+  groups of points with each other (`saddleSplit`): both histograms in the peaks' colours, their
+  medians, where the saddle point itself lies (dashed), Cohen's d between them and the overlap of
+  their histograms. The top rows are the dimensions the split runs along; with dimension meanings
+  (alanine dipeptide) it also says what each side reads as (e.g. helical vs extended psi). If a hill
+  has fewer than 5 points above the saddle, the whole regions are compared instead.
 - **Data view for grids** (`src/volumeView.js`): direct volume rendering. A
   fragment shader marches rays through a 3D texture of the field (the layout of
   three.js's `webgl2_materials_texture3d` example), with a second 3D texture
