@@ -1,0 +1,237 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[margin=1.8cm]{geometry}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{amsmath}
+\usepackage[colorlinks=true,linkcolor=blue!50!black]{hyperref}
+\setlist{itemsep=1pt,topsep=2pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{3pt}
+\newcommand{\slide}[2]{\par\medskip\noindent\colorbox{gray!15}{\parbox{\dimexpr\linewidth-2\fboxsep}{\textbf{#1}\hfill\textit{#2}}}\par}
+\newcommand{\say}{\textcolor{blue!60!black}{\textbf{Say:}} }
+\newcommand{\nums}{\textcolor{orange!70!black}{\textbf{Numbers:}} }
+\newcommand{\next}{\textcolor{gray}{\textbf{Bridge:}} }
+
+\title{\textbf{Speaker notes: Web-Based Exploration of Extremum Graphs using Topological Spines}\\
+\large 22 min talk + 6 min Q\&A, slides \texttt{talk.pdf}}
+\date{}
+\begin{document}
+\maketitle
+\vspace{-2.5em}
+
+\section*{1. The one message}
+\fbox{\parbox{\dimexpr\linewidth-2\fboxsep}{\textbf{The spine shows the topology of any scalar field in any dimension, and on
+three real datasets it recovered known structure it was never told about. The saddles carry the story:
+height = how connected, persistence = how distinct, split = what differs.}}}
+
+If you lose your place, return to this sentence.
+
+\section*{2. Timing plan (22:00)}
+\begin{tabular}{@{}llrr@{}}
+\toprule
+Part & Slides & Time & Clock at end \\ \midrule
+Title & 1 & 0:30 & 0:30 \\
+Problem + motivation & Scalar fields everywhere; Why pictures fall short; Our goal & 2:30 & 3:00 \\
+Background & Extremum graph + persistence; Topological spines & 2:00 & 5:00 \\
+Work accomplished & Pipeline; Viewer; Linked views; Analysis tools & 4:00 & 9:00 \\
+Demo & Demo slide (live) & 3:00 & 12:00 \\
+Results: correctness & Evaluation 1 & 1:00 & 13:00 \\
+Case study 1: PBMC 3k & 2 slides & 2:45 & 15:45 \\
+Case study 2: alanine & 1 slide & 1:45 & 17:30 \\
+Case study 3: loss landscapes & 1 slide & 1:30 & 19:00 \\
+Critical evaluation & Evaluation 2 & 1:15 & 20:15 \\
+Conclusions + challenges & 2 slides & 1:30 & 21:45 \\
+Thank you & & 0:15 & 22:00 \\
+\bottomrule
+\end{tabular}
+
+\textbf{Checkpoints:} the demo should start by \textbf{9:00}, the first case study by \textbf{13:00}, and
+the critical-evaluation slide by \textbf{19:00}. If you are behind at the demo, skip demo steps 4--5
+(alanine and compare); both are covered by slides later.
+
+\textbf{Suggested split} (from the report's responsibilities): \textbf{Priyank}: problem, background,
+pipeline, evaluation 1, case studies 2 and 3, challenges. \textbf{Yashi}: viewer, linked views,
+analysis tools, demo, case study 1 (PBMC), critical evaluation, conclusions. Change it if you prefer;
+the handover points are the section dividers.
+
+%==========================================================================================
+\section*{3. Slide by slide}
+
+\slide{Title}{0:30}
+\say ``We built a browser tool that draws the shape of a scalar field, its peaks and the passes between
+them, for 3-D volumes and for data with tens of dimensions. Then we asked whether it finds things we
+already know are true.''
+
+\slide{Scalar fields are everywhere}{1:00}
+\say Point to the three pictures: a CT-like volume, blood cells in 20-D (height = how crowded a cell's
+neighbourhood is), a neural network's loss. The three questions are always the same: where are the
+peaks, how are they connected, which ones are real?
+\next ``So why not just look at them?''
+
+\slide{Why existing pictures fall short}{1:00}
+\say Volume rendering hides the inside and only works in 3-D. For 20-D data there is no picture, and
+t-SNE/PCA distort. For loss landscapes people use 2-D slices; our own figure shows every slice through
+three models misses one of the four minima, and a random plane shows a single bowl.
+\nums 4 minima in the 3-D subspace; each slice shows 3 of 4.
+
+\slide{Our goal}{0:30}
+\say Three goals: compute correctly and fast, draw as interactive spines, link to the data so that every
+peak and saddle can be explained. End on the question: does it recover known structure blind?
+
+\slide{Extremum graph and persistence}{1:00}
+\say (a) a field with three hills. (b) every point climbs steepest ascent to a peak, giving its basin; a
+saddle is where two basins meet, the lowest point on the best ridge. (c) persistence = peak minus saddle;
+small means noise; the slider removes all peaks below a threshold.
+\next ``How do we draw this when the data has 20 dimensions?''
+
+\slide{Topological spines}{1:00}
+\say Correa et al.\ 2011. Nested contours around each peak; size = how many points are above that level;
+contours pinch to a point at a saddle. Only $f$, the graph and region sizes are used, so it works in any
+dimension. This is the PBMC spine you'll see later.
+\textbf{Careful:} in this style node positions are drawn, not measured.
+
+\slide{Pipeline}{1:15}
+\say Neighbour graph (14-neighbour grid as in TTK for volumes, kNN for point clouds), steepest ascent for
+basins, AnyEG's upper-link test for saddles, persistence with both thresholds and exact $p^*$, layout by
+PCA + stress majorisation, JSON to a Three.js viewer. NumPy and GPU give bit-identical results.
+\nums 512 Python + 87 JS tests; AnyEG port matches 27/27 cases.
+
+\slide{The viewer}{0:45}
+\say Spine on the left, the data on the right coloured by peak, persistence slider and curve on the far
+right. Everything is linked: click a peak, its points light up.
+
+\slide{Linked views}{1:00}
+\say For volumes: ray casting, click a peak and see its region in 3-D. For point clouds: PCA 3D with $f$
+as height, scatter with brushing, parallel coordinates. Four spine styles.
+
+\slide{Analysis tools}{1:00}
+\say Compare mode puts two methods or settings side by side (here ours vs AnyEG). The peak profile says
+what sets a peak apart. The new \textbf{saddle split} says which dimensions separate the two peaks a
+saddle joins, using Cohen's $d$. That is what drives case study 1.
+
+\slide{Demo (live, 3:00)}{3:00}
+\begin{enumerate}
+  \item \texttt{\#fuel}: hover the spine, click a peak, show its region lighting up in the volume (30 s).
+  \item \texttt{\#pbmc3k\_types}: drag the persistence slider from 0.02 to 0.06: 14 $\to$ 6 $\to$ 5 peaks,
+        FCGR3A merges into CD14 at 0.056. Press \texttt{s} to toggle the spine, switch styles (60 s).
+  \item Click \textbf{saddle 33} (between the two monocyte peaks): open \emph{Peak / saddle profile}; read
+        ``the split runs along FCGR3A, PC5, LYZ'' (45 s).
+  \item \texttt{\#alanine\_dipeptide}: the triangle of 3 shapes (20 s).
+  \item Compare mode (\texttt{\#pbmc3k\_types:ours:anyeg}) (25 s).
+\end{enumerate}
+\textbf{Fallback:} if the browser or server fails, say ``the screenshots on the next slides are from the
+same viewer'' and move on; do not debug live.
+
+\slide{Evaluation 1: is the graph correct?}{1:00}
+\say Before real data, test on fields where we know the answer: Ackley's lattice in 2--5-D, rings up to
+10-D, the paper's volcano, and AnyEG on 9 inputs. Same maxima and basins as AnyEG; our merge tree exact
+on all 9; AnyEG adds false links on 5. GPU makes $256^3$ go from 43\,s to 5.7\,s.
+\next ``Now the real test: three datasets where the truth is known but never given to the graph.''
+
+\slide{Case study 1: PBMC 3k, peaks are cell types}{1:15}
+\say 2,638 blood cells; height = density. Six peaks, each one a blood cell type, with its textbook
+marker genes at the top. Edge thickness = saddle height. Every link within a lineage is higher than
+every link across lineages, so the merge order rebuilds the blood family tree, with lymphoid vs myeloid
+as the deepest split.
+\nums ARI 0.95 (CD4/CD8 merged); purity 77--98\%; within-lineage saddles 0.51--0.81, cross-lineage
+0.16--0.50; root split in 15/15 settings.
+\textbf{Why 6 not 8:} CD4/CD8 T form one continuum; 12 platelets $< k = 15$ cannot form a peak.
+
+\slide{Case study 1: what separates two cell types}{1:30}
+\say Zoom into saddle 33, between the two monocyte peaks. Take the cells above the saddle height: two
+groups. Compare them gene by gene: they differ along one axis, CD14/LYZ/S100A8 versus FCGR3A. The cell
+\emph{at} the saddle has FCGR3A on but LYZ still high: a cell part-way through the change. This is known
+biology: classical monocytes mature into non-classical ones.
+\nums Saddle 0.81, persistence 0.056 (the shallowest of the six). $d$: FCGR3A $-5.25$, LYZ $+4.22$,
+S100A8 $+3.47$. Hills: 77 and 13 cells. Border 15\% vs 8\% double-positive. Survives removal of
+low-RNA cells, doublets, platelets.
+
+\slide{Case study 2: alanine dipeptide}{1:45}
+\say A 22-atom molecule simulated for 30\,ns. We give the graph only 45 atom distances: no angles, no
+time. It finds three peaks, exactly the three known shapes. Then the strong part: the simulation recorded
+every move. Higher saddles are crossed more often, in exactly the right order, and the slope is close to
+the Arrhenius law. More persistent shapes hold the molecule longer.
+\nums 3 peaks, purity 97--98\%, ARI 0.94. Moves per ns: PPII--$\beta$ 44.5 (saddle 0.73),
+$\alpha_R$--PPII 13.9 (0.51), $\alpha_R$--$\beta$ 3.5 (0.34). Slope $e^{-1.17}$ per kT (theory
+$e^{-1}$). Dwell: $\alpha_R$ 51\,ps, PPII 15\,ps, $\beta$ 5\,ps.
+
+\slide{Case study 3: loss landscapes}{1:30}
+\say Same tool, now on a neural network's loss; minima become peaks. Through four \emph{random}
+networks there is one real basin, and it is not any network: it is the point where the network guesses
+uniformly, loss $\ln 10$. Through four \emph{trained} networks: one peak per network, every pair linked,
+a tetrahedron. On CIFAR-10, the kNN graph found every minimum a dense grid finds, in all 432 runs.
+\nums Random: loss 2.305 $\approx \ln 10 = 2.303$. Trained: 4 peaks, 6 saddles, barriers at loss
+0.85--1.01. CIFAR-10: barrier error $\le 5.2\%$ at 8k samples.
+\textbf{Note:} the random spine shows a second, tiny ``noise peak''; the slider cannot hide the last noise
+peak (a known viewer limit).
+
+\slide{Evaluation 2: what does not work}{1:15}
+\say Be upfront (this slide is mandatory and earns credit). $k$ matters: too small splits basins; groups
+smaller than $k$ can't be peaks. Saddles can sit on artefacts: some PBMC links run through low-RNA
+cells or doublets, so always check the saddle cell. The loop filter can drop a real low pass. ARI is
+partly circular because the reference labels are clusters of the same data. Layouts cross heavily on
+loopy graphs. One JS test is broken.
+\nums 4,908 crossings on \emph{silicium} vs 0 on rings; MNIST $k=8$ gives 6 peaks instead of 4; alanine
+loop kept in 7/14 settings; 86/87 JS tests.
+
+\slide{Conclusions}{0:45}
+\say Read the three bullets of what was recovered; finish with ``saddles carry the story''.
+
+\slide{Difficulties and challenges}{0:45}
+\say The hardest part was getting saddles right with no ground truth. Our first saddles joined unrelated
+basins at a bowl's floor; only 41--65\% were valid. We built neutral yardsticks, wrote a proof and ported
+AnyEG, which revealed a bug in AnyEG's CPU code. Not done: crossing minimisation, spine-anchored scatter.
+
+%==========================================================================================
+\section*{4. Likely questions (6 min Q\&A)}
+\begin{description}[leftmargin=0pt, itemsep=4pt]
+\item[Why density as $f$ for point clouds?] Density makes peaks mean ``common states'' and saddles ``thin
+  bridges''. The tool takes any $f$: alanine also has $-$free energy (kT); for loss landscapes $f = -\log L$.
+  The choice of $f$ sets what a peak means.
+\item[How do you choose $k$, and is the result sensitive?] We test ranges: Ackley exact for $k\ge6$
+  (2-D/3-D) and $\ge15$ (4-D); rings exact over wide ranges; PBMC lymphoid/myeloid root in 15/15
+  settings; alanine: exactly 3 peaks for any threshold 0.057--0.193, and $\beta$ among the 3 strongest peaks in 14/14 settings. Too small a $k$ splits basins (MNIST $k=8$).
+\item[Why 0.04 for the persistence threshold?] It sits on a plateau: 6 peaks for any threshold from
+  0.031 to 0.056. We look for plateaus in the persistence curve (shown in the viewer).
+\item[How is this different from t-SNE/UMAP + clustering?] Those give groups but not how groups connect,
+  how strong the connection is, or which groups are significant. The spine gives heights, saddles and
+  persistence, and doesn't depend on a 2-D projection. The viewer also runs KMeans/DBSCAN with ARI.
+\item[How is this different from Mapper?] Mapper needs a lens, intervals and overlap; on breast-cancer
+  data its graph changed across our 24 settings. The extremum graph has one main parameter ($k$) and keeps
+  heights and persistence.
+\item[How do you know the saddles are correct?] PL-validity (AnyEG's upper-link test), a written
+  correctness proof with brute-force checks, synthetic fields with known answers, and an exact port of
+  AnyEG for comparison.
+\item[What was the AnyEG bug?] Downhill arcs in its CPU assembly add false links on 5 of 9 inputs (120 of
+  426 maxima affected on \emph{marschner\_lobb}). Same maxima and basins otherwise.
+\item[What is $p^*$?] Saturated persistence (paper's eq.\ 3): keeps the arcs of merged peaks so the
+  ridge through a merged-away peak stays visible. The paper's Algorithm~1 left links without a ridge; we
+  compute it exactly.
+\item[Isn't ARI 0.95 circular?] Partly: the reference types are clusters of the same data. The
+  independent evidence is that each peak's top genes are textbook markers (never given), and the merge
+  order matches the lineage tree.
+\item[What is Cohen's $d$ / pooled s.d.?] Difference of means over the within-group spread; FCGR3A:
+  $(0.197-3.131)/0.559 = -5.25$. Backup slide.
+\item[Do spine node positions mean anything?] Default layout: PCA + stress majorisation on data-space
+  distances, so roughly yes. In the Fig.~1 style they are drawn. Read contours, pinches and links, not
+  distances.
+\item[Why a 3-D subspace for loss landscapes, not a 2-D slice?] A slice through 3 models misses the 4th
+  minimum; the subspace through all 4 contains them all. kNN on Sobol samples matches a dense grid.
+\item[Why distances, not angles, for alanine?] To test blindly: the shapes are defined by angles, so
+  giving distances means the graph must rediscover them. Marker distances follow the defining angles.
+\item[Does it scale?] GPU: $256^3$ in 5.7\,s. High-D kNN graphs develop hubs; reduction removes them
+  but did not help the extremum graph.
+\item[What would you do next?] Crossing minimisation for loop-heavy spines; spine-anchored scatterplot;
+  a panel with RNA content / doublet score of the cells at a selected saddle.
+\end{description}
+
+\section*{5. Before the talk}
+\begin{itemize}
+  \item Run \texttt{./run.sh}, open \texttt{localhost:8000}, load \texttt{\#fuel},
+        \texttt{\#pbmc3k\_types}, \texttt{\#alanine\_dipeptide} once (warms the cache).
+  \item Light theme, browser zoom so the side panel is readable from the back; close other tabs.
+  \item Keep \texttt{talk.pdf} open in a second window to switch back after the demo.
+  \item Rehearse once with a timer; the demo is where time is lost.
+\end{itemize}
+\end{document}

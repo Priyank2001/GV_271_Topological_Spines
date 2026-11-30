@@ -1,0 +1,352 @@
+\documentclass[aspectratio=169,10pt]{beamer}
+\usetheme[progressbar=frametitle,numbering=fraction]{metropolis}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{xcolor}
+\graphicspath{{fig/}}
+
+\definecolor{cdfour}{HTML}{3B7FD9}
+\definecolor{fcg}{HTML}{7B45D8}
+\definecolor{sad}{HTML}{E08A00}
+\newcommand{\CD}{\textcolor{cdfour}{\textbf{CD14 mono}}}
+\newcommand{\FC}{\textcolor{fcg}{\textbf{FCGR3A mono}}}
+\newcommand{\takeaway}[1]{\begin{alertblock}{}\centering #1\end{alertblock}}
+\setbeamerfont{caption}{size=\scriptsize}
+
+\title{Saddles in the extremum graph}
+\subtitle{How cell types connect, and what separates them (PBMC 3k)}
+\author{GV\_271 Topological Spines}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+%------------------------------------------------------------------------------------------
+\begin{frame}{The idea: cells as a landscape}
+\begin{columns}[T]
+\column{0.42\textwidth}
+\small
+\begin{itemize}
+  \item Each cell is a point in 20-D (principal components of gene expression).
+  \item $f$ = \textbf{density}: how crowded a cell's neighbourhood is.
+  \item \textbf{Peak}: the densest spot of a group: a \emph{cell type}.
+  \item \textbf{Saddle}: the lowest point on the best ridge between two peaks, where one type
+        grades into another.
+  \item \textbf{Persistence}: how far a peak rises above its saddle: \emph{how distinct} the type is.
+\end{itemize}
+\column{0.56\textwidth}
+\includegraphics[width=\linewidth]{viewer_overview.png}
+{\scriptsize The viewer on \texttt{pbmc3k\_types}: spine (left), cells in PCA (middle), persistence slider (right).}
+\end{columns}
+\end{frame}
+
+%------------------------------------------------------------------------------------------
+\begin{frame}{Data and pipeline}
+\small
+\textbf{10x Genomics PBMC 3k}: blood cells from one healthy donor; 2,638 cells after quality control.
+\medskip
+\begin{enumerate}
+  \item Normalise, log, 2,000 most variable genes $\to$ \textbf{20 principal components}
+  \item $k$-nearest-neighbour graph, $k = 15$
+  \item $f = -\log(\text{mean distance to 15 nearest cells})$, scaled to $[0,1]$
+  \item Extremum graph: steepest ascent $\to$ peaks + regions; saddles between regions
+  \item Persistence simplification at $0.04$
+\end{enumerate}
+\medskip
+\textbf{Never used to build the graph:} reference cell types, marker genes. They are used only to
+\emph{read} it afterwards.
+
+\medskip
+\textbf{Correctness:} rebuilt from scratch, giving the same 35 maxima, 74 saddles and regions (100\%).
+\end{frame}
+
+%------------------------------------------------------------------------------------------
+\begin{frame}{Six peaks = six cell types}
+\centering
+\includegraphics[height=0.66\textheight]{f1_tsne.png}
+\vspace{-0.4em}
+\begin{itemize}\small
+  \item 35 raw maxima $\to$ \textbf{6 peaks} at threshold 0.04 (stable from 0.031 to 0.056); adjusted Rand index \textbf{0.95} vs.\ reference types
+  \item CD4 + CD8 T share one peak (a continuum); 12 platelets $< k$ cannot form a peak
+\end{itemize}
+\end{frame}
+
+%------------------------------------------------------------------------------------------
+\begin{frame}{The topological spine of PBMC 3k}
+\begin{columns}[c]
+\column{0.5\textwidth}
+\centering
+\includegraphics[height=0.8\textheight]{spine_fig1_lab.png}
+\column{0.48\textwidth}
+\small
+A 20-D landscape drawn in 2-D, \emph{without projecting the cells}.
+\begin{itemize}
+  \item Each \textbf{peak} (cell type) is a set of nested contours; inner bands are higher density.
+  \item Contour size grows with the number of cells above that level.
+  \item Contours \textbf{pinch to a point at each saddle} (the figure-eight): where two types join.
+  \item Arms between peaks are the saddles; the spine keeps every peak--saddle link of the
+        extremum graph.
+\end{itemize}
+\medskip
+{\scriptsize Viewer style ``Spine: as in the paper's Fig.~1'' (Correa et al.). Node positions are drawn, not measured.}
+\end{columns}
+\end{frame}
+
+%------------------------------------------------------------------------------------------
+\begin{frame}{The same spine, drawn as NDDAV contours}
+\begin{columns}[c]
+\column{0.5\textwidth}
+\centering
+\includegraphics[height=0.82\textheight]{spine_nddav_lab.png}
+\column{0.48\textwidth}
+\small
+\begin{itemize}
+  \item Rings = isovalues of $f$ (evenly spaced, plus every saddle value); colour = density.
+  \item Above its saddles a peak's contours are circles; below a saddle they stretch along the link.
+  \item \textbf{Short, wide link} = high saddle: the two types grade into each other
+        (\CD{} -- \FC, saddle 33).
+  \item \textbf{Long, dark arms} = low loop saddles, here the platelet bridge (f = 0.16).
+\end{itemize}
+\medskip
+{\scriptsize Viewer default style ``Spine: NDDAV contours'' (as in LLNL's NDDAV).}
+\end{columns}
+\end{frame}
+
+%------------------------------------------------------------------------------------------
+\begin{frame}{The persistence slider simplifies the spine}
+\centering
+\begin{minipage}[b]{0.32\textwidth}\centering
+\includegraphics[height=0.54\textheight]{spine_nddav_t002_lab.png}\\[-0.2em]{\scriptsize 0.02: extra sub-peaks inside T (+4), CD14 mono (+2), B and NK (+1 each)}
+\end{minipage}\hfill
+\begin{minipage}[b]{0.32\textwidth}\centering
+\includegraphics[height=0.54\textheight]{spine_nddav_t004_lab.png}\\[-0.2em]{\scriptsize 0.04 (default): six cell types}
+\end{minipage}\hfill
+\begin{minipage}[b]{0.32\textwidth}\centering
+\includegraphics[height=0.47\textheight]{spine_nddav_t006_lab.png}\\[-0.2em]{\scriptsize 0.06: \FC{} merges into \CD}
+\end{minipage}
+\takeaway{A peak disappears when the threshold passes its persistence: FCGR3A mono (0.056) is the first to go.}
+\end{frame}
+
+%------------------------------------------------------------------------------------------
+\begin{frame}[plain]
+\centering
+{\large\bfseries Saddles: how cell types are connected, and what separates them}\par\smallskip
+\includegraphics[height=0.84\textheight]{f7_network.png}\par
+{\scriptsize Labels: the genes most raised on each side of the saddle (the saddle split, largest Cohen's $d$).}
+\end{frame}
+
+%------------------------------------------------------------------------------------------
+\begin{frame}{Saddle height recovers the blood family tree}
+\begin{columns}[c]
+\column{0.62\textwidth}
+\includegraphics[height=0.6\textheight]{f2_merge.png}
+\column{0.36\textwidth}
+\small
+\textbf{Merge order} (highest first):
+\begin{enumerate}
+  \item \CD{} -- \FC{} \hfill 0.81
+  \item T -- NK \hfill 0.65
+  \item T -- B \hfill 0.64
+  \item CD14 mono -- DC \hfill 0.60
+  \item T -- CD14 mono \hfill 0.50
+\end{enumerate}
+\medskip
+Within a lineage: 0.51--0.81.\\
+Across lineages: 0.16--0.50.\\
+\textbf{0 of 20 pairs inverted.}
+\end{columns}
+\takeaway{The last merge is \textbf{lymphoid $|$ myeloid}: the first split of the blood family tree.}
+\end{frame}
+
+%------------------------------------------------------------------------------------------
+\section{Zoom in: saddle 33, \CD{} $\leftrightarrow$ \FC}
+
+%------------------------------------------------------------------------------------------
+\begin{frame}{Saddle 33 in the spine}
+\begin{columns}[c]
+\column{0.5\textwidth}
+\centering
+\includegraphics[height=0.82\textheight]{spine_nddav_saddle33_lab.png}
+\column{0.48\textwidth}
+\small
+\begin{itemize}
+  \item Saddle 33 joins \CD{} (f = 0.885) and \FC{} (f = 0.866).
+  \item Saddle value \textbf{0.810}: the highest saddle in the graph, so the shortest, widest link.
+  \item Persistence $0.866 - 0.810 = \mathbf{0.056}$: the FCGR3A contours survive only a little
+        below their peak before they pinch into CD14's.
+\end{itemize}
+\medskip
+Next: \emph{why} the spine pinches here, and what differs on each side.
+\end{columns}
+\end{frame}
+
+%------------------------------------------------------------------------------------------
+\begin{frame}{A saddle is where two hills merge}
+\centering
+\includegraphics[height=0.62\textheight]{f3_superlevel.png}
+\begin{itemize}\small
+  \item Above $f = 0.810$: two islands (77 and 13 cells). Below: one.
+  \item Persistence $= 0.866 - 0.810 = \mathbf{0.056}$: a \emph{shallow} dip, so the two types are barely separate.
+\end{itemize}
+\end{frame}
+
+%------------------------------------------------------------------------------------------
+\begin{frame}{What differentiates them: the saddle split}
+\begin{columns}[T]
+\column{0.4\textwidth}
+\centering
+\includegraphics[height=0.8\textheight]{panel_saddle33_top.png}
+\column{0.58\textwidth}
+\small
+Compare the two hills \emph{above} the saddle, dimension by dimension:
+\[ d = \frac{\bar x_A - \bar x_B}{s_\text{pooled}} \quad\text{(Cohen's } d\text{)}\]
+\begin{tabular}{@{}lrr@{}}
+\toprule
+dimension & $d$ & overlap \\ \midrule
+FCGR3A & $-5.25$ & 1\% \\
+PC5 (S100A8+ / FCGR3A$-$) & $+5.12$ & 0\% \\
+LYZ & $+4.22$ & 5\% \\
+S100A8 & $+3.47$ & 4\% \\
+S100A9 & $+2.92$ & 12\% \\
+\bottomrule
+\end{tabular}
+\medskip
+
+Viewer reads it as: \textcolor{cdfour}{classical monocyte markers} vs.\
+\textcolor{fcg}{CD16 (non-classical) markers}.
+\end{columns}
+\end{frame}
+
+%------------------------------------------------------------------------------------------
+\begin{frame}{Both are monocytes; they differ along one axis}
+\centering
+\includegraphics[height=0.62\textheight]{f5_split.png}
+\takeaway{\textcolor{cdfour}{CD14, LYZ, S100A8/9} \quad vs.\quad \textcolor{fcg}{FCGR3A (CD16), MS4A7}.
+The saddle cell (\textcolor{sad}{dashed}) lies \emph{between} the hills.}
+\end{frame}
+
+%------------------------------------------------------------------------------------------
+\begin{frame}{Walking over the saddle, cell by cell}
+\begin{columns}[c]
+\column{0.58\textwidth}
+\includegraphics[width=\linewidth]{f4_path.png}
+\column{0.4\textwidth}
+\small
+Steepest-ascent path from the saddle cell into each basin.
+\begin{itemize}
+  \item $f$ dips to its minimum \textbf{at the saddle cell} (1766).
+  \item \textcolor{cdfour}{CD14 side}: CD14 on, FCGR3A off.
+  \item \textcolor{sad}{\textbf{Saddle cell}}: FCGR3A \textbf{on} (2.81) but LYZ still high (4.73).
+  \item \textcolor{fcg}{FCGR3A side}: LYZ, S100A8 fade.
+\end{itemize}
+\end{columns}
+\takeaway{The saddle sits on a cell \textbf{part-way through} the change.}
+\end{frame}
+
+%------------------------------------------------------------------------------------------
+\begin{frame}{Real biology or artefact?}
+\begin{columns}[c]
+\column{0.5\textwidth}
+\includegraphics[width=\linewidth]{study_links.png}
+\column{0.48\textwidth}
+\small
+\begin{itemize}
+  \item 317 graph edges cross this border, more than for any other pair.
+  \item Border cells are twice as often CD14$^+$FCGR3A$^+$ (15\% vs.\ 8\%).
+  \item Their RNA content lies \emph{between} the two types (not the sum, so not doublets).
+  \item The saddle stays at \textbf{0.81} after removing low-RNA cells, doublets or platelets.
+\end{itemize}
+\end{columns}
+\takeaway{Known biology: classical $\to$ intermediate $\to$ non-classical monocyte maturation.}
+\end{frame}
+
+%------------------------------------------------------------------------------------------
+\begin{frame}{Contrast: saddle 57 (T $\leftrightarrow$ B) sits on an empty cell}
+\begin{columns}[c]
+\column{0.55\textwidth}
+\includegraphics[width=\linewidth]{f6_border.png}
+\column{0.43\textwidth}
+\small
+\begin{itemize}
+  \item The split is clear: \textbf{CD79A, CD79B} (B) vs.\ \textbf{CD3D, CD3E} (T); persistence 0.246 (distinct).
+  \item But the \textbf{saddle cell} expresses \emph{none} of the markers: a low-RNA cell (336 genes,
+        bottom 1\%).
+  \item Without low-RNA cells the link drops 0.64 $\to$ 0.55.
+\end{itemize}
+\end{columns}
+\takeaway{The \textbf{split} tells what separates two peaks; the \textbf{saddle cell} tells what the bridge is made of.}
+\end{frame}
+
+%------------------------------------------------------------------------------------------
+\begin{frame}{Summary: one saddle, two answers}
+\small
+\centering
+\begin{tabular}{@{}lccll@{}}
+\toprule
+saddle & height $f$ & persistence & split runs along & reading \\ \midrule
+33\; CD14 -- FCGR3A mono & \textbf{0.81} & 0.056 & FCGR3A, LYZ, S100A8 & continuum (maturation) \\
+55\; T -- NK             & 0.65 & 0.069 & GZMB, GNLY, PRF1 & continuum via CD8 T \\
+57\; T -- B              & 0.64 & 0.246 & CD79A/B vs.\ CD3D/E & distinct; low-RNA bridge \\
+69\; T -- CD14 mono      & 0.50 & 0.388 & PC1, S100A9, CD3D & lymphoid $|$ myeloid \\
+\bottomrule
+\end{tabular}
+\bigskip
+\begin{columns}[T]
+\column{0.48\textwidth}
+\begin{block}{How connected? (height, persistence)}
+High saddle and low persistence: two ends of one continuum.\\
+Low saddle and high persistence: distinct lineages.
+\end{block}
+\column{0.48\textwidth}
+\begin{block}{What separates them? (saddle split)}
+The dimensions with the largest $|d|$ between the two hills above the saddle, named by their genes.
+\end{block}
+\end{columns}
+\end{frame}
+
+%------------------------------------------------------------------------------------------
+\begin{frame}{Takeaways}
+\begin{itemize}
+  \item With no labels, the extremum graph finds \textbf{6 peaks = 6 blood cell types}.
+  \item \textbf{Saddle heights} order the links like the blood family tree:
+        lymphoid $|$ myeloid is the deepest split.
+  \item The \textbf{saddle split} names what separates two peaks:
+        classical vs.\ non-classical monocyte genes for saddle 33.
+  \item The \textbf{saddle cell} is evidence: an in-between cell (33) or an artefact (57).
+  \item Limits: groups smaller than $k$ (platelets) cannot be peaks; low loops come from doublets
+        and platelets.
+\end{itemize}
+\end{frame}
+
+%------------------------------------------------------------------------------------------
+\appendix
+\begin{frame}{Backup: Cohen's $d$ and the pooled standard deviation}
+\[ s_\text{pooled} = \sqrt{\frac{n_A s_A^2 + n_B s_B^2}{n_A + n_B}}, \qquad
+   d = \frac{\bar x_A - \bar x_B}{s_\text{pooled}} \]
+\textbf{Example:} FCGR3A at saddle 33
+\begin{itemize}
+  \item CD14 hill: 77 cells, mean 0.197, s.d.\ 0.565; FCGR3A hill: 13 cells, mean 3.131, s.d.\ 0.525
+  \item $s_\text{pooled} = 0.559$, \quad $d = (0.197 - 3.131)/0.559 = \mathbf{-5.25}$
+\end{itemize}
+\textbf{Why pooled:} it measures spread \emph{within} the hills. The spread of all 90 cells
+together (1.17) is inflated by the gap we want to measure.
+
+
+$|d| \approx 0.2$ small, $0.5$ medium, $0.8$ large; $|d| > 3$: the histograms barely overlap.
+\end{frame}
+
+\begin{frame}{Backup: live demo in the viewer}
+\begin{enumerate}
+  \item \texttt{./run.sh}, open \texttt{localhost:8000/\#pbmc3k\_types}
+  \item Click \textbf{saddle 33} in the spine $\to$ \emph{Peak / saddle profile} shows the split
+  \item Drag the persistence slider past \textbf{0.056} $\to$ the FCGR3A peak merges into CD14
+  \item Click \textbf{saddle 55} (T -- NK) $\to$ the split changes to GZMB, GNLY, PRF1
+\end{enumerate}
+\bigskip
+\centering
+\includegraphics[height=0.5\textheight]{viewer_saddle33.png}
+\end{frame}
+
+\end{document}

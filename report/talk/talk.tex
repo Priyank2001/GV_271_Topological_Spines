@@ -1,0 +1,386 @@
+% E0 271 project talk (22 min + 6 min Q&A). Build: pdflatex talk.tex (twice). Speaker notes: talk_notes.pdf
+\documentclass[aspectratio=169,10pt]{beamer}
+\usetheme[progressbar=frametitle,numbering=fraction]{metropolis}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\graphicspath{{fig/}}
+\tikzset{box/.style={draw, rounded corners, fill=#1, align=center, minimum height=1.25cm, text width=2.15cm, font=\small}, box/.default=gray!8}
+
+\definecolor{cdfour}{HTML}{3B7FD9}
+\definecolor{fcg}{HTML}{7B45D8}
+\definecolor{sad}{HTML}{E08A00}
+\definecolor{good}{HTML}{2E7D32}
+\definecolor{bad}{HTML}{C62828}
+\newcommand{\CD}{\textcolor{cdfour}{\textbf{CD14 mono}}}
+\newcommand{\FC}{\textcolor{fcg}{\textbf{FCGR3A mono}}}
+\newcommand{\takeaway}[1]{\begin{alertblock}{}\centering #1\end{alertblock}}
+\newcommand{\cs}[1]{\textcolor{sad}{\textbf{Case study #1}}}
+
+\title{Web-Based Exploration of Extremum Graphs\\using Topological Spines}
+\subtitle{Peaks, saddles and what they mean, from 3-D volumes to 45-D molecules}
+\author{Yashi Agrawal \quad Priyank}
+\institute{E0 271 Graphics and Visualization, Indian Institute of Science, Bangalore}
+\date{November 2026}
+
+\begin{document}
+\maketitle
+
+%==========================================================================================
+\section{Problem and motivation}
+
+\begin{frame}{Scalar fields are everywhere, and their peaks are what we care about}
+\begin{columns}[T]
+\column{0.32\textwidth}\centering
+\includegraphics[height=0.36\textheight]{demo_fuel_overview.png}\\
+{\small\textbf{3-D volume}: CT / simulation\\(fuel injection, $64^3$)}
+\column{0.32\textwidth}\centering
+\includegraphics[height=0.36\textheight]{f1_tsne.png}\\
+{\small\textbf{High-D point cloud}: 2,638 blood cells in 20-D\\$f$ = density of cells}
+\column{0.32\textwidth}\centering
+\includegraphics[height=0.36\textheight]{cs_loss_mnist_trained_m4_nddav_lab.png}\\
+{\small\textbf{Loss landscape}: 55k-weight network\\$f = -\log(\text{loss})$}
+\end{columns}
+\bigskip
+\begin{itemize}
+  \item In each, the questions are the same: \textbf{where are the peaks} (stable states, cell types,
+        minima), \textbf{how are they connected} (saddles), and \textbf{which are real} (persistence)?
+  \item The structure that answers them: the \textbf{extremum graph}, peaks + the saddles between them.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Why existing pictures fall short}
+\begin{columns}[T]
+\column{0.5\textwidth}
+\begin{itemize}
+  \item \textbf{Volume rendering}: occlusion; only works for 3-D grids.
+  \item \textbf{High-D point clouds}: no direct spatial picture; projections (PCA, t-SNE) distort
+        distances and can merge or split hills.
+  \item \textbf{2-D slices of loss landscapes}~[Li et al.\ 2018]: a slice through 3 trained models
+        shows only \textbf{3 of the 4 minima}; a random plane shows \textbf{one bowl}.
+\end{itemize}
+\column{0.48\textwidth}\centering
+\includegraphics[width=\linewidth]{loss_landscape_slices_cnn_m4_e30_cnn_m4_e30_spawn2.png}\\
+{\scriptsize CIFAR-10 CNN, 4 trained models: every 2-D slice misses a minimum (ours).}
+\end{columns}
+\takeaway{We need a picture of the \emph{topology} of $f$ that does not depend on the dimension.}
+\end{frame}
+
+\begin{frame}{Our goal}
+A \textbf{browser tool} that
+\begin{enumerate}
+  \item \textbf{computes} extremum graphs of 3-D volumes \emph{and} high-dimensional point clouds,
+        accurately and fast;
+  \item \textbf{renders} them as interactive WebGL \textbf{topological spines}, with persistence simplification;
+  \item \textbf{links} the spine to domain views, so that each peak and saddle can be \emph{explained}
+        (which cells, which genes, which dimensions) and checked for robustness.
+\end{enumerate}
+\bigskip
+\textbf{Question we then ask on real data:} does the spine recover \emph{known} structure without
+being told it?
+\end{frame}
+
+%==========================================================================================
+\section{Background}
+
+\begin{frame}{Extremum graph and persistence}
+\centering
+\includegraphics[width=\textwidth]{bg_concept.png}
+\begin{itemize}\small
+  \item \textbf{Basin} of a peak: all points whose steepest ascent ends there. \textbf{Saddle}: the highest
+        point where two basins meet = the lowest point on the best ridge between two peaks.
+  \item \textbf{Persistence} = peak height $-$ saddle height: small = noise; simplifying at threshold $t$
+        merges every peak with persistence $< t$.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Topological spines~[Correa, Lindstrom, Bremer, TVCG 2011]}
+\begin{columns}[c]
+\column{0.4\textwidth}\centering
+\includegraphics[height=0.72\textheight]{spine_fig1_lab.png}
+\column{0.58\textwidth}
+\begin{itemize}
+  \item Draw the extremum graph as a \textbf{planar map}; around each peak, \textbf{nested contours} of $f$.
+  \item Contour size $\sim$ number of points above that level (\emph{basin size}); colour = height.
+  \item Contours \textbf{pinch to a point at each saddle} (figure-eight): where two hills meet.
+  \item Works in \textbf{any dimension}: only $f$, the graph and region sizes are used, never a projection
+        of the points.
+\end{itemize}
+\end{columns}
+\end{frame}
+
+%==========================================================================================
+\section{Work accomplished}
+
+\begin{frame}{Pipeline: from points or voxels to a spine}
+\centering
+\begin{tikzpicture}[node distance=0.35cm and 0.45cm, >={Stealth[length=2mm]}]
+  \node[box=blue!8] (a) {\textbf{Input}\\ volume / point cloud, $f$};
+  \node[box=blue!8, right=of a] (b) {\textbf{Neighbour graph}\\ 14-nbr grid (TTK) or kNN};
+  \node[box=green!8, right=of b] (c) {\textbf{Basins}\\ steepest ascent};
+  \node[box=green!8, right=of c] (d) {\textbf{Saddles}\\ AnyEG upper-link test};
+  \node[box=green!8, right=of d] (e) {\textbf{Persistence}\\ $p_{lo}$, $p_{hi}$, exact $p^*$};
+  \node[box=orange!10, below=0.8cm of e] (f) {\textbf{Layout}\\ PCA + stress majorisation};
+  \node[box=orange!10, left=of f] (g) {\textbf{JSON}\\ export};
+  \node[box=red!8, left=of g, text width=4.9cm] (h) {\textbf{Three.js viewer}\\ 4 spine styles, linked views, analysis};
+  \draw[->] (a)--(b); \draw[->] (b)--(c); \draw[->] (c)--(d); \draw[->] (d)--(e);
+  \draw[->] (e)--(f); \draw[->] (f)--(g); \draw[->] (g)--(h);
+\end{tikzpicture}
+\bigskip
+\begin{itemize}\small
+  \item Python, NumPy and \textbf{GPU (PyTorch)} backends, bit-identical results.
+  \item \textbf{AnyEG reproduced}: standalone CUDA build outside TTK + exact PyTorch port (27/27 cases).
+  \item Verification: a written correctness proof, brute-force checks; \textbf{512 Python + 87 JS tests}.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{The viewer: spine + linked data view}
+\centering
+\includegraphics[height=0.7\textheight]{demo_alanine_overview.png}\\
+{\small Left: spine (NDDAV contours). Middle: data view (PCA / Isomap / t-SNE), coloured by peak region.
+Right: persistence slider + persistence curve, selection, peak profile.}
+\end{frame}
+
+\begin{frame}{Linked views for every kind of data}
+\begin{columns}[T]
+\column{0.5\textwidth}\centering
+\includegraphics[width=\linewidth]{demo_fuel_overview.png}\\
+{\small \textbf{Volumes}: ray-cast volume rendering with per-region picking}
+\column{0.5\textwidth}\centering
+\includegraphics[width=\linewidth]{demo_pca3d.png}\\
+{\small \textbf{PCA 3D}: PCs on the floor, $f$ as height}
+\end{columns}
+\medskip
+\begin{itemize}\small
+  \item Also: scatterplot with brushing, WebGL parallel coordinates, 3-D height mode of the spine.
+  \item 4 spine styles: NDDAV, the paper's Minkowski-sum contours, Fig.~1 bands, discs-and-lines.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Analysis tools: compare, profile, saddle split}
+\begin{columns}[T]
+\column{0.56\textwidth}\centering
+\includegraphics[height=0.47\textheight]{demo_compare.png}\\
+{\small \textbf{Compare mode}: two methods / settings side by side (here ours vs AnyEG).}
+\column{0.42\textwidth}\centering
+\includegraphics[height=0.47\textheight]{panel_saddle33_top.png}\\
+{\small \textbf{Saddle split}: which dimensions separate the two peaks a saddle joins (Cohen's $d$).}
+\end{columns}
+\medskip
+{\small Also: \textbf{peak profile} (what sets a peak's region apart), clustering (KMeans / DBSCAN) with ARI
+against known labels.}
+\end{frame}
+
+\begin{frame}{Demo}
+\centering
+{\Large\textbf{Live demo}} \quad {\small(\texttt{./run.sh} $\to$ \texttt{localhost:8000})}
+\bigskip
+\begin{enumerate}
+  \item \texttt{\#fuel}: volume rendering $\leftrightarrow$ spine; click a peak $\to$ its region in 3-D.
+  \item \texttt{\#pbmc3k\_types}: drag the persistence slider (14 $\to$ 6 $\to$ 5 peaks); switch spine style.
+  \item Click \textbf{saddle 33} $\to$ saddle split: CD14 vs FCGR3A monocyte genes.
+  \item \texttt{\#alanine\_dipeptide}: the 3-shape triangle; colour by Ramachandran label.
+  \item Compare mode: ours vs AnyEG.
+\end{enumerate}
+\end{frame}
+
+%==========================================================================================
+\section{Results and evaluation}
+
+\begin{frame}{Evaluation 1: is the graph correct?}
+\small
+\begin{tabular}{@{}p{3.6cm}p{10.2cm}@{}}
+\toprule
+Test (known answer) & Result \\ \midrule
+Ackley grids, $d = 2$--$5$ & $3^d$ lattice of peaks; all 12 / 54 / 216 / 810 links found \\
+Ackley on kNN graphs & exact peaks for $k \ge 6$ (2-D, 3-D), $k \ge 15$ (4-D) \\
+Rings (2/3/10-D) & exact 6-cycle for $k$ = 10--40 (2-D) \dots\ 20--80 (10-D) \\
+Volcano (paper, Fig.~5) & $p_{hi} \in [0.28, 0.51]$ gives ring / ring / chain as in the paper \\
+vs AnyEG (9 inputs) & same maxima and basins; our merge tree exact on 9/9; AnyEG adds false links on 5 \\
+GPU (RTX 3090) & $128^3$: 2.9\,s $\to$ 0.70\,s; \quad $256^3$: 43\,s $\to$ 5.7\,s \\
+\bottomrule
+\end{tabular}
+\bigskip
+\takeaway{Then the real test: \textbf{three case studies} where the truth is known but \emph{never
+given} to the graph.}
+\end{frame}
+
+% ---------------------------- case study 1: PBMC ----------------------------------------
+\begin{frame}{\cs{1}: blood cells (PBMC 3k): peaks are cell types}
+\begin{columns}[c]
+\column{0.5\textwidth}\centering
+\includegraphics[width=\linewidth]{f7_network.png}
+\column{0.48\textwidth}
+\small
+2,638 cells, 20 PCs, $f$ = density, $k = 15$. \emph{Labels never used to build the graph.}
+\begin{itemize}
+  \item \textbf{6 peaks = 6 cell types} (77--98\% purity, ARI \textbf{0.95}); each topped by its textbook
+        marker genes (rank 1--4).
+  \item \textbf{Saddle height = how closely two types are connected.} Within-lineage saddles (0.51--0.81)
+        are all above cross-lineage ones (0.16--0.50): the merge tree \textbf{is the blood family tree},
+        lymphoid $|$ myeloid at the root (15/15 settings).
+\end{itemize}
+\end{columns}
+\end{frame}
+
+\begin{frame}{\cs{1}: a saddle says \emph{what} separates two cell types}
+\begin{columns}[c]
+\column{0.5\textwidth}\centering
+\includegraphics[height=0.36\textheight]{f5_split.png}\\[0.2em]
+\includegraphics[height=0.36\textheight]{f4_path.png}
+\column{0.48\textwidth}
+\small
+\textbf{Saddle 33}: \CD{} $\leftrightarrow$ \FC, f = 0.81, persistence \textbf{0.056}.
+\begin{itemize}
+  \item Split (cells above the saddle, Cohen's $d$): FCGR3A $-5.3$, LYZ $+4.2$, S100A8 $+3.5$:
+        both monocytes, separated along \textbf{one axis}.
+  \item The saddle cell is \textbf{in between}: FCGR3A on, LYZ still high.
+  \item Survives removing low-RNA cells, doublets and platelets; border twice as rich in CD14$^+$FCGR3A$^+$
+        cells (15\% vs 8\%).
+\end{itemize}
+\takeaway{The known classical $\to$ non-classical monocyte maturation.}
+\end{columns}
+\end{frame}
+
+% ---------------------------- case study 2: alanine -------------------------------------
+\begin{frame}{\cs{2}: a molecule (alanine dipeptide): saddles predict dynamics}
+\begin{columns}[c]
+\column{0.3\textwidth}\centering
+\includegraphics[height=0.36\textheight]{cs_alanine_dipeptide_nddav_lab.png}\\
+{\scriptsize The spine: 3 shapes, a triangle of saddles}
+\column{0.68\textwidth}\centering
+\includegraphics[height=0.4\textheight]{alanine_dipeptide_study.png}
+\end{columns}
+\footnotesize
+30\,ns MD simulation, 5,000 shapes $\times$ \textbf{45 atom distances}; no angles, no time order given.
+\begin{itemize}
+  \item \textbf{3 peaks = the 3 known shapes} $\alpha_R$, PPII, $\beta$ (97--98\% purity, ARI 0.94).
+  \item \textbf{Saddle height predicts transition rate} measured in the unseen trajectory:
+        44.5 $>$ 13.9 $>$ 3.5 moves/ns, exact order; slope $e^{-1.17}$ per kT (Arrhenius: $e^{-1}$).
+  \item \textbf{Persistence predicts dwell time}: 51 / 15 / 5\,ps, same order.
+\end{itemize}
+\end{frame}
+
+% ---------------------------- case study 3: loss landscapes -----------------------------
+\begin{frame}{\cs{3}: neural-network loss landscapes}
+\begin{columns}[c]
+\column{0.27\textwidth}\centering
+\includegraphics[width=\linewidth]{cs_loss_mnist_random_m4_nddav_lab.png}\\
+{\scriptsize 4 \textbf{random} MLPs: one basin}
+\column{0.33\textwidth}\centering
+\includegraphics[width=\linewidth]{cs_loss_mnist_trained_m4_nddav_lab.png}\\
+{\scriptsize 4 \textbf{trained} MLPs: 4 peaks, 6 saddles}
+\column{0.38\textwidth}
+\small
+MNIST MLP (55k weights); 3-D subspace through 4 networks; $f = -\log L$; minima = peaks.
+\begin{itemize}
+  \item \textbf{Random}: the only real basin is the \emph{uniform guess} (loss 2.305 $\approx \ln 10$),
+        not any of the networks.
+  \item \textbf{Trained}: one peak per network, every pair linked (a tetrahedron); barriers at loss
+        0.85--1.01.
+  \item \textbf{CIFAR-10}: kNN found every dense-grid minimum in all 432 runs (barrier error $\le$ 5.2\%);
+        2-D slices miss minima.
+\end{itemize}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Evaluation 2: critically, what does not work}
+\footnotesize
+\begin{columns}[T]
+\column{0.5\textwidth}
+\textbf{Method}
+\begin{itemize}
+  \item \textbf{$k$ matters}: too small splits basins (MNIST $k=8$: 6 peaks, not 4); groups smaller than $k$
+        cannot be peaks (12 platelets).
+  \item \textbf{Saddles can sit on artefacts}: PBMC T--B and T--CD14 links run through low-RNA cells; DC loops
+        through doublets. Check the saddle cell, not just the split.
+  \item \textbf{Loop filter} can drop a real low pass (alanine $\alpha_R$--$\beta$ kept in 7/14 settings).
+  \item Reference labels are \emph{clusters of the same data}: ARI is partly circular.
+\end{itemize}
+\column{0.5\textwidth}
+\textbf{Visualisation}
+\begin{itemize}
+  \item \textbf{Layout}: stress beats PCA everywhere, but loop-heavy graphs cross heavily
+        (0 crossings on rings, \textbf{4,908} on \emph{silicium}).
+  \item Spine node positions are \emph{drawn}, not measured: distances between nodes mean nothing.
+  \item Viewer limit: the slider cannot hide the last noise peak when only one is left.
+  \item Tests: 512 Python pass (3 skipped); \textbf{86/87} JS (\emph{fuel} symmetry test broke after the
+        switch to 14-neighbour grids).
+\end{itemize}
+\end{columns}
+\end{frame}
+
+%==========================================================================================
+\section{Conclusions}
+
+\begin{frame}{Conclusions}
+\begin{itemize}
+  \item A browser tool that computes \textbf{correct} extremum graphs (volumes and point clouds, CPU and
+        GPU) and draws them as interactive \textbf{topological spines} with linked views.
+  \item \textbf{Without labels or time}, the spine recovered
+  \begin{itemize}
+    \item cell types and the blood lineage tree (PBMC 3k), and \emph{what} separates two types;
+    \item molecular shapes, with saddle heights that \textbf{predict} transition rates (alanine);
+    \item loss minima and barriers that 2-D slices miss (MNIST, CIFAR-10).
+  \end{itemize}
+  \item \textbf{Saddles carry the story}: height = how connected, persistence = how distinct,
+        split = what differs.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Difficulties and challenges}
+\small
+\begin{itemize}
+  \item \textbf{Getting saddles right} was the hardest part. Real data has no ground truth and
+        methods disagreed:
+  \begin{itemize}
+    \item our first saddles linked unrelated basins that met at a bowl's floor (41--65\% PL-valid);
+    \item the paper's Algorithm~1 for $p^*$ left links without a ridge to their peaks.
+  \end{itemize}
+  \item Fixed with neutral yardsticks (Ackley, rings, volcano), a written proof and a full AnyEG port, which
+        exposed a \textbf{bug in AnyEG's CPU assembly} and a flaw in our loop saddles.
+  \item \textbf{Scale}: high-D kNN graphs get lopsided (hubs); $256^3$ volumes needed the GPU backend.
+  \item \textbf{Not done}: crossing minimisation; spine-anchored scatterplot.
+\end{itemize}
+\end{frame}
+
+\begin{frame}[standout]
+Thank you \\[0.5em]
+{\normalsize Questions?}
+\end{frame}
+
+%==========================================================================================
+\appendix
+\begin{frame}{Backup: Cohen's $d$ and the pooled standard deviation}
+\[ s_\text{pooled} = \sqrt{\frac{n_A s_A^2 + n_B s_B^2}{n_A + n_B}}, \qquad
+   d = \frac{\bar x_A - \bar x_B}{s_\text{pooled}} \]
+\begin{itemize}
+  \item FCGR3A at saddle 33: CD14 hill 77 cells, mean 0.197, s.d.\ 0.565; FCGR3A hill 13 cells, mean
+        3.131, s.d.\ 0.525 $\Rightarrow s_\text{pooled} = 0.559$, $d = -5.25$.
+  \item Pooled = spread \emph{within} the hills; the spread of all 90 cells (1.17) is inflated by the gap.
+  \item $|d| \approx 0.2$ small, 0.5 medium, 0.8 large; $|d| > 3$: barely overlapping.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Backup: PBMC 3k, contrast saddle 57 (T $\leftrightarrow$ B)}
+\begin{columns}[c]
+\column{0.55\textwidth}
+\includegraphics[width=\linewidth]{f6_border.png}
+\column{0.43\textwidth}\small
+\begin{itemize}
+  \item Split is clear (CD79A/B vs CD3D/E), persistence 0.246.
+  \item But the saddle \emph{cell} expresses none of the markers: a low-RNA cell (336 genes).
+  \item Without low-RNA cells: 0.64 $\to$ 0.55.
+\end{itemize}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Backup: the spine as NDDAV contours and the persistence slider}
+\centering
+\includegraphics[height=0.78\textheight]{spine_nddav_lab.png}
+\end{frame}
+
+\end{document}

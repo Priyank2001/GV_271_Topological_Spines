@@ -1,0 +1,429 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{graphicx}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{enumitem}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\setlist{itemsep=2pt,topsep=4pt}
+\captionsetup{font=small,labelfont=bf}
+\graphicspath{{fig/}}
+\definecolor{sad}{HTML}{E08A00}
+\newcommand{\cdfour}{\textcolor[HTML]{3B7FD9}{\textbf{CD14 monocyte}}}
+\newcommand{\fcg}{\textcolor[HTML]{7B45D8}{\textbf{FCGR3A monocyte}}}
+\newcommand{\key}[1]{\par\smallskip\noindent\fbox{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule}{\small #1}}\smallskip}
+
+\title{\textbf{pbmc3k\_types: peaks, saddles, and how a saddle separates two cell types}\\[4pt]
+\large A walk-through with pictures from the GV\_271 Topological Spines viewer}
+\author{}
+\date{30 November 2026}
+
+\begin{document}
+\maketitle
+\vspace{-1.5em}
+
+\begin{abstract}
+\noindent This note answers three questions about the \texttt{pbmc3k\_types} entry of the viewer:
+\textbf{(1)} is the pipeline output correct, \textbf{(2)} how many peaks do we see, and
+\textbf{(3)} what does a saddle between two peaks tell us, i.e.\ how are the two peaks
+differentiated at the saddle? Short answers: \textbf{yes}, it reproduces exactly from the
+data; \textbf{6 peaks} at the default threshold 0.04; and the worked example (saddle 33, between
+the \cdfour{} and \fcg{} peaks) shows a saddle that sits on a real \emph{in-between} cell: the
+two hills differ along one gene axis (CD14/LYZ/S100A8 versus FCGR3A/MS4A7), and the low
+persistence (0.056) says the two types form a continuum, the known classical $\to$
+intermediate $\to$ non-classical monocyte maturation.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+%==========================================================================================
+\section{The dataset in one page}
+
+\textbf{10x Genomics PBMC 3k}: white blood cells from one healthy donor, about 2,700 cells,
+$\sim$33,000 genes each. It is the standard example dataset of single-cell biology.
+\texttt{scripts/add\_pbmc3k.py} turns it into a point cloud with a scalar function:
+
+\begin{enumerate}
+  \item \textbf{Quality control:} keep cells with 200--2,499 detected genes and $<5\%$
+        mitochondrial reads; keep genes seen in $\ge 3$ cells $\Rightarrow$ \textbf{2,638 cells}.
+  \item \textbf{Normalise:} scale each cell to 10,000 counts, take $\log(1+x)$.
+  \item \textbf{Reduce:} the 2,000 most variable genes $\to$ standardise $\to$
+        \textbf{20 principal components}. Each cell is a point in $\mathbb{R}^{20}$.
+  \item \textbf{Neighbourhood graph:} $k$-nearest neighbours, $k=15$.
+  \item \textbf{Scalar $f$ = density:} $f = -\log(\text{mean distance to the 15 nearest cells})$
+        in the first 10 PCs, rescaled to $[0,1]$. A crowded neighbourhood is high ground.
+\end{enumerate}
+
+\key{\textbf{The mental picture.} Think of $f$ as a landscape over the cells.
+A \textbf{peak} (maximum) is the densest spot of a group of similar cells: a cell type.
+A \textbf{saddle} is the lowest point on the best ridge between two peaks: the
+\emph{thinnest} place where one cell type grades into another. \textbf{Persistence} is how far the
+lower peak rises above that saddle: how deep the valley between the two types is, i.e.\ how
+distinct they are.}
+
+Besides the 20 PCs, the viewer stores 34 \textbf{marker genes} as \emph{features}
+(not coordinates), and each cell's \textbf{reference cell type} (8 types). Neither is used to
+build $f$ or the graph; they are only used afterwards to \emph{read} it.
+
+%==========================================================================================
+\section{Is it correct?}
+
+Every stage was checked independently against the files the viewer uses
+(\texttt{generator/datasets/}\allowbreak\texttt{pbmc3k\_types/} and \texttt{web/data/pbmc3k\_types.json}).
+
+\begin{table}[H]\centering\small
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{\begin{tabular}{@{}p{4.2cm}p{10.8cm}@{}}
+\toprule
+Check & Result \\ \midrule
+Size & 2,638 cells $\times$ 20 PCs, 34 marker-gene features: the standard PBMC 3k numbers \\
+Reference labels & every type expresses its textbook markers (table below) \\
+$f$ recomputed from the points & max.\ difference $4.6\times10^{-8}$ \\
+$f$ in the viewer file & max.\ difference $5\times10^{-5}$ (JSON rounding only) \\
+Extremum graph rebuilt from scratch & same 35 maxima, same 74 saddles, same vertices,
+region of every cell identical (100\%), persistence within $5\times10^{-7}$ \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\noindent Mean log-expression of marker genes per reference type (the labels make sense):
+
+\begin{table}[H]\centering\footnotesize
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{\begin{tabular}{@{}lrrrrrrrrrrr@{}}
+\toprule
+type & CD3D & IL7R & CD8A & NKG7 & GNLY & MS4A1 & CD79A & CD14 & LYZ & FCGR3A & FCER1A \\ \midrule
+CD4 T           & \textbf{2.12} & \textbf{1.46} & 0.20 & 0.24 & 0.17 & 0.08 & 0.08 & 0.03 & 0.94 & 0.07 & 0.02 \\
+CD8 T           & \textbf{2.33} & 1.18 & \textbf{1.07} & \textbf{3.39} & 0.83 & 0.08 & 0.04 & 0.03 & 0.84 & 0.51 & 0.02 \\
+NK              & 0.19 & 0.30 & 0.14 & \textbf{4.71} & \textbf{4.44} & 0.10 & 0.02 & 0.01 & 0.83 & \textbf{2.16} & 0.04 \\
+B               & 0.11 & 0.21 & 0.05 & 0.17 & 0.14 & \textbf{2.15} & \textbf{2.79} & 0.00 & 0.86 & 0.06 & 0.00 \\
+CD14 monocyte   & 0.16 & 0.19 & 0.03 & 0.33 & 0.22 & 0.09 & 0.07 & \textbf{1.54} & \textbf{5.10} & 0.18 & 0.04 \\
+FCGR3A monocyte & 0.11 & 0.20 & 0.05 & 0.55 & 0.18 & 0.12 & 0.06 & 0.26 & 3.23 & \textbf{2.77} & 0.01 \\
+Dendritic       & 0.40 & 0.31 & 0.12 & 0.54 & 0.28 & 0.08 & 0.39 & 0.22 & 4.06 & 0.17 & \textbf{1.78} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+\noindent (Megakaryocytes/platelets, 12 cells: PPBP = 6.02.)
+
+\paragraph{One small note.} The viewer file (\texttt{web/data/pbmc3k\_types.json}) is older than
+the regenerated dataset files, but rebuilding gives exactly the same graph, so it is not stale.
+
+%==========================================================================================
+\section{How many peaks?}
+
+The raw extremum graph has \textbf{35 maxima and 74 saddles}. Most maxima are tiny density bumps.
+The \emph{peak persistence} slider removes every peak whose persistence is below the threshold.
+At the viewer's default, \textbf{0.04}, \textbf{6 peaks and 9 saddles} remain
+(Fig.~\ref{fig:overview}; the counter in the right panel reads ``6 of 35 peaks $\cdot$ 9 of 74 saddles'').
+
+\begin{table}[H]\centering\small
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{\begin{tabular}{@{}rrrlll@{}}
+\toprule
+threshold & 0.01 & 0.02 & 0.03 & \textbf{0.04--0.05} & 0.06 \;\; 0.07--0.10 \;\; 0.2 \\
+peaks     & 21 & 14 & 9 & \textbf{6} & 5 \;\;\;\;\;\; 4 \;\;\;\;\;\;\;\;\;\;\;\;\; 3 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+Six is a \textbf{stable plateau} from 0.031 to 0.056: the slider can move across that whole range
+without changing the answer.
+
+\begin{figure}[H]\centering
+\includegraphics[width=\textwidth]{viewer_overview.png}
+\caption{The viewer on \texttt{pbmc3k\_types} (screenshot). Left: the spine, where circles are peaks
+(size = number of cells, colour = height $f$) and small squares are saddles (grey: a saddle that
+merges two peaks; orange: a saddle that closes a loop). Middle: the cells in PCA, coloured by
+peak region. Right: the persistence slider at 0.04 and the persistence curve (blue: peaks,
+red: saddles, as the threshold changes).}
+\label{fig:overview}
+\end{figure}
+
+\begin{table}[H]\centering\small
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{\begin{tabular}{@{}rrlrl@{}}
+\toprule
+peak id & cells & contents (reference types) & persistence & reading \\ \midrule
+0  & 1,473 & 77\% CD4 T, 21\% CD8 T & global max & \textbf{T cells} \\
+12 & 487 & 94\% CD14 monocyte & 0.388 & \textbf{classical monocytes} \\
+11 & 342 & 98\% B & 0.246 & \textbf{B cells} \\
+32 & 25  & 96\% dendritic & 0.115 & \textbf{dendritic cells} \\
+30 & 140 & 98\% NK & 0.069 & \textbf{NK cells} \\
+15 & 171 & 96\% FCGR3A monocyte & 0.056 & \textbf{non-classical monocytes} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\paragraph{Why 6 and not 8 reference types?}
+\begin{itemize}
+\item \textbf{CD4 and CD8 T share one peak.} In density they form one continuous cloud; there is no
+      valley between them deep enough to make a second peak. This is known for this dataset.
+\item \textbf{Platelets (12 cells) cannot be a peak.} With $k=15$, a group smaller than 15 cannot have
+      a crowded neighbourhood of its own. They appear instead as the low loop saddle 72 (f = 0.16).
+\end{itemize}
+
+\begin{figure}[H]\centering
+\includegraphics[width=\textwidth]{f1_tsne.png}
+\caption{The same cells in t-SNE (the viewer's stored t-SNE embedding). Left: the six peak regions
+with the nine saddle cells marked. Right: the reference types. The peak regions match the types,
+apart from CD4/CD8 T (one region) and the platelets (no region of their own). Agreement:
+adjusted Rand index 0.95 with CD4 and CD8 T merged (\texttt{comparison/results/pbmc3k\_study.md}).}
+\end{figure}
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.92\textwidth]{f2_merge.png}
+\caption{The six peaks and nine saddles by height. Each solid black line is a merge saddle at its
+height; dotted orange lines are loop saddles. The coloured bar under each peak is its persistence.
+Merge order, highest first: CD14--FCGR3A (0.81), T--NK (0.65), T--B (0.64), CD14--DC (0.60), and
+finally T--CD14 (0.50), the lymphoid $|$ myeloid split, which is the first split of the blood
+family tree.}
+\end{figure}
+
+%==========================================================================================
+\section{What a saddle is: lowering the water level}
+
+Picture flooding the landscape and letting the water drain slowly. Write
+$\{f > t\}$ for the cells above water at level $t$ (the \emph{superlevel set}).
+
+\begin{itemize}
+\item At a high level only the peak tops are above water: separate islands, one per peak.
+\item As the water drops, the islands grow. At the moment two islands \textbf{touch}, the cell where
+      they touch is the \textbf{saddle}, and its height is the saddle value.
+\item Below the saddle value the two peaks are a single island. Above it they are two.
+\end{itemize}
+
+\key{So the saddle is the exact place and height at which two cell types stop being separable by
+density. Above it the cells are cleanly ``this type'' or ``that type''; at it they meet.
+\textbf{Persistence} = (lower peak's height) $-$ (saddle height): how long the smaller island
+survives on its own as the water drops.}
+
+%==========================================================================================
+\section{Worked example: saddle 33, \cdfour{} $\leftrightarrow$ \fcg}
+
+This is the highest saddle in the graph: \textbf{f = 0.810}, joining peak 12 (CD14 monocytes,
+f = 0.885) and peak 15 (FCGR3A monocytes, f = 0.866). Its \textbf{persistence is
+0.866 $-$ 0.810 = 0.056}, the smallest of the six peaks. If the slider goes above 0.056, peak 15
+merges into peak 12 and only 5 peaks remain.
+
+\begin{figure}[H]\centering
+\includegraphics[width=\textwidth]{viewer_saddle33.png}
+\caption{Saddle 33 selected in the viewer (screenshot). The spine highlights it; the PCA view
+dims everything except the two regions it joins (blue: peak 12, purple: peak 15); the Selection
+panel lists value 0.8103, persistence 0.0558, ``merges two peaks'', saddle vertex 1,766.}
+\end{figure}
+
+\subsection{Step 1: two hills that touch at f = 0.810}
+
+\begin{figure}[H]\centering
+\includegraphics[width=\textwidth]{f3_superlevel.png}
+\caption{Left: number of islands in the two monocyte basins as the water level $t$ drops. Just
+above the saddle (0.811) there are two islands; just below it (0.809) there is one. (Above 0.83
+the CD14 hill has small sub-peaks of its own, which have persistence below 0.04 and are hidden at
+the default threshold.) Middle/right: the cells above water, in t-SNE. At $f>0.811$: 77 cells on the
+CD14 island (blue) and 13 on the FCGR3A island (purple). At $f>0.809$ the saddle cell (orange)
+joins them into one.}
+\end{figure}
+
+\subsection{Step 2: what separates the two hills (the viewer's saddle split)}
+
+Selecting a saddle in the viewer fills the \textbf{Peak / saddle profile} panel with a
+\emph{saddle split}: it takes the cells of the two hills above the saddle height (the 77 and 13
+cells above) and compares them dimension by dimension, over the 20 PCs and the 34 marker genes.
+For each dimension it shows:
+
+\begin{itemize}
+\item the two histograms in the peaks' colours, with the median of each (solid ticks);
+\item the saddle cell's own value (dashed tick), and whether it lies \emph{between} the medians;
+\item \textbf{Cohen's $d$} = (mean of hill A $-$ mean of hill B) / pooled standard deviation.
+      $|d|\ge 0.8$ is conventionally large, and $|d| > 3$ means the hills hardly overlap;
+\item the \textbf{overlap} of the two histograms (0\% = fully apart, 100\% = identical).
+\end{itemize}
+
+The dimensions at the top, sorted by $|d|$, are the axes the split runs along.
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.78\textwidth]{panel_saddle33.png}
+\caption{The saddle-split panel for saddle 33 (screenshot, 8 most distinctive of 54 dimensions).
+The summary reads: ``the split runs along FCGR3A ($d$ $-$5.25), PC5 (S100A8+ / FCGR3A$-$)
+($d$ +5.12), LYZ ($d$ +4.22)''; ``reads as: peak 12 \emph{classical monocyte markers} vs peak 15
+\emph{CD16 (non-classical monocyte, NK) markers}''.}
+\end{figure}
+
+\begin{table}[H]\centering\small
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{\begin{tabular}{@{}lrrrrrc@{}}
+\toprule
+dimension & $d$ & CD14 hill median & FCGR3A hill median & saddle cell & overlap & between? \\ \midrule
+FCGR3A & $-5.25$ & 0.00 & 3.14 & 2.81 & 1\% & yes \\
+PC5 (S100A8+ / FCGR3A$-$) & $+5.12$ & 3.50 & $-7.35$ & $-2.82$ & 0\% & yes \\
+LYZ & $+4.22$ & 5.02 & 3.10 & 4.73 & 5\% & yes \\
+S100A8 & $+3.47$ & 4.23 & 1.28 & 1.98 & 4\% & yes \\
+S100A9 & $+2.92$ & 4.94 & 2.62 & 2.33 & 12\% & no \\
+CD14 & $+1.63$ & 1.94 & 0.00 & 0.00 & 29\% & yes \\
+MS4A7 & $-1.46$ & 0.00 & 2.25 & 1.41 & 44\% & yes \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{figure}[H]\centering
+\includegraphics[width=\textwidth]{f5_split.png}
+\caption{The same split as histograms (recomputed from the project data). Blue: the CD14 hill
+(77 cells above the saddle); purple: the FCGR3A hill (13 cells); orange dashed: the saddle cell.}
+\end{figure}
+
+\key{\textbf{How the saddle differentiates the two peaks.} Both hills are monocytes (both high in
+LYZ and the myeloid genes), so they do \emph{not} differ in lineage. They differ along
+\textbf{one programme}: the \emph{classical} genes CD14, LYZ, S100A8, S100A9 on one side and the
+\emph{non-classical} genes FCGR3A (CD16) and MS4A7 on the other. PC5 is almost exactly that axis
+(its name, ``S100A8+ / FCGR3A$-$'', says so). On nearly every one of these dimensions the saddle cell
+lies \textbf{between} the two hills' medians.}
+
+\subsection{Step 3: walking over the saddle, cell by cell}
+
+The extremum graph assigns every cell to a peak by \emph{steepest ascent}: from each cell, step to
+the highest neighbour, until no neighbour is higher. Starting at the saddle cell and climbing into
+each basin gives the best ridge path between the two peaks:
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.86\textwidth]{f4_path.png}
+\caption{Top: $f$ along the ridge path. It dips to its minimum exactly at the saddle cell 1766 (the
+left end, cell 97, is a CD14 sub-peak that merges into peak 12 at the default threshold). Bottom:
+marker genes along the same path.}
+\end{figure}
+
+\begin{table}[H]\centering\small
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{\begin{tabular}{@{}rrlrrrrrr@{}}
+\toprule
+cell & $f$ & reference type & CD14 & LYZ & S100A8 & S100A9 & FCGR3A & MS4A7 \\ \midrule
+97   & 0.863 & CD14 mono   & 1.24 & 4.80 & 2.38 & 4.38 & 0.00 & 0.00 \\
+1748 & 0.845 & CD14 mono   & 2.48 & 5.20 & 3.88 & 4.57 & 0.00 & 1.54 \\
+1704 & 0.835 & CD14 mono   & 2.04 & 4.98 & 2.04 & 3.54 & 0.00 & 0.00 \\
+\textcolor{sad}{\textbf{1766}} & \textcolor{sad}{\textbf{0.810}} & FCGR3A mono & 0.00 & \textbf{4.73} & 1.98 & 2.33 & \textbf{2.81} & 1.41 \\
+1292 & 0.830 & FCGR3A mono & 0.00 & 2.99 & 1.31 & 2.47 & 2.21 & 1.85 \\
+1673 & 0.866 & FCGR3A mono & 0.00 & 3.25 & 1.87 & 0.00 & 2.69 & 0.00 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\noindent Reading the path:
+\begin{itemize}
+\item \textbf{CD14 side:} CD14 is on, FCGR3A is off.
+\item \textbf{The saddle cell 1766 is the hinge.} It has already switched FCGR3A on (2.81) and has
+      MS4A7, but it still carries almost CD14-level LYZ (4.73) and some S100A8/S100A9. It is a
+      cell \emph{part-way through} the change, not a member of either clean group.
+\item \textbf{FCGR3A side:} LYZ and the S100 genes fade, and FCGR3A stays on.
+\end{itemize}
+
+\subsection{Step 4: is the saddle real biology or an artefact?}
+
+A saddle can also sit on a damaged cell, a doublet (two cells in one droplet) or a rare cell type,
+so the in-between cell has to be checked.
+
+\begin{figure}[H]\centering
+\includegraphics[width=\textwidth]{f6_border.png}
+\caption{Left: cells on the border between the two basins (149 cells touching a cross-basin graph
+edge; 317 such edges, more than for any other pair of peaks) are twice as often CD14+FCGR3A+
+``intermediate'' monocytes (15\%) as the rest of the two basins (8\%). Right: the saddle-33 cell
+expresses the monocyte genes. The saddle-57 cell (T--B, next section) expresses none of the markers.}
+\end{figure}
+
+\noindent Evidence that saddle 33 is \textbf{real} (from \texttt{comparison/results/pbmc3k\_study.md},
+which reruns the graph with suspect cells removed):
+\begin{itemize}
+\item the saddle stays at \textbf{0.81} after removing low-RNA cells, doublet-like cells or platelets;
+\item the border cells' RNA content (median 3,223 counts) lies \emph{between} the two types
+      (2,276 and 3,876), whereas a doublet would carry roughly the sum ($\sim$6,000);
+\item the gradient along the link is smooth, not a jump (next figure, left).
+\end{itemize}
+
+\begin{figure}[H]\centering
+\includegraphics[width=\textwidth]{study_links.png}
+\caption{From the project's earlier study (\texttt{comparison/results/pbmc3k\_study.png}): gene
+expression along the two highest links. Left, the monocyte link of saddle 33: CD14 and S100A8 fall
+gradually while FCGR3A, MS4A7 and CDKN1C rise.}
+\end{figure}
+
+\key{\textbf{Conclusion for saddle 33.} The saddle separates the two peaks along the classical
+$\leftrightarrow$ non-classical monocyte axis, and its small persistence (0.056, a shallow valley)
+says the two types are \textbf{two ends of one continuum}, not two unrelated populations. This
+matches the known biology: classical CD14 monocytes mature into non-classical FCGR3A (CD16)
+monocytes through ``intermediate'' monocytes that carry both markers.}
+
+%==========================================================================================
+\section{Contrast: saddle 57 (T $\leftrightarrow$ B), a saddle on an empty cell}
+
+Saddle 57 joins the T peak and the B peak at f = 0.642 with persistence 0.246, a deep valley, so
+these are clearly distinct types. Its split runs along PC2 ($d$ +7.17) and the B-cell genes CD79A,
+CD79B, MS4A1 against the T-cell genes CD3D, CD3E, IL7R.
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.78\textwidth]{panel_saddle57.png}
+\caption{The saddle-split panel for saddle 57 (screenshot).}
+\end{figure}
+
+\noindent But look at the \textbf{saddle cell itself}: CD3D, IL7R, CD79A and MS4A1 are \textbf{all 0}
+(Fig.~6, right). It is a B-labelled cell with very little RNA (336 genes detected, the bottom 1\% of
+its basin). The panel still marks it as ``between'' because 0 is the lower of the two medians.
+This is not an in-between cell: it is a near-empty cell that looks like everything and nothing.
+The project's removal test agrees: without low-RNA cells this link drops to 0.55, and it disappears
+when all suspect cells are removed.
+
+\key{\textbf{Lesson.} A saddle's \emph{split} says what separates the two peaks; the saddle
+\emph{cell} says what the bridge between them is made of. Check both. A good bridge expresses a
+mix of both sides' genes (saddle 33); a bad one expresses nothing (saddle 57).}
+
+%==========================================================================================
+\section{All nine saddles at threshold 0.04}
+
+\begin{table}[H]\centering\small
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{\begin{tabular}{@{}rrrllll@{}}
+\toprule
+id & $f$ & pers. & kind & joins & split runs along & reading \\ \midrule
+33 & 0.810 & 0.056 & merge & CD14 -- FCGR3A mono & FCGR3A, PC5, LYZ & \textbf{continuum} \\
+55 & 0.652 & 0.069 & merge & T -- NK & GZMB, PC3, PC2, GNLY & \textbf{continuum} (via CD8 T) \\
+57 & 0.642 & 0.246 & merge & T -- B & PC2, CD79A, CD79B & partly low-RNA cells \\
+66 & 0.599 & 0.115 & merge & CD14 mono -- DC & FCER1A, CD1C, PC2 & myeloid relatives \\
+68 & 0.511 & 0.204 & loop & FCGR3A mono -- DC & PC6, FCER1A, PC8 & doublets or large DCs \\
+69 & 0.498 & 0.388 & merge & T -- CD14 mono & PC1, TYROBP, S100A9 & lymphoid $|$ myeloid root; low-RNA cells \\
+70 & 0.487 & 0.228 & loop & B -- DC & PC1, FCER1A, CLEC10A & doublets or large DCs \\
+71 & 0.480 & 0.235 & loop & T -- DC & PC1, CLEC10A, FCER1A & doublets or large DCs \\
+72 & 0.163 & 0.703 & loop & T -- FCGR3A mono & PC1, FCER1G, LST1 & the 12 platelets \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\noindent ``Reading'' comes from \texttt{comparison/results/pbmc3k\_study.md} (RNA content, doublet
+score and removal tests). Every saddle \emph{within} a lineage branch (0.51--0.81) is higher than
+every saddle \emph{across} branches (0.16--0.50), so the merge order rebuilds the blood family tree.
+
+\begin{figure}[H]\centering
+\includegraphics[width=\textwidth]{viewer_parallel.png}
+\caption{Parallel-coordinates mode (screenshot): PC1, PC2, PC3 and $f$, coloured by peak region. PC1
+alone separates lymphoid (red T, teal NK, green B; high PC1) from myeloid (blue/purple monocytes;
+low PC1). This is why PC1 tops the split of every cross-branch saddle (69, 70, 71, 72).}
+\end{figure}
+
+%==========================================================================================
+\section{Reading the saddle-split panel: tips and caveats}
+\begin{itemize}
+\item \textbf{PC labels are short.} ``PC6 (CCR7+ / GZMK$-$)'' names only the strongest gene at each
+      end; PC6 also separates monocyte subsets. Read the gene rows, or the ``gene programme''
+      line under each PC, before trusting the label.
+\item \textbf{Small hills give noisy $d$.} The FCGR3A hill has only 13 cells above saddle 33. The
+      panel falls back to whole regions when a hill has fewer than 5.
+\item \textbf{``Between'' can mislead at zeros.} Many genes are 0 in most cells; a near-empty saddle cell
+      is ``between'' trivially (saddle 57). Look at the saddle cell's actual values.
+\item \textbf{Loops at 0.04.} The three DC loops and the platelet loop are visible at the default, but
+      the removal tests suggest they come from doublets and platelets.
+\end{itemize}
+
+%==========================================================================================
+\section*{How to reproduce}
+\begin{itemize}
+\item Viewer: \texttt{./run.sh}, open \texttt{http://localhost:8000/\#pbmc3k\_types}, click saddle 33
+      in the spine, and open \emph{Peak / saddle profile}.
+\item Figures in this note: \texttt{python3 report/pbmc3k\_saddle/make\_figures.py} (reads only the
+      project's data files). The screenshots are of the viewer at its default settings.
+\item The earlier full study: \texttt{python3 -m comparison.pbmc3k\_study}.
+\end{itemize}
+
+\end{document}
