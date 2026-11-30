@@ -528,6 +528,7 @@ try {
     const brushes = [];
     const pv = new ParallelView(container, { onBrush: (s) => brushes.push(s) }, { renderer: fakeRenderer(), overlay });
     pv.setTheme({ bg: [1, 1, 1], text: '#000', muted: '#666', accent: '#00f', context: '#999' });
+    pv.setSortByVariance(false);     // the file's order (x1, x2); sorting is checked in parallel.test.mjs
     pv.setGraph(tp); pv.setCoords(coords); pv.setVisible(vis); pv.setActive(true); pv.flush();
     check('view: one vertex per point and axis (x1, x2, value, peak)',
           pv.bufN === n && pv.bufA === 4 && pv.order.join() === 'c:x1,c:x2,value,peak' &&

@@ -14,11 +14,16 @@
 
 /**
  * PCA of ``columns`` (each {v, mean, std, label, key}).
+ *
+ * ``standardize: false`` takes the covariance in the data's own units instead (each column
+ * needs ``lo`` and ``hi``, the range its ``v`` maps back to). Use it when the columns already
+ * are principal components (pbmc3k's PC1..PC50): they are uncorrelated, so their correlation
+ * matrix is the identity and every component would explain the same 1/d of the variance.
  * @returns {{ dims: object[], components: {index: number, variance: number, ratio: number,
  *            vector: Float64Array}[], score: (k: number) => Float32Array } | null}
  *   null when fewer than two columns vary.
  */
-export function pca(columns) {
+export function pca(columns, { standardize = true } = {}) {
   const dims = columns.filter((c) => c.std > 1e-12 && c.v?.length);
   const d = dims.length;
   if (d < 2) return null;
@@ -27,7 +32,8 @@ export function pca(columns) {
   // covariance of the standardised columns (upper triangle, then mirrored)
   const C = new Float64Array(d * d);
   const z = new Float64Array(d);
-  const mean = dims.map((c) => c.mean), inv = dims.map((c) => 1 / c.std);
+  const mean = dims.map((c) => c.mean);
+  const inv = dims.map((c) => (standardize ? 1 / c.std : c.hi - c.lo));   // v -> standard or data units
   for (let i = 0; i < n; i++) {
     for (let a = 0; a < d; a++) z[a] = (dims[a].v[i] - mean[a]) * inv[a];
     for (let a = 0; a < d; a++) {
@@ -54,7 +60,7 @@ export function pca(columns) {
   });
 
   const cache = new Map();
-  /** Position of every point along component ``k`` (0-based), in standard units. */
+  /** Position of every point along component ``k`` (0-based), in standard (or data) units. */
   function score(k) {
     if (cache.has(k)) return cache.get(k);
     const w = components[k].vector, out = new Float32Array(n);

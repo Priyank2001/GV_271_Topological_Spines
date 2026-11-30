@@ -10,8 +10,19 @@
 // Unlike the scatterplot there is no dimensionality reduction: every original
 // dimension gets its own axis.
 //
+//   - principal components PC1..PC10 of the coordinates (pcaColumns), when there are
+//     more than three of them. They are the default: PC1-PC3 and f are drawn at the
+//     start, every other axis waits in the "Axes" menu (defaultHidden).
 // A column holds its values normalised to [0, 1] (``v``) and the range ``lo``..``hi``
 // that maps them back for labels. Brushes are ranges in that normalised space.
+// ``share`` (coordinates and components of a point cloud) is the column's part of the
+// total variance, in the data's own units; the menu can sort by it (axisOrder).
+
+import { pca, topLoadings } from './pca.js';
+
+export const PCA_MIN_DIMS = 4;      // fewer coordinates: they are drawn as they are, no components
+export const PCA_AXES = 10;         // components offered
+export const PCA_SHOWN = 3;         // components drawn at the start
 
 /** Decode one axis of a coords file: base64 of little-endian uint16, to [0, 1]. */
 export function decodeAxis(b64, n) {
@@ -60,6 +71,70 @@ export function baseColumns(doc, coords = null) {
     columns.push({ key: 'value', label: 'f (value)', v, lo, hi, kind: 'value' });
   }
   return { columns, note };
+}
+
+/**
+ * Principal-component columns of the point-cloud coordinates in ``columns`` (kind 'coord',
+ * keys 'c:...'), and each coordinate's ``share`` of the variance, set in place.
+ *
+ * The PCA is of the covariance in the data's own units, not of the correlation matrix: some
+ * inputs already are principal components (pbmc3k), whose correlation matrix is the identity,
+ * so standardising would make every component explain the same 1/d and "the top three"
+ * would be arbitrary. Returns [] with fewer than PCA_MIN_DIMS coordinates.
+ */
+export function pcaColumns(columns, max = PCA_AXES) {
+  const coords = columns.filter((c) => c.kind === 'coord' && c.key.startsWith('c:'));
+  if (!coords.length) return [];
+  for (const c of coords) {
+    const v = c.v, n = v.length;
+    let s = 0, s2 = 0;
+    for (let i = 0; i < n; i++) { s += v[i]; s2 += v[i] * v[i]; }
+    c.mean = n ? s / n : 0;
+    c.std = n ? Math.sqrt(Math.max(0, s2 / n - c.mean * c.mean)) : 0;
+    c.variance = (c.std * (c.hi - c.lo)) ** 2;                       // in data units
+  }
+  const total = coords.reduce((a, c) => a + c.variance, 0);
+  for (const c of coords) c.share = total > 0 ? c.variance / total : 0;
+  if (coords.length < PCA_MIN_DIMS) return [];
+  const res = pca(coords, { standardize: false });
+  if (!res) return [];
+  return res.components.slice(0, max).map((comp) => {
+    const k = comp.index, s = res.score(k);
+    let lo = Infinity, hi = -Infinity;
+    for (const x of s) { if (x < lo) lo = x; if (x > hi) hi = x; }
+    const span = hi - lo || 1, v = new Float32Array(s.length);
+    for (let i = 0; i < s.length; i++) v[i] = (s[i] - lo) / span;
+    const loads = topLoadings(res, k).map((r) => `${r.label} (${r.weight >= 0 ? '+' : '−'}${Math.abs(r.weight).toFixed(2)})`);
+    return { key: `pc:${k}`, label: `PC${k + 1}`, v, lo, hi, kind: 'pca', share: comp.ratio,
+             meaning: loads.length ? `mostly ${loads.join(', ')}` : null };
+  });
+}
+
+/**
+ * Keys of the axes hidden at the start: with principal components, everything but PC1-PC3
+ * and f (the value); otherwise nothing (a few coordinates are drawn as they are).
+ */
+export function defaultHidden(columns, withPeak = true) {
+  const keys = [...columns.map((c) => c.key), ...(withPeak ? ['peak'] : [])];
+  if (!columns.some((c) => c.kind === 'pca')) return new Set();
+  const keep = new Set(['value', ...Array.from({ length: PCA_SHOWN }, (_, k) => `pc:${k}`)]);
+  return new Set(keys.filter((k) => !keep.has(k)));
+}
+
+/**
+ * The natural order of the axes: components, coordinates, value, peak. With ``byVariance``
+ * the coordinates are sorted by their share of the variance, largest first (ties and
+ * columns without a share keep their order); the components already are.
+ */
+export function axisOrder(columns, byVariance = false) {
+  const pcs = columns.filter((c) => c.kind === 'pca');
+  let coords = columns.filter((c) => c.kind === 'coord');
+  if (byVariance) {
+    coords = coords.map((c, j) => [c, j])
+      .sort(([a, i], [b, j]) => (b.share ?? -1) - (a.share ?? -1) || i - j).map(([c]) => c);
+  }
+  const rest = columns.filter((c) => c.kind !== 'pca' && c.kind !== 'coord');
+  return [...pcs, ...coords, ...rest].map((c) => c.key);
 }
 
 /**

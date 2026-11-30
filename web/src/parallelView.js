@@ -15,11 +15,16 @@
 //   click a line            report the point (the page selects its peak)
 //   double-click            clear every brush
 // Any axis can be hidden (setAxisShown, the page's "Axes" menu); at least two stay.
+// With more than three coordinates the axes also include principal components, and
+// a new dataset starts with PC1-PC3 and f only (showDefaultAxes goes back to that).
+// setSortByVariance orders the menu's coordinates by their share of the variance;
+// an axis shown again is placed by that order too. Axes already drawn stay put, and a
+// fresh layout (new data, or no axis left from before) follows the file's order.
 
 import * as THREE from 'three';
 import { peakColor, regionColor } from './spineView.js';
 import { baseColumns, peakColumn, shown, brushMask, andMask, lineIndex, pickLine, peakCounts,
-         defaultOpacity } from './parallel.js';
+         defaultOpacity, pcaColumns, defaultHidden, axisOrder } from './parallel.js';
 
 const M = { left: 46, right: 46, top: 48, bottom: 30 };   // plot margins in CSS pixels
 const AXIS_HIT = 12;                                        // pixels either side of an axis that brush
@@ -63,6 +68,8 @@ export class ParallelView {
     this.selectedPeaks = new Set();
     this.colorBy = 'region';
     this.hiddenAxes = new Set();       // keys of the axes the user turned off
+    this.defaultsDue = true;           // a new dataset: hide all but the default axes once its columns are built
+    this.sortByVariance = true;        // coordinates in the menu (and re-shown axes) by share of variance
     this.opacity = 0.3;
     this.active = false;
     this.hovered = -1;
@@ -81,7 +88,10 @@ export class ParallelView {
 
   /** A new document: columns, brushes and axis order start afresh. Coordinates come via setCoords. */
   setGraph(doc) {
-    if (doc.meta.name !== this.doc?.meta.name) this.hiddenAxes.clear();   // another method keeps the choice
+    if (doc.meta.name !== this.doc?.meta.name) {                          // another method keeps the choice
+      this.hiddenAxes.clear();
+      this.defaultsDue = true;
+    }
     this.doc = doc; this.vis = null; this.coords = null;
     this.brushes.clear(); this.selectedPeaks = new Set(); this.order = []; this.hovered = -1;
     this.opacity = defaultOpacity(doc.meta.num_points);
@@ -111,10 +121,34 @@ export class ParallelView {
   refreshColors() { this.#want('colors'); }
   setOpacity(a) { this.opacity = a; this.#applyOpacity(); this.dirty = true; this.#schedule(); }
 
-  /** Every axis the data offers, in its natural order, and whether it is drawn. */
+  /**
+   * Every axis the data offers, in its natural order (components, coordinates, value, peak;
+   * coordinates by variance when sorting is on), and whether it is drawn. ``share`` is the
+   * axis's part of the variance (null: not applicable), ``meaning`` what it stands for.
+   */
   axes() {
-    return [...this.base, this.peakCol ?? { key: 'peak', label: 'peak' }]
-      .map((c) => ({ key: c.key, label: c.label, shown: !this.hiddenAxes.has(c.key) }));
+    const peak = this.peakCol ?? { key: 'peak', label: 'peak', kind: 'peak' };
+    const byKey = new Map([...this.base, peak].map((c) => [c.key, c]));
+    return this.#naturalOrder().map((k) => byKey.get(k)).map((c) => ({
+      key: c.key, label: c.label, kind: c.kind, share: c.share ?? null, meaning: c.meaning ?? null,
+      shown: !this.hiddenAxes.has(c.key),
+    }));
+  }
+
+  /** Sort the coordinates by their share of the variance (on) or keep the file's order (off). */
+  setSortByVariance(on) {
+    on = Boolean(on);
+    if (on === this.sortByVariance) return;
+    this.sortByVariance = on;
+    this.handlers.onAxes?.(this.axes());
+  }
+
+  /** Back to the axes a dataset starts with: PC1-PC3 and f (or everything, without components). */
+  showDefaultAxes() {
+    this.hiddenAxes = defaultHidden(this.base);
+    this.#syncOrder();
+    this.#want('positions');
+    this.handlers.onAxes?.(this.axes());
   }
 
   /**
@@ -182,7 +216,10 @@ export class ParallelView {
         ({ columns: this.base } = baseColumns(this.doc, null));
         this.note = `The coordinates could not be read (${err.message}).`;
       }
+      const vi = this.base.findIndex((c) => c.key === 'value');
+      this.base.splice(vi < 0 ? this.base.length : vi, 0, ...pcaColumns(this.base));
       this.base.forEach((c) => { c.flipped = false; });
+      if (this.defaultsDue) { this.hiddenAxes = defaultHidden(this.base); this.defaultsDue = false; }
       this.order = [];
       this.#syncOrder();
       need.add('peak');
@@ -229,10 +266,11 @@ export class ParallelView {
   /**
    * The drawn axes: the user's order of the shown ones; an axis shown again goes
    * right after the last drawn axis that precedes it in the natural order
-   * (coordinates, value, peak). Brushes on hidden axes are dropped.
+   * (components, coordinates, value, peak). Brushes on hidden axes are dropped.
    */
   #syncOrder() {
-    const all = [...this.base.map((c) => c.key), 'peak'];
+    // a fresh layout follows the file's order; the variance sort only places axes shown later
+    const all = this.order.length ? this.#naturalOrder() : [...axisOrder(this.base, false), 'peak'];
     const want = all.filter((k) => !this.hiddenAxes.has(k));
     const order = this.order.filter((k) => want.includes(k));
     for (const k of want) {
@@ -245,6 +283,8 @@ export class ParallelView {
     this.order = order;
     for (const k of [...this.brushes.keys()]) if (!order.includes(k)) this.brushes.delete(k);
   }
+
+  #naturalOrder() { return [...axisOrder(this.base, this.sortByVariance), 'peak']; }
 
   #disposeBuffers() {
     if (this.focusLines) { this.scene.remove(this.focusLines, this.ctxLines); this.focusGeom.dispose(); this.ctxGeom.dispose(); }
@@ -363,7 +403,8 @@ export class ParallelView {
       ctx.beginPath(); ctx.moveTo(x, top); ctx.lineTo(x, bottom); ctx.stroke();
       // name (click: flip, drag: move) and the range at both ends
       ctx.fillStyle = t.text; ctx.font = '600 12px system-ui, sans-serif';
-      this.#text(ctx, c.label + (c.flipped ? ' ↕' : ''), x, top - 26);
+      const share = c.kind === 'pca' ? ` · ${Math.round(100 * c.share)}%` : '';
+      this.#text(ctx, c.label + share + (c.flipped ? ' ↕' : ''), x, top - 26);
       ctx.font = '11px system-ui, sans-serif'; ctx.fillStyle = t.muted;
       if (c.kind === 'peak') {
         this.#drawPeakBands(ctx, c, x, top, bottom);

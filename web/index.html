@@ -243,9 +243,13 @@
             <summary title="Choose which axes are drawn">Axes <span id="pcAxesCount"></span></summary>
             <div class="pc-axes-menu" role="group" aria-label="Axes to draw">
               <div class="pc-axes-head">
+                <button id="pcAxesDefault" type="button" title="The axes a dataset starts with: the top three principal components and f">PC1–3 and f</button>
                 <button id="pcAxesAll" type="button">Show all</button>
                 <button id="pcAxesCoords" type="button" title="Hide the coordinates, keep f and peak">Only f and peak</button>
               </div>
+              <label class="pc-axes-sort" title="List the original dimensions by their share of the variance, largest first (off: the file's order). Axes already drawn stay where they are.">
+                <input id="pcAxesSort" type="checkbox" checked> Sort by variance
+              </label>
               <div id="pcAxesList" class="pc-axes-list"></div>
               <p class="pc-axes-note">At least two axes stay. Hiding an axis removes its brush.</p>
             </div>

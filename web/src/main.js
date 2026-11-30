@@ -57,7 +57,7 @@ const el = {
   parallel: $('parallel'), pcCanvas: $('pcCanvas'), pcColorBy: $('pcColorBy'), pcOpacity: $('pcOpacity'),
   pcOpacityOut: $('pcOpacityOut'), pcClear: $('pcClear'), pcBrush: $('pcBrush'),
   pcAxes: $('pcAxes'), pcAxesCount: $('pcAxesCount'), pcAxesList: $('pcAxesList'), pcAxesAll: $('pcAxesAll'),
-  pcAxesCoords: $('pcAxesCoords'),
+  pcAxesCoords: $('pcAxesCoords'), pcAxesDefault: $('pcAxesDefault'), pcAxesSort: $('pcAxesSort'),
   pcNote: $('pcNote'),
   pca: $('pca'), pcaX: $('pcaX'), pcaY: $('pcaY'), pcaColor: $('pcaColor'), pcaColorDims: $('pcaColorDims'),
   pcaColorCluster: $('pcaColorCluster'), pcaHeight: $('pcaHeight'), pcaHeightOut: $('pcaHeightOut'),
@@ -1393,6 +1393,7 @@ class UnavailableParallel {
   }
   setGraph() { return 0.3; } setCoords() {} setVisible() {} setSelectedPeaks() {} setColorBy() {}
   refreshColors() {} setOpacity() {} setAxisShown() { return false; } showAllAxes() {} clearBrushes() {}
+  showDefaultAxes() {} setSortByVariance() {}
   setTheme() {} setActive() {}
 }
 
@@ -1405,6 +1406,7 @@ function ensureParallelView() {
     pcView = new UnavailableParallel(el.pcCanvas);
   }
   pcView.setTheme(pcTheme());
+  pcView.setSortByVariance(el.pcAxesSort.checked);
 }
 
 /** Give the parallel view the current document (and its coordinates), then show it. */
@@ -1509,22 +1511,49 @@ el.pcBrush.addEventListener('click', (e) => {
 el.pcColorBy.addEventListener('change', () => pcView?.setColorBy(el.pcColorBy.value));
 el.pcOpacity.addEventListener('input', () => setPcOpacity(Number(el.pcOpacity.value)));
 
-// The "Axes" menu: one checkbox per axis the data offers (rebuilt when the view reports its axes).
+// The "Axes" menu: one checkbox per axis the data offers (rebuilt when the view reports its axes),
+// grouped as principal components, original dimensions, and f and peak, each with its share of
+// the variance. "Sort by variance" (remembered) orders the original dimensions by that share.
+const PC_SORT_STORE = 'gv.pcSortByVariance';
+try { const v = localStorage.getItem(PC_SORT_STORE); if (v !== null) el.pcAxesSort.checked = v === '1'; } catch { /* no storage */ }
 function renderAxesMenu(axes) {
   const shown = axes.filter((a) => a.shown).length;
   el.pcAxesCount.textContent = `${shown}/${axes.length}`;
-  el.pcAxesList.replaceChildren(...axes.map((a) => {
+  const item = (a) => {
     const label = document.createElement('label');
     const box = document.createElement('input');
     box.type = 'checkbox'; box.checked = a.shown; box.dataset.key = a.key;
     box.disabled = a.shown && shown <= 2;                  // the last two axes stay
     label.classList.toggle('locked', box.disabled);
-    if (box.disabled) label.title = 'At least two axes are drawn';
     label.append(box, a.label);
+    if (a.share !== null) {
+      const sh = document.createElement('span');
+      sh.className = 'share'; sh.textContent = pctOf(a.share);
+      label.append(sh);
+    }
+    const tip = [a.share !== null ? `${pctOf(a.share)} of the variance` : '', a.meaning ?? ''].filter(Boolean).join('; ');
+    label.title = box.disabled ? 'At least two axes are drawn' : tip;
     return label;
-  }));
-  el.pcAxesCoords.disabled = !axes.some((a) => a.key.startsWith('c:') || ['x', 'y', 'z'].includes(a.key));
+  };
+  const head = (text) => { const h = document.createElement('h4'); h.textContent = text; return h; };
+  const pcs = axes.filter((a) => a.kind === 'pca'), dims = axes.filter((a) => a.kind === 'coord');
+  const rest = axes.filter((a) => a.kind !== 'pca' && a.kind !== 'coord');
+  const sorted = el.pcAxesSort.checked && dims.some((a) => a.share !== null);
+  el.pcAxesList.replaceChildren(
+    ...(pcs.length ? [head('principal components'), ...pcs.map(item)] : []),
+    ...(dims.length ? [head(sorted ? 'original dimensions · by variance' : 'original dimensions'), ...dims.map(item)] : []),
+    ...(pcs.length || dims.length ? [head('value and peak')] : []), ...rest.map(item));
+  const longest = Math.max(0, ...axes.map((a) => a.label.length));
+  el.pcAxesList.style.gridTemplateColumns = `repeat(${longest > 20 ? 2 : 3}, auto)`;   // long names: two columns fit
+  el.pcAxesCoords.disabled = !axes.some((a) => a.kind === 'coord' || a.kind === 'pca');
+  el.pcAxesDefault.hidden = !pcs.length;
+  el.pcAxesSort.disabled = !dims.some((a) => a.share !== null);
 }
+el.pcAxesSort.addEventListener('change', () => {
+  try { localStorage.setItem(PC_SORT_STORE, el.pcAxesSort.checked ? '1' : '0'); } catch { /* no storage */ }
+  pcView?.setSortByVariance(el.pcAxesSort.checked);
+});
+el.pcAxesDefault.addEventListener('click', () => pcView?.showDefaultAxes());
 el.pcAxesList.addEventListener('change', (e) => {
   const box = e.target.closest('input[data-key]');
   if (box && !pcView?.setAxisShown(box.dataset.key, box.checked)) box.checked = !box.checked;
