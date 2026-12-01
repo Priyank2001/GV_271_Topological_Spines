@@ -265,7 +265,7 @@ one side or blurred the comparison:
    instead of 4,048. The 2026-11-11 table below and the viewer's AnyEG files
    under-count AnyEG. Fixed: ranks for order, real values (`heights`) for the
    height test.
-2. **Ours also got ranks** in the rank variant, which changes its height-based
+2. **PointEG also got ranks** in the rank variant, which changes its height-based
    loop filter (fuel, 6-nbr: 435 saddles on ranks, 319 on the real values).
    Now ours gets the real values; its tie-break gives the same order.
 3. **Different grids in the headline pair** (AnyEG on 14 neighbours, ours on
@@ -292,7 +292,7 @@ one side or blurred the comparison:
   CPU arc step also joins a saddle to the basins of its *lower* neighbours.
   Keeping only uphill arcs (the "diagnostic" row) gives 100 % on every input.
   AnyEG's GPU kernels are right; its arc assembly is not.
-* *PL validity:* AnyEG 100 %. Ours: every merge saddle is valid, but only
+* *PL validity:* AnyEG 100 %. PointEG: every merge saddle is valid, but only
   41–65 % of all our saddles are, because most loop-closing saddles are not
   critical points of the PL field (36–57 % without the loop filter). Our loop
   saddles are the weak point on our side.

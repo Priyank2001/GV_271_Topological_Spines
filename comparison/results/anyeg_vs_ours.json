@@ -38,7 +38,7 @@
      "arcs": 6
     }
    },
-   "Ours 6-nbr CPU": {
+   "PointEG 6-nbr CPU": {
     "maxima": 7,
     "saddles": 11,
     "maximum_pairs": 12,
@@ -52,7 +52,7 @@
      "loop_saddles": 6
     }
    },
-   "Ours 6-nbr GPU": {
+   "PointEG 6-nbr GPU": {
     "maxima": 7,
     "saddles": 11,
     "maximum_pairs": 12,
@@ -66,7 +66,7 @@
      "loop_saddles": 6
     }
    },
-   "Ours 14-nbr": {
+   "PointEG 14-nbr": {
     "maxima": 4,
     "saddles": 5,
     "maximum_pairs": 5,
@@ -95,8 +95,8 @@
     "pairs_only_b": 0
    },
    {
-    "a": "Ours 6-nbr CPU",
-    "b": "Ours 6-nbr GPU",
+    "a": "PointEG 6-nbr CPU",
+    "b": "PointEG 6-nbr GPU",
     "maxima_jaccard": 1.0,
     "maxima_only_a": 0,
     "maxima_only_b": 0,
@@ -108,7 +108,7 @@
    },
    {
     "a": "AnyEG torch",
-    "b": "Ours 14-nbr",
+    "b": "PointEG 14-nbr",
     "maxima_jaccard": 1.0,
     "maxima_only_a": 0,
     "maxima_only_b": 0,
@@ -120,7 +120,7 @@
    },
    {
     "a": "AnyEG torch",
-    "b": "Ours 6-nbr GPU",
+    "b": "PointEG 6-nbr GPU",
     "maxima_jaccard": 0.5714285714285714,
     "maxima_only_a": 0,
     "maxima_only_b": 3,
@@ -131,8 +131,8 @@
     "pairs_only_b": 10
    },
    {
-    "a": "Ours 14-nbr",
-    "b": "Ours 6-nbr GPU",
+    "a": "PointEG 14-nbr",
+    "b": "PointEG 6-nbr GPU",
     "maxima_jaccard": 0.5714285714285714,
     "maxima_only_a": 0,
     "maxima_only_b": 3,
@@ -183,7 +183,7 @@
      "arcs": 6
     }
    },
-   "Ours 6-nbr CPU": {
+   "PointEG 6-nbr CPU": {
     "maxima": 7,
     "saddles": 11,
     "maximum_pairs": 12,
@@ -197,7 +197,7 @@
      "loop_saddles": 6
     }
    },
-   "Ours 6-nbr GPU": {
+   "PointEG 6-nbr GPU": {
     "maxima": 7,
     "saddles": 11,
     "maximum_pairs": 12,
@@ -211,7 +211,7 @@
      "loop_saddles": 6
     }
    },
-   "Ours 14-nbr": {
+   "PointEG 14-nbr": {
     "maxima": 4,
     "saddles": 5,
     "maximum_pairs": 5,
@@ -240,8 +240,8 @@
     "pairs_only_b": 0
    },
    {
-    "a": "Ours 6-nbr CPU",
-    "b": "Ours 6-nbr GPU",
+    "a": "PointEG 6-nbr CPU",
+    "b": "PointEG 6-nbr GPU",
     "maxima_jaccard": 1.0,
     "maxima_only_a": 0,
     "maxima_only_b": 0,
@@ -253,7 +253,7 @@
    },
    {
     "a": "AnyEG torch",
-    "b": "Ours 14-nbr",
+    "b": "PointEG 14-nbr",
     "maxima_jaccard": 1.0,
     "maxima_only_a": 0,
     "maxima_only_b": 0,
@@ -265,7 +265,7 @@
    },
    {
     "a": "AnyEG torch",
-    "b": "Ours 6-nbr GPU",
+    "b": "PointEG 6-nbr GPU",
     "maxima_jaccard": 0.5714285714285714,
     "maxima_only_a": 0,
     "maxima_only_b": 3,
@@ -276,8 +276,8 @@
     "pairs_only_b": 10
    },
    {
-    "a": "Ours 14-nbr",
-    "b": "Ours 6-nbr GPU",
+    "a": "PointEG 14-nbr",
+    "b": "PointEG 6-nbr GPU",
     "maxima_jaccard": 0.5714285714285714,
     "maxima_only_a": 0,
     "maxima_only_b": 3,
@@ -328,7 +328,7 @@
      "arcs": 6
     }
    },
-   "Ours 6-nbr CPU": {
+   "PointEG 6-nbr CPU": {
     "maxima": 7,
     "saddles": 11,
     "maximum_pairs": 12,
@@ -342,7 +342,7 @@
      "loop_saddles": 6
     }
    },
-   "Ours 6-nbr GPU": {
+   "PointEG 6-nbr GPU": {
     "maxima": 7,
     "saddles": 11,
     "maximum_pairs": 12,
@@ -356,7 +356,7 @@
      "loop_saddles": 6
     }
    },
-   "Ours 14-nbr": {
+   "PointEG 14-nbr": {
     "maxima": 4,
     "saddles": 5,
     "maximum_pairs": 5,
@@ -385,8 +385,8 @@
     "pairs_only_b": 0
    },
    {
-    "a": "Ours 6-nbr CPU",
-    "b": "Ours 6-nbr GPU",
+    "a": "PointEG 6-nbr CPU",
+    "b": "PointEG 6-nbr GPU",
     "maxima_jaccard": 1.0,
     "maxima_only_a": 0,
     "maxima_only_b": 0,
@@ -398,7 +398,7 @@
    },
    {
     "a": "AnyEG torch",
-    "b": "Ours 14-nbr",
+    "b": "PointEG 14-nbr",
     "maxima_jaccard": 1.0,
     "maxima_only_a": 0,
     "maxima_only_b": 0,
@@ -410,7 +410,7 @@
    },
    {
     "a": "AnyEG torch",
-    "b": "Ours 6-nbr GPU",
+    "b": "PointEG 6-nbr GPU",
     "maxima_jaccard": 0.5714285714285714,
     "maxima_only_a": 0,
     "maxima_only_b": 3,
@@ -421,8 +421,8 @@
     "pairs_only_b": 10
    },
    {
-    "a": "Ours 14-nbr",
-    "b": "Ours 6-nbr GPU",
+    "a": "PointEG 14-nbr",
+    "b": "PointEG 6-nbr GPU",
     "maxima_jaccard": 0.5714285714285714,
     "maxima_only_a": 0,
     "maxima_only_b": 3,
@@ -473,7 +473,7 @@
      "arcs": 6
     }
    },
-   "Ours 6-nbr CPU": {
+   "PointEG 6-nbr CPU": {
     "maxima": 8,
     "saddles": 18,
     "maximum_pairs": 21,
@@ -487,7 +487,7 @@
      "loop_saddles": 14
     }
    },
-   "Ours 6-nbr GPU": {
+   "PointEG 6-nbr GPU": {
     "maxima": 8,
     "saddles": 18,
     "maximum_pairs": 21,
@@ -501,7 +501,7 @@
      "loop_saddles": 14
     }
    },
-   "Ours 14-nbr": {
+   "PointEG 14-nbr": {
     "maxima": 4,
     "saddles": 6,
     "maximum_pairs": 6,
@@ -530,8 +530,8 @@
     "pairs_only_b": 0
    },
    {
-    "a": "Ours 6-nbr CPU",
-    "b": "Ours 6-nbr GPU",
+    "a": "PointEG 6-nbr CPU",
+    "b": "PointEG 6-nbr GPU",
     "maxima_jaccard": 1.0,
     "maxima_only_a": 0,
     "maxima_only_b": 0,
@@ -543,7 +543,7 @@
    },
    {
     "a": "AnyEG torch",
-    "b": "Ours 14-nbr",
+    "b": "PointEG 14-nbr",
     "maxima_jaccard": 1.0,
     "maxima_only_a": 0,
     "maxima_only_b": 0,
@@ -555,7 +555,7 @@
    },
    {
     "a": "AnyEG torch",
-    "b": "Ours 6-nbr GPU",
+    "b": "PointEG 6-nbr GPU",
     "maxima_jaccard": 0.5,
     "maxima_only_a": 0,
     "maxima_only_b": 4,
@@ -566,8 +566,8 @@
     "pairs_only_b": 18
    },
    {
-    "a": "Ours 14-nbr",
-    "b": "Ours 6-nbr GPU",
+    "a": "PointEG 14-nbr",
+    "b": "PointEG 6-nbr GPU",
     "maxima_jaccard": 0.5,
     "maxima_only_a": 0,
     "maxima_only_b": 4,
@@ -618,7 +618,7 @@
      "arcs": 6
     }
    },
-   "Ours 6-nbr CPU": {
+   "PointEG 6-nbr CPU": {
     "maxima": 8,
     "saddles": 18,
     "maximum_pairs": 21,
@@ -632,7 +632,7 @@
      "loop_saddles": 14
     }
    },
-   "Ours 6-nbr GPU": {
+   "PointEG 6-nbr GPU": {
     "maxima": 8,
     "saddles": 18,
     "maximum_pairs": 21,
@@ -646,7 +646,7 @@
      "loop_saddles": 14
     }
    },
-   "Ours 14-nbr": {
+   "PointEG 14-nbr": {
     "maxima": 4,
     "saddles": 6,
     "maximum_pairs": 6,
@@ -675,8 +675,8 @@
     "pairs_only_b": 0
    },
    {
-    "a": "Ours 6-nbr CPU",
-    "b": "Ours 6-nbr GPU",
+    "a": "PointEG 6-nbr CPU",
+    "b": "PointEG 6-nbr GPU",
     "maxima_jaccard": 1.0,
     "maxima_only_a": 0,
     "maxima_only_b": 0,
@@ -688,7 +688,7 @@
    },
    {
     "a": "AnyEG torch",
-    "b": "Ours 14-nbr",
+    "b": "PointEG 14-nbr",
     "maxima_jaccard": 1.0,
     "maxima_only_a": 0,
     "maxima_only_b": 0,
@@ -700,7 +700,7 @@
    },
    {
     "a": "AnyEG torch",
-    "b": "Ours 6-nbr GPU",
+    "b": "PointEG 6-nbr GPU",
     "maxima_jaccard": 0.5,
     "maxima_only_a": 0,
     "maxima_only_b": 4,
@@ -711,8 +711,8 @@
     "pairs_only_b": 18
    },
    {
-    "a": "Ours 14-nbr",
-    "b": "Ours 6-nbr GPU",
+    "a": "PointEG 14-nbr",
+    "b": "PointEG 6-nbr GPU",
     "maxima_jaccard": 0.5,
     "maxima_only_a": 0,
     "maxima_only_b": 4,
@@ -763,7 +763,7 @@
      "arcs": 6
     }
    },
-   "Ours 6-nbr CPU": {
+   "PointEG 6-nbr CPU": {
     "maxima": 8,
     "saddles": 18,
     "maximum_pairs": 21,
@@ -777,7 +777,7 @@
      "loop_saddles": 14
     }
    },
-   "Ours 6-nbr GPU": {
+   "PointEG 6-nbr GPU": {
     "maxima": 8,
     "saddles": 18,
     "maximum_pairs": 21,
@@ -791,7 +791,7 @@
      "loop_saddles": 14
     }
    },
-   "Ours 14-nbr": {
+   "PointEG 14-nbr": {
     "maxima": 4,
     "saddles": 6,
     "maximum_pairs": 6,
@@ -820,8 +820,8 @@
     "pairs_only_b": 0
    },
    {
-    "a": "Ours 6-nbr CPU",
-    "b": "Ours 6-nbr GPU",
+    "a": "PointEG 6-nbr CPU",
+    "b": "PointEG 6-nbr GPU",
     "maxima_jaccard": 1.0,
     "maxima_only_a": 0,
     "maxima_only_b": 0,
@@ -833,7 +833,7 @@
    },
    {
     "a": "AnyEG torch",
-    "b": "Ours 14-nbr",
+    "b": "PointEG 14-nbr",
     "maxima_jaccard": 1.0,
     "maxima_only_a": 0,
     "maxima_only_b": 0,
@@ -845,7 +845,7 @@
    },
    {
     "a": "AnyEG torch",
-    "b": "Ours 6-nbr GPU",
+    "b": "PointEG 6-nbr GPU",
     "maxima_jaccard": 0.5,
     "maxima_only_a": 0,
     "maxima_only_b": 4,
@@ -856,8 +856,8 @@
     "pairs_only_b": 18
    },
    {
-    "a": "Ours 14-nbr",
-    "b": "Ours 6-nbr GPU",
+    "a": "PointEG 14-nbr",
+    "b": "PointEG 6-nbr GPU",
     "maxima_jaccard": 0.5,
     "maxima_only_a": 0,
     "maxima_only_b": 4,
@@ -908,7 +908,7 @@
      "arcs": 4
     }
    },
-   "Ours 6-nbr CPU": {
+   "PointEG 6-nbr CPU": {
     "maxima": 8,
     "saddles": 11,
     "maximum_pairs": 18,
@@ -922,7 +922,7 @@
      "loop_saddles": 11
     }
    },
-   "Ours 6-nbr GPU": {
+   "PointEG 6-nbr GPU": {
     "maxima": 8,
     "saddles": 11,
     "maximum_pairs": 18,
@@ -936,7 +936,7 @@
      "loop_saddles": 11
     }
    },
-   "Ours 14-nbr": {
+   "PointEG 14-nbr": {
     "maxima": 3,
     "saddles": 3,
     "maximum_pairs": 3,
@@ -965,8 +965,8 @@
     "pairs_only_b": 0
    },
    {
-    "a": "Ours 6-nbr CPU",
-    "b": "Ours 6-nbr GPU",
+    "a": "PointEG 6-nbr CPU",
+    "b": "PointEG 6-nbr GPU",
     "maxima_jaccard": 1.0,
     "maxima_only_a": 0,
     "maxima_only_b": 0,
@@ -978,7 +978,7 @@
    },
    {
     "a": "AnyEG torch",
-    "b": "Ours 14-nbr",
+    "b": "PointEG 14-nbr",
     "maxima_jaccard": 1.0,
     "maxima_only_a": 0,
     "maxima_only_b": 0,
@@ -990,7 +990,7 @@
    },
    {
     "a": "AnyEG torch",
-    "b": "Ours 6-nbr GPU",
+    "b": "PointEG 6-nbr GPU",
     "maxima_jaccard": 0.375,
     "maxima_only_a": 0,
     "maxima_only_b": 5,
@@ -1001,8 +1001,8 @@
     "pairs_only_b": 16
    },
    {
-    "a": "Ours 14-nbr",
-    "b": "Ours 6-nbr GPU",
+    "a": "PointEG 14-nbr",
+    "b": "PointEG 6-nbr GPU",
     "maxima_jaccard": 0.375,
     "maxima_only_a": 0,
     "maxima_only_b": 5,
@@ -1053,7 +1053,7 @@
      "arcs": 4
     }
    },
-   "Ours 6-nbr CPU": {
+   "PointEG 6-nbr CPU": {
     "maxima": 8,
     "saddles": 11,
     "maximum_pairs": 18,
@@ -1067,7 +1067,7 @@
      "loop_saddles": 11
     }
    },
-   "Ours 6-nbr GPU": {
+   "PointEG 6-nbr GPU": {
     "maxima": 8,
     "saddles": 11,
     "maximum_pairs": 18,
@@ -1081,7 +1081,7 @@
      "loop_saddles": 11
     }
    },
-   "Ours 14-nbr": {
+   "PointEG 14-nbr": {
     "maxima": 3,
     "saddles": 3,
     "maximum_pairs": 3,
@@ -1110,8 +1110,8 @@
     "pairs_only_b": 0
    },
    {
-    "a": "Ours 6-nbr CPU",
-    "b": "Ours 6-nbr GPU",
+    "a": "PointEG 6-nbr CPU",
+    "b": "PointEG 6-nbr GPU",
     "maxima_jaccard": 1.0,
     "maxima_only_a": 0,
     "maxima_only_b": 0,
@@ -1123,7 +1123,7 @@
    },
    {
     "a": "AnyEG torch",
-    "b": "Ours 14-nbr",
+    "b": "PointEG 14-nbr",
     "maxima_jaccard": 1.0,
     "maxima_only_a": 0,
     "maxima_only_b": 0,
@@ -1135,7 +1135,7 @@
    },
    {
     "a": "AnyEG torch",
-    "b": "Ours 6-nbr GPU",
+    "b": "PointEG 6-nbr GPU",
     "maxima_jaccard": 0.375,
     "maxima_only_a": 0,
     "maxima_only_b": 5,
@@ -1146,8 +1146,8 @@
     "pairs_only_b": 16
    },
    {
-    "a": "Ours 14-nbr",
-    "b": "Ours 6-nbr GPU",
+    "a": "PointEG 14-nbr",
+    "b": "PointEG 6-nbr GPU",
     "maxima_jaccard": 0.375,
     "maxima_only_a": 0,
     "maxima_only_b": 5,
@@ -1198,7 +1198,7 @@
      "arcs": 4
     }
    },
-   "Ours 6-nbr CPU": {
+   "PointEG 6-nbr CPU": {
     "maxima": 8,
     "saddles": 11,
     "maximum_pairs": 18,
@@ -1212,7 +1212,7 @@
      "loop_saddles": 11
     }
    },
-   "Ours 6-nbr GPU": {
+   "PointEG 6-nbr GPU": {
     "maxima": 8,
     "saddles": 11,
     "maximum_pairs": 18,
@@ -1226,7 +1226,7 @@
      "loop_saddles": 11
     }
    },
-   "Ours 14-nbr": {
+   "PointEG 14-nbr": {
     "maxima": 3,
     "saddles": 3,
     "maximum_pairs": 3,
@@ -1255,8 +1255,8 @@
     "pairs_only_b": 0
    },
    {
-    "a": "Ours 6-nbr CPU",
-    "b": "Ours 6-nbr GPU",
+    "a": "PointEG 6-nbr CPU",
+    "b": "PointEG 6-nbr GPU",
     "maxima_jaccard": 1.0,
     "maxima_only_a": 0,
     "maxima_only_b": 0,
@@ -1268,7 +1268,7 @@
    },
    {
     "a": "AnyEG torch",
-    "b": "Ours 14-nbr",
+    "b": "PointEG 14-nbr",
     "maxima_jaccard": 1.0,
     "maxima_only_a": 0,
     "maxima_only_b": 0,
@@ -1280,7 +1280,7 @@
    },
    {
     "a": "AnyEG torch",
-    "b": "Ours 6-nbr GPU",
+    "b": "PointEG 6-nbr GPU",
     "maxima_jaccard": 0.375,
     "maxima_only_a": 0,
     "maxima_only_b": 5,
@@ -1291,8 +1291,8 @@
     "pairs_only_b": 16
    },
    {
-    "a": "Ours 14-nbr",
-    "b": "Ours 6-nbr GPU",
+    "a": "PointEG 14-nbr",
+    "b": "PointEG 6-nbr GPU",
     "maxima_jaccard": 0.375,
     "maxima_only_a": 0,
     "maxima_only_b": 5,
@@ -1343,7 +1343,7 @@
      "arcs": 594
     }
    },
-   "Ours 6-nbr CPU": {
+   "PointEG 6-nbr CPU": {
     "maxima": 301,
     "saddles": 643,
     "maximum_pairs": 760,
@@ -1357,7 +1357,7 @@
      "loop_saddles": 460
     }
    },
-   "Ours 6-nbr GPU": {
+   "PointEG 6-nbr GPU": {
     "maxima": 301,
     "saddles": 643,
     "maximum_pairs": 760,
@@ -1371,7 +1371,7 @@
      "loop_saddles": 460
     }
    },
-   "Ours 14-nbr": {
+   "PointEG 14-nbr": {
     "maxima": 65,
     "saddles": 280,
     "maximum_pairs": 320,
@@ -1400,8 +1400,8 @@
     "pairs_only_b": 0
    },
    {
-    "a": "Ours 6-nbr CPU",
-    "b": "Ours 6-nbr GPU",
+    "a": "PointEG 6-nbr CPU",
+    "b": "PointEG 6-nbr GPU",
     "maxima_jaccard": 1.0,
     "maxima_only_a": 0,
     "maxima_only_b": 0,
@@ -1413,7 +1413,7 @@
    },
    {
     "a": "AnyEG torch",
-    "b": "Ours 14-nbr",
+    "b": "PointEG 14-nbr",
     "maxima_jaccard": 0.006651657797789603,
     "maxima_only_a": 9707,
     "maxima_only_b": 0,
@@ -1425,7 +1425,7 @@
    },
    {
     "a": "AnyEG torch",
-    "b": "Ours 6-nbr GPU",
+    "b": "PointEG 6-nbr GPU",
     "maxima_jaccard": 0.017371982628017372,
     "maxima_only_a": 9600,
     "maxima_only_b": 129,
@@ -1436,8 +1436,8 @@
     "pairs_only_b": 655
    },
    {
-    "a": "Ours 14-nbr",
-    "b": "Ours 6-nbr GPU",
+    "a": "PointEG 14-nbr",
+    "b": "PointEG 6-nbr GPU",
     "maxima_jaccard": 0.2159468438538206,
     "maxima_only_a": 0,
     "maxima_only_b": 236,
@@ -1488,7 +1488,7 @@
      "arcs": 1381
     }
    },
-   "Ours 6-nbr CPU": {
+   "PointEG 6-nbr CPU": {
     "maxima": 301,
     "saddles": 755,
     "maximum_pairs": 899,
@@ -1502,7 +1502,7 @@
      "loop_saddles": 599
     }
    },
-   "Ours 6-nbr GPU": {
+   "PointEG 6-nbr GPU": {
     "maxima": 301,
     "saddles": 755,
     "maximum_pairs": 899,
@@ -1516,7 +1516,7 @@
      "loop_saddles": 599
     }
    },
-   "Ours 14-nbr": {
+   "PointEG 14-nbr": {
     "maxima": 65,
     "saddles": 332,
     "maximum_pairs": 372,
@@ -1545,8 +1545,8 @@
     "pairs_only_b": 0
    },
    {
-    "a": "Ours 6-nbr CPU",
-    "b": "Ours 6-nbr GPU",
+    "a": "PointEG 6-nbr CPU",
+    "b": "PointEG 6-nbr GPU",
     "maxima_jaccard": 1.0,
     "maxima_only_a": 0,
     "maxima_only_b": 0,
@@ -1558,7 +1558,7 @@
    },
    {
     "a": "AnyEG torch",
-    "b": "Ours 14-nbr",
+    "b": "PointEG 14-nbr",
     "maxima_jaccard": 0.2529182879377432,
     "maxima_only_a": 192,
     "maxima_only_b": 0,
@@ -1570,7 +1570,7 @@
    },
    {
     "a": "AnyEG torch",
-    "b": "Ours 6-nbr GPU",
+    "b": "PointEG 6-nbr GPU",
     "maxima_jaccard": 0.2210065645514223,
     "maxima_only_a": 156,
     "maxima_only_b": 200,
@@ -1581,8 +1581,8 @@
     "pairs_only_b": 748
    },
    {
-    "a": "Ours 14-nbr",
-    "b": "Ours 6-nbr GPU",
+    "a": "PointEG 14-nbr",
+    "b": "PointEG 6-nbr GPU",
     "maxima_jaccard": 0.2159468438538206,
     "maxima_only_a": 0,
     "maxima_only_b": 236,
@@ -1633,7 +1633,7 @@
      "arcs": 913
     }
    },
-   "Ours 6-nbr CPU": {
+   "PointEG 6-nbr CPU": {
     "maxima": 301,
     "saddles": 643,
     "maximum_pairs": 760,
@@ -1647,7 +1647,7 @@
      "loop_saddles": 460
     }
    },
-   "Ours 6-nbr GPU": {
+   "PointEG 6-nbr GPU": {
     "maxima": 301,
     "saddles": 643,
     "maximum_pairs": 760,
@@ -1661,7 +1661,7 @@
      "loop_saddles": 460
     }
    },
-   "Ours 14-nbr": {
+   "PointEG 14-nbr": {
     "maxima": 65,
     "saddles": 280,
     "maximum_pairs": 320,
@@ -1690,8 +1690,8 @@
     "pairs_only_b": 0
    },
    {
-    "a": "Ours 6-nbr CPU",
-    "b": "Ours 6-nbr GPU",
+    "a": "PointEG 6-nbr CPU",
+    "b": "PointEG 6-nbr GPU",
     "maxima_jaccard": 1.0,
     "maxima_only_a": 0,
     "maxima_only_b": 0,
@@ -1703,7 +1703,7 @@
    },
    {
     "a": "AnyEG torch",
-    "b": "Ours 14-nbr",
+    "b": "PointEG 14-nbr",
     "maxima_jaccard": 1.0,
     "maxima_only_a": 0,
     "maxima_only_b": 0,
@@ -1715,7 +1715,7 @@
    },
    {
     "a": "AnyEG torch",
-    "b": "Ours 6-nbr GPU",
+    "b": "PointEG 6-nbr GPU",
     "maxima_jaccard": 0.2159468438538206,
     "maxima_only_a": 0,
     "maxima_only_b": 236,
@@ -1726,8 +1726,8 @@
     "pairs_only_b": 618
    },
    {
-    "a": "Ours 14-nbr",
-    "b": "Ours 6-nbr GPU",
+    "a": "PointEG 14-nbr",
+    "b": "PointEG 6-nbr GPU",
     "maxima_jaccard": 0.2159468438538206,
     "maxima_only_a": 0,
     "maxima_only_b": 236,
@@ -1778,7 +1778,7 @@
      "arcs": 3814
     }
    },
-   "Ours 6-nbr CPU": {
+   "PointEG 6-nbr CPU": {
     "maxima": 579,
     "saddles": 1525,
     "maximum_pairs": 1671,
@@ -1792,7 +1792,7 @@
      "loop_saddles": 1093
     }
    },
-   "Ours 6-nbr GPU": {
+   "PointEG 6-nbr GPU": {
     "maxima": 579,
     "saddles": 1525,
     "maximum_pairs": 1671,
@@ -1806,7 +1806,7 @@
      "loop_saddles": 1093
     }
    },
-   "Ours 14-nbr": {
+   "PointEG 14-nbr": {
     "maxima": 427,
     "saddles": 1437,
     "maximum_pairs": 1763,
@@ -1835,8 +1835,8 @@
     "pairs_only_b": 0
    },
    {
-    "a": "Ours 6-nbr CPU",
-    "b": "Ours 6-nbr GPU",
+    "a": "PointEG 6-nbr CPU",
+    "b": "PointEG 6-nbr GPU",
     "maxima_jaccard": 1.0,
     "maxima_only_a": 0,
     "maxima_only_b": 0,
@@ -1848,7 +1848,7 @@
    },
    {
     "a": "AnyEG torch",
-    "b": "Ours 14-nbr",
+    "b": "PointEG 14-nbr",
     "maxima_jaccard": 0.6559139784946236,
     "maxima_only_a": 224,
     "maxima_only_b": 0,
@@ -1860,7 +1860,7 @@
    },
    {
     "a": "AnyEG torch",
-    "b": "Ours 6-nbr GPU",
+    "b": "PointEG 6-nbr GPU",
     "maxima_jaccard": 0.5974025974025974,
     "maxima_only_a": 191,
     "maxima_only_b": 119,
@@ -1871,8 +1871,8 @@
     "pairs_only_b": 789
    },
    {
-    "a": "Ours 14-nbr",
-    "b": "Ours 6-nbr GPU",
+    "a": "PointEG 14-nbr",
+    "b": "PointEG 6-nbr GPU",
     "maxima_jaccard": 0.7374784110535406,
     "maxima_only_a": 0,
     "maxima_only_b": 152,
@@ -1923,7 +1923,7 @@
      "arcs": 3823
     }
    },
-   "Ours 6-nbr CPU": {
+   "PointEG 6-nbr CPU": {
     "maxima": 579,
     "saddles": 1577,
     "maximum_pairs": 1746,
@@ -1937,7 +1937,7 @@
      "loop_saddles": 1168
     }
    },
-   "Ours 6-nbr GPU": {
+   "PointEG 6-nbr GPU": {
     "maxima": 579,
     "saddles": 1577,
     "maximum_pairs": 1746,
@@ -1951,7 +1951,7 @@
      "loop_saddles": 1168
     }
    },
-   "Ours 14-nbr": {
+   "PointEG 14-nbr": {
     "maxima": 427,
     "saddles": 1466,
     "maximum_pairs": 1809,
@@ -1980,8 +1980,8 @@
     "pairs_only_b": 0
    },
    {
-    "a": "Ours 6-nbr CPU",
-    "b": "Ours 6-nbr GPU",
+    "a": "PointEG 6-nbr CPU",
+    "b": "PointEG 6-nbr GPU",
     "maxima_jaccard": 1.0,
     "maxima_only_a": 0,
     "maxima_only_b": 0,
@@ -1993,7 +1993,7 @@
    },
    {
     "a": "AnyEG torch",
-    "b": "Ours 14-nbr",
+    "b": "PointEG 14-nbr",
     "maxima_jaccard": 0.6569230769230769,
     "maxima_only_a": 223,
     "maxima_only_b": 0,
@@ -2005,7 +2005,7 @@
    },
    {
     "a": "AnyEG torch",
-    "b": "Ours 6-nbr GPU",
+    "b": "PointEG 6-nbr GPU",
     "maxima_jaccard": 0.5961038961038961,
     "maxima_only_a": 191,
     "maxima_only_b": 120,
@@ -2016,8 +2016,8 @@
     "pairs_only_b": 816
    },
    {
-    "a": "Ours 14-nbr",
-    "b": "Ours 6-nbr GPU",
+    "a": "PointEG 14-nbr",
+    "b": "PointEG 6-nbr GPU",
     "maxima_jaccard": 0.7374784110535406,
     "maxima_only_a": 0,
     "maxima_only_b": 152,
@@ -2068,7 +2068,7 @@
      "arcs": 3012
     }
    },
-   "Ours 6-nbr CPU": {
+   "PointEG 6-nbr CPU": {
     "maxima": 579,
     "saddles": 1525,
     "maximum_pairs": 1671,
@@ -2082,7 +2082,7 @@
      "loop_saddles": 1093
     }
    },
-   "Ours 6-nbr GPU": {
+   "PointEG 6-nbr GPU": {
     "maxima": 579,
     "saddles": 1525,
     "maximum_pairs": 1671,
@@ -2096,7 +2096,7 @@
      "loop_saddles": 1093
     }
    },
-   "Ours 14-nbr": {
+   "PointEG 14-nbr": {
     "maxima": 427,
     "saddles": 1437,
     "maximum_pairs": 1763,
@@ -2125,8 +2125,8 @@
     "pairs_only_b": 0
    },
    {
-    "a": "Ours 6-nbr CPU",
-    "b": "Ours 6-nbr GPU",
+    "a": "PointEG 6-nbr CPU",
+    "b": "PointEG 6-nbr GPU",
     "maxima_jaccard": 1.0,
     "maxima_only_a": 0,
     "maxima_only_b": 0,
@@ -2138,7 +2138,7 @@
    },
    {
     "a": "AnyEG torch",
-    "b": "Ours 14-nbr",
+    "b": "PointEG 14-nbr",
     "maxima_jaccard": 1.0,
     "maxima_only_a": 0,
     "maxima_only_b": 0,
@@ -2150,7 +2150,7 @@
    },
    {
     "a": "AnyEG torch",
-    "b": "Ours 6-nbr GPU",
+    "b": "PointEG 6-nbr GPU",
     "maxima_jaccard": 0.7374784110535406,
     "maxima_only_a": 0,
     "maxima_only_b": 152,
@@ -2161,8 +2161,8 @@
     "pairs_only_b": 643
    },
    {
-    "a": "Ours 14-nbr",
-    "b": "Ours 6-nbr GPU",
+    "a": "PointEG 14-nbr",
+    "b": "PointEG 6-nbr GPU",
     "maxima_jaccard": 0.7374784110535406,
     "maxima_only_a": 0,
     "maxima_only_b": 152,
@@ -2213,7 +2213,7 @@
      "arcs": 904
     }
    },
-   "Ours 6-nbr CPU": {
+   "PointEG 6-nbr CPU": {
     "maxima": 140,
     "saddles": 618,
     "maximum_pairs": 648,
@@ -2227,7 +2227,7 @@
      "loop_saddles": 509
     }
    },
-   "Ours 6-nbr GPU": {
+   "PointEG 6-nbr GPU": {
     "maxima": 140,
     "saddles": 618,
     "maximum_pairs": 648,
@@ -2241,7 +2241,7 @@
      "loop_saddles": 509
     }
    },
-   "Ours 14-nbr": {
+   "PointEG 14-nbr": {
     "maxima": 118,
     "saddles": 640,
     "maximum_pairs": 656,
@@ -2270,8 +2270,8 @@
     "pairs_only_b": 0
    },
    {
-    "a": "Ours 6-nbr CPU",
-    "b": "Ours 6-nbr GPU",
+    "a": "PointEG 6-nbr CPU",
+    "b": "PointEG 6-nbr GPU",
     "maxima_jaccard": 1.0,
     "maxima_only_a": 0,
     "maxima_only_b": 0,
@@ -2283,7 +2283,7 @@
    },
    {
     "a": "AnyEG torch",
-    "b": "Ours 14-nbr",
+    "b": "PointEG 14-nbr",
     "maxima_jaccard": 0.003248898678414097,
     "maxima_only_a": 36202,
     "maxima_only_b": 0,
@@ -2295,7 +2295,7 @@
    },
    {
     "a": "AnyEG torch",
-    "b": "Ours 6-nbr GPU",
+    "b": "PointEG 6-nbr GPU",
     "maxima_jaccard": 0.003605934652756751,
     "maxima_only_a": 36189,
     "maxima_only_b": 9,
@@ -2306,8 +2306,8 @@
     "pairs_only_b": 374
    },
    {
-    "a": "Ours 14-nbr",
-    "b": "Ours 6-nbr GPU",
+    "a": "PointEG 14-nbr",
+    "b": "PointEG 6-nbr GPU",
     "maxima_jaccard": 0.8428571428571429,
     "maxima_only_a": 0,
     "maxima_only_b": 22,
@@ -2358,7 +2358,7 @@
      "arcs": 938
     }
    },
-   "Ours 6-nbr CPU": {
+   "PointEG 6-nbr CPU": {
     "maxima": 140,
     "saddles": 693,
     "maximum_pairs": 734,
@@ -2372,7 +2372,7 @@
      "loop_saddles": 595
     }
    },
-   "Ours 6-nbr GPU": {
+   "PointEG 6-nbr GPU": {
     "maxima": 140,
     "saddles": 693,
     "maximum_pairs": 734,
@@ -2386,7 +2386,7 @@
      "loop_saddles": 595
     }
    },
-   "Ours 14-nbr": {
+   "PointEG 14-nbr": {
     "maxima": 118,
     "saddles": 684,
     "maximum_pairs": 703,
@@ -2415,8 +2415,8 @@
     "pairs_only_b": 0
    },
    {
-    "a": "Ours 6-nbr CPU",
-    "b": "Ours 6-nbr GPU",
+    "a": "PointEG 6-nbr CPU",
+    "b": "PointEG 6-nbr GPU",
     "maxima_jaccard": 1.0,
     "maxima_only_a": 0,
     "maxima_only_b": 0,
@@ -2428,7 +2428,7 @@
    },
    {
     "a": "AnyEG torch",
-    "b": "Ours 14-nbr",
+    "b": "PointEG 14-nbr",
     "maxima_jaccard": 0.9007633587786259,
     "maxima_only_a": 13,
     "maxima_only_b": 0,
@@ -2440,7 +2440,7 @@
    },
    {
     "a": "AnyEG torch",
-    "b": "Ours 6-nbr GPU",
+    "b": "PointEG 6-nbr GPU",
     "maxima_jaccard": 0.7947019867549668,
     "maxima_only_a": 11,
     "maxima_only_b": 20,
@@ -2451,8 +2451,8 @@
     "pairs_only_b": 447
    },
    {
-    "a": "Ours 14-nbr",
-    "b": "Ours 6-nbr GPU",
+    "a": "PointEG 14-nbr",
+    "b": "PointEG 6-nbr GPU",
     "maxima_jaccard": 0.8428571428571429,
     "maxima_only_a": 0,
     "maxima_only_b": 22,
@@ -2503,7 +2503,7 @@
      "arcs": 833
     }
    },
-   "Ours 6-nbr CPU": {
+   "PointEG 6-nbr CPU": {
     "maxima": 140,
     "saddles": 618,
     "maximum_pairs": 648,
@@ -2517,7 +2517,7 @@
      "loop_saddles": 509
     }
    },
-   "Ours 6-nbr GPU": {
+   "PointEG 6-nbr GPU": {
     "maxima": 140,
     "saddles": 618,
     "maximum_pairs": 648,
@@ -2531,7 +2531,7 @@
      "loop_saddles": 509
     }
    },
-   "Ours 14-nbr": {
+   "PointEG 14-nbr": {
     "maxima": 118,
     "saddles": 640,
     "maximum_pairs": 656,
@@ -2560,8 +2560,8 @@
     "pairs_only_b": 0
    },
    {
-    "a": "Ours 6-nbr CPU",
-    "b": "Ours 6-nbr GPU",
+    "a": "PointEG 6-nbr CPU",
+    "b": "PointEG 6-nbr GPU",
     "maxima_jaccard": 1.0,
     "maxima_only_a": 0,
     "maxima_only_b": 0,
@@ -2573,7 +2573,7 @@
    },
    {
     "a": "AnyEG torch",
-    "b": "Ours 14-nbr",
+    "b": "PointEG 14-nbr",
     "maxima_jaccard": 1.0,
     "maxima_only_a": 0,
     "maxima_only_b": 0,
@@ -2585,7 +2585,7 @@
    },
    {
     "a": "AnyEG torch",
-    "b": "Ours 6-nbr GPU",
+    "b": "PointEG 6-nbr GPU",
     "maxima_jaccard": 0.8428571428571429,
     "maxima_only_a": 0,
     "maxima_only_b": 22,
@@ -2596,8 +2596,8 @@
     "pairs_only_b": 363
    },
    {
-    "a": "Ours 14-nbr",
-    "b": "Ours 6-nbr GPU",
+    "a": "PointEG 14-nbr",
+    "b": "PointEG 6-nbr GPU",
     "maxima_jaccard": 0.8428571428571429,
     "maxima_only_a": 0,
     "maxima_only_b": 22,
@@ -2648,7 +2648,7 @@
      "arcs": 673
     }
    },
-   "Ours 6-nbr CPU": {
+   "PointEG 6-nbr CPU": {
     "maxima": 88,
     "saddles": 319,
     "maximum_pairs": 332,
@@ -2662,7 +2662,7 @@
      "loop_saddles": 245
     }
    },
-   "Ours 6-nbr GPU": {
+   "PointEG 6-nbr GPU": {
     "maxima": 88,
     "saddles": 319,
     "maximum_pairs": 332,
@@ -2676,7 +2676,7 @@
      "loop_saddles": 245
     }
    },
-   "Ours 14-nbr": {
+   "PointEG 14-nbr": {
     "maxima": 65,
     "saddles": 235,
     "maximum_pairs": 244,
@@ -2705,8 +2705,8 @@
     "pairs_only_b": 0
    },
    {
-    "a": "Ours 6-nbr CPU",
-    "b": "Ours 6-nbr GPU",
+    "a": "PointEG 6-nbr CPU",
+    "b": "PointEG 6-nbr GPU",
     "maxima_jaccard": 1.0,
     "maxima_only_a": 0,
     "maxima_only_b": 0,
@@ -2718,7 +2718,7 @@
    },
    {
     "a": "AnyEG torch",
-    "b": "Ours 14-nbr",
+    "b": "PointEG 14-nbr",
     "maxima_jaccard": 0.0002671972244374471,
     "maxima_only_a": 243201,
     "maxima_only_b": 0,
@@ -2730,7 +2730,7 @@
    },
    {
     "a": "AnyEG torch",
-    "b": "Ours 6-nbr GPU",
+    "b": "PointEG 6-nbr GPU",
     "maxima_jaccard": 0.0002753949039611652,
     "maxima_only_a": 243199,
     "maxima_only_b": 21,
@@ -2741,8 +2741,8 @@
     "pairs_only_b": 254
    },
    {
-    "a": "Ours 14-nbr",
-    "b": "Ours 6-nbr GPU",
+    "a": "PointEG 14-nbr",
+    "b": "PointEG 6-nbr GPU",
     "maxima_jaccard": 0.7386363636363636,
     "maxima_only_a": 0,
     "maxima_only_b": 23,
@@ -2793,7 +2793,7 @@
      "arcs": 789
     }
    },
-   "Ours 6-nbr CPU": {
+   "PointEG 6-nbr CPU": {
     "maxima": 88,
     "saddles": 435,
     "maximum_pairs": 453,
@@ -2807,7 +2807,7 @@
      "loop_saddles": 366
     }
    },
-   "Ours 6-nbr GPU": {
+   "PointEG 6-nbr GPU": {
     "maxima": 88,
     "saddles": 435,
     "maximum_pairs": 453,
@@ -2821,7 +2821,7 @@
      "loop_saddles": 366
     }
    },
-   "Ours 14-nbr": {
+   "PointEG 14-nbr": {
     "maxima": 65,
     "saddles": 316,
     "maximum_pairs": 331,
@@ -2850,8 +2850,8 @@
     "pairs_only_b": 0
    },
    {
-    "a": "Ours 6-nbr CPU",
-    "b": "Ours 6-nbr GPU",
+    "a": "PointEG 6-nbr CPU",
+    "b": "PointEG 6-nbr GPU",
     "maxima_jaccard": 1.0,
     "maxima_only_a": 0,
     "maxima_only_b": 0,
@@ -2863,7 +2863,7 @@
    },
    {
     "a": "AnyEG torch",
-    "b": "Ours 14-nbr",
+    "b": "PointEG 14-nbr",
     "maxima_jaccard": 0.4166666666666667,
     "maxima_only_a": 91,
     "maxima_only_b": 0,
@@ -2875,7 +2875,7 @@
    },
    {
     "a": "AnyEG torch",
-    "b": "Ours 6-nbr GPU",
+    "b": "PointEG 6-nbr GPU",
     "maxima_jaccard": 0.3785310734463277,
     "maxima_only_a": 89,
     "maxima_only_b": 21,
@@ -2886,8 +2886,8 @@
     "pairs_only_b": 349
    },
    {
-    "a": "Ours 14-nbr",
-    "b": "Ours 6-nbr GPU",
+    "a": "PointEG 14-nbr",
+    "b": "PointEG 6-nbr GPU",
     "maxima_jaccard": 0.7386363636363636,
     "maxima_only_a": 0,
     "maxima_only_b": 23,
@@ -2938,7 +2938,7 @@
      "arcs": 521
     }
    },
-   "Ours 6-nbr CPU": {
+   "PointEG 6-nbr CPU": {
     "maxima": 88,
     "saddles": 319,
     "maximum_pairs": 332,
@@ -2952,7 +2952,7 @@
      "loop_saddles": 245
     }
    },
-   "Ours 6-nbr GPU": {
+   "PointEG 6-nbr GPU": {
     "maxima": 88,
     "saddles": 319,
     "maximum_pairs": 332,
@@ -2966,7 +2966,7 @@
      "loop_saddles": 245
     }
    },
-   "Ours 14-nbr": {
+   "PointEG 14-nbr": {
     "maxima": 65,
     "saddles": 235,
     "maximum_pairs": 244,
@@ -2995,8 +2995,8 @@
     "pairs_only_b": 0
    },
    {
-    "a": "Ours 6-nbr CPU",
-    "b": "Ours 6-nbr GPU",
+    "a": "PointEG 6-nbr CPU",
+    "b": "PointEG 6-nbr GPU",
     "maxima_jaccard": 1.0,
     "maxima_only_a": 0,
     "maxima_only_b": 0,
@@ -3008,7 +3008,7 @@
    },
    {
     "a": "AnyEG torch",
-    "b": "Ours 14-nbr",
+    "b": "PointEG 14-nbr",
     "maxima_jaccard": 1.0,
     "maxima_only_a": 0,
     "maxima_only_b": 0,
@@ -3020,7 +3020,7 @@
    },
    {
     "a": "AnyEG torch",
-    "b": "Ours 6-nbr GPU",
+    "b": "PointEG 6-nbr GPU",
     "maxima_jaccard": 0.7386363636363636,
     "maxima_only_a": 0,
     "maxima_only_b": 23,
@@ -3031,8 +3031,8 @@
     "pairs_only_b": 199
    },
    {
-    "a": "Ours 14-nbr",
-    "b": "Ours 6-nbr GPU",
+    "a": "PointEG 14-nbr",
+    "b": "PointEG 6-nbr GPU",
     "maxima_jaccard": 0.7386363636363636,
     "maxima_only_a": 0,
     "maxima_only_b": 23,
@@ -3083,7 +3083,7 @@
      "arcs": 1908
     }
    },
-   "Ours 6-nbr CPU": {
+   "PointEG 6-nbr CPU": {
     "maxima": 900,
     "saddles": 2013,
     "maximum_pairs": 2627,
@@ -3097,7 +3097,7 @@
      "loop_saddles": 1728
     }
    },
-   "Ours 6-nbr GPU": {
+   "PointEG 6-nbr GPU": {
     "maxima": 900,
     "saddles": 2013,
     "maximum_pairs": 2627,
@@ -3111,7 +3111,7 @@
      "loop_saddles": 1728
     }
    },
-   "Ours 14-nbr": {
+   "PointEG 14-nbr": {
     "maxima": 175,
     "saddles": 578,
     "maximum_pairs": 689,
@@ -3140,8 +3140,8 @@
     "pairs_only_b": 0
    },
    {
-    "a": "Ours 6-nbr CPU",
-    "b": "Ours 6-nbr GPU",
+    "a": "PointEG 6-nbr CPU",
+    "b": "PointEG 6-nbr GPU",
     "maxima_jaccard": 1.0,
     "maxima_only_a": 0,
     "maxima_only_b": 0,
@@ -3153,7 +3153,7 @@
    },
    {
     "a": "AnyEG torch",
-    "b": "Ours 14-nbr",
+    "b": "PointEG 14-nbr",
     "maxima_jaccard": 0.0014076576576576576,
     "maxima_only_a": 124145,
     "maxima_only_b": 0,
@@ -3165,7 +3165,7 @@
    },
    {
     "a": "AnyEG torch",
-    "b": "Ours 6-nbr GPU",
+    "b": "PointEG 6-nbr GPU",
     "maxima_jaccard": 0.002987656892035852,
     "maxima_only_a": 123947,
     "maxima_only_b": 527,
@@ -3176,8 +3176,8 @@
     "pairs_only_b": 2555
    },
    {
-    "a": "Ours 14-nbr",
-    "b": "Ours 6-nbr GPU",
+    "a": "PointEG 14-nbr",
+    "b": "PointEG 6-nbr GPU",
     "maxima_jaccard": 0.19444444444444445,
     "maxima_only_a": 0,
     "maxima_only_b": 725,
@@ -3228,7 +3228,7 @@
      "arcs": 7992
     }
    },
-   "Ours 6-nbr CPU": {
+   "PointEG 6-nbr CPU": {
     "maxima": 900,
     "saddles": 2565,
     "maximum_pairs": 3238,
@@ -3242,7 +3242,7 @@
      "loop_saddles": 2339
     }
    },
-   "Ours 6-nbr GPU": {
+   "PointEG 6-nbr GPU": {
     "maxima": 900,
     "saddles": 2565,
     "maximum_pairs": 3238,
@@ -3256,7 +3256,7 @@
      "loop_saddles": 2339
     }
    },
-   "Ours 14-nbr": {
+   "PointEG 14-nbr": {
     "maxima": 175,
     "saddles": 777,
     "maximum_pairs": 903,
@@ -3285,8 +3285,8 @@
     "pairs_only_b": 0
    },
    {
-    "a": "Ours 6-nbr CPU",
-    "b": "Ours 6-nbr GPU",
+    "a": "PointEG 6-nbr CPU",
+    "b": "PointEG 6-nbr GPU",
     "maxima_jaccard": 1.0,
     "maxima_only_a": 0,
     "maxima_only_b": 0,
@@ -3298,7 +3298,7 @@
    },
    {
     "a": "AnyEG torch",
-    "b": "Ours 14-nbr",
+    "b": "PointEG 14-nbr",
     "maxima_jaccard": 0.044825819672131145,
     "maxima_only_a": 3729,
     "maxima_only_b": 0,
@@ -3310,7 +3310,7 @@
    },
    {
     "a": "AnyEG torch",
-    "b": "Ours 6-nbr GPU",
+    "b": "PointEG 6-nbr GPU",
     "maxima_jaccard": 0.06118842500552242,
     "maxima_only_a": 3627,
     "maxima_only_b": 623,
@@ -3321,8 +3321,8 @@
     "pairs_only_b": 2880
    },
    {
-    "a": "Ours 14-nbr",
-    "b": "Ours 6-nbr GPU",
+    "a": "PointEG 14-nbr",
+    "b": "PointEG 6-nbr GPU",
     "maxima_jaccard": 0.19444444444444445,
     "maxima_only_a": 0,
     "maxima_only_b": 725,
@@ -3373,7 +3373,7 @@
      "arcs": 4048
     }
    },
-   "Ours 6-nbr CPU": {
+   "PointEG 6-nbr CPU": {
     "maxima": 900,
     "saddles": 2013,
     "maximum_pairs": 2627,
@@ -3387,7 +3387,7 @@
      "loop_saddles": 1728
     }
    },
-   "Ours 6-nbr GPU": {
+   "PointEG 6-nbr GPU": {
     "maxima": 900,
     "saddles": 2013,
     "maximum_pairs": 2627,
@@ -3401,7 +3401,7 @@
      "loop_saddles": 1728
     }
    },
-   "Ours 14-nbr": {
+   "PointEG 14-nbr": {
     "maxima": 175,
     "saddles": 578,
     "maximum_pairs": 689,
@@ -3430,8 +3430,8 @@
     "pairs_only_b": 0
    },
    {
-    "a": "Ours 6-nbr CPU",
-    "b": "Ours 6-nbr GPU",
+    "a": "PointEG 6-nbr CPU",
+    "b": "PointEG 6-nbr GPU",
     "maxima_jaccard": 1.0,
     "maxima_only_a": 0,
     "maxima_only_b": 0,
@@ -3443,7 +3443,7 @@
    },
    {
     "a": "AnyEG torch",
-    "b": "Ours 14-nbr",
+    "b": "PointEG 14-nbr",
     "maxima_jaccard": 1.0,
     "maxima_only_a": 0,
     "maxima_only_b": 0,
@@ -3455,7 +3455,7 @@
    },
    {
     "a": "AnyEG torch",
-    "b": "Ours 6-nbr GPU",
+    "b": "PointEG 6-nbr GPU",
     "maxima_jaccard": 0.19444444444444445,
     "maxima_only_a": 0,
     "maxima_only_b": 725,
@@ -3466,8 +3466,8 @@
     "pairs_only_b": 2290
    },
    {
-    "a": "Ours 14-nbr",
-    "b": "Ours 6-nbr GPU",
+    "a": "PointEG 14-nbr",
+    "b": "PointEG 6-nbr GPU",
     "maxima_jaccard": 0.19444444444444445,
     "maxima_only_a": 0,
     "maxima_only_b": 725,
@@ -3518,7 +3518,7 @@
      "arcs": 9437
     }
    },
-   "Ours 6-nbr CPU": {
+   "PointEG 6-nbr CPU": {
     "maxima": 6184,
     "saddles": 16194,
     "maximum_pairs": 24951,
@@ -3532,7 +3532,7 @@
      "loop_saddles": 18768
     }
    },
-   "Ours 6-nbr GPU": {
+   "PointEG 6-nbr GPU": {
     "maxima": 6184,
     "saddles": 16194,
     "maximum_pairs": 24951,
@@ -3546,7 +3546,7 @@
      "loop_saddles": 18768
     }
    },
-   "Ours 14-nbr": {
+   "PointEG 14-nbr": {
     "maxima": 938,
     "saddles": 4178,
     "maximum_pairs": 5577,
@@ -3575,8 +3575,8 @@
     "pairs_only_b": 0
    },
    {
-    "a": "Ours 6-nbr CPU",
-    "b": "Ours 6-nbr GPU",
+    "a": "PointEG 6-nbr CPU",
+    "b": "PointEG 6-nbr GPU",
     "maxima_jaccard": 1.0,
     "maxima_only_a": 0,
     "maxima_only_b": 0,
@@ -3588,7 +3588,7 @@
    },
    {
     "a": "AnyEG torch",
-    "b": "Ours 14-nbr",
+    "b": "PointEG 14-nbr",
     "maxima_jaccard": 0.0006004940952480944,
     "maxima_only_a": 1561109,
     "maxima_only_b": 0,
@@ -3600,7 +3600,7 @@
    },
    {
     "a": "AnyEG torch",
-    "b": "Ours 6-nbr GPU",
+    "b": "PointEG 6-nbr GPU",
     "maxima_jaccard": 0.0030804360966218184,
     "maxima_only_a": 1557231,
     "maxima_only_b": 1368,
@@ -3611,8 +3611,8 @@
     "pairs_only_b": 24835
    },
    {
-    "a": "Ours 14-nbr",
-    "b": "Ours 6-nbr GPU",
+    "a": "PointEG 14-nbr",
+    "b": "PointEG 6-nbr GPU",
     "maxima_jaccard": 0.15168175937904269,
     "maxima_only_a": 0,
     "maxima_only_b": 5246,
@@ -3663,7 +3663,7 @@
      "arcs": 85570
     }
    },
-   "Ours 6-nbr CPU": {
+   "PointEG 6-nbr CPU": {
     "maxima": 6184,
     "saddles": 17822,
     "maximum_pairs": 26707,
@@ -3677,7 +3677,7 @@
      "loop_saddles": 20524
     }
    },
-   "Ours 6-nbr GPU": {
+   "PointEG 6-nbr GPU": {
     "maxima": 6184,
     "saddles": 17822,
     "maximum_pairs": 26707,
@@ -3691,7 +3691,7 @@
      "loop_saddles": 20524
     }
    },
-   "Ours 14-nbr": {
+   "PointEG 14-nbr": {
     "maxima": 938,
     "saddles": 4610,
     "maximum_pairs": 6019,
@@ -3720,8 +3720,8 @@
     "pairs_only_b": 0
    },
    {
-    "a": "Ours 6-nbr CPU",
-    "b": "Ours 6-nbr GPU",
+    "a": "PointEG 6-nbr CPU",
+    "b": "PointEG 6-nbr GPU",
     "maxima_jaccard": 1.0,
     "maxima_only_a": 0,
     "maxima_only_b": 0,
@@ -3733,7 +3733,7 @@
    },
    {
     "a": "AnyEG torch",
-    "b": "Ours 14-nbr",
+    "b": "PointEG 14-nbr",
     "maxima_jaccard": 0.11761755485893417,
     "maxima_only_a": 7037,
     "maxima_only_b": 0,
@@ -3745,7 +3745,7 @@
    },
    {
     "a": "AnyEG torch",
-    "b": "Ours 6-nbr GPU",
+    "b": "PointEG 6-nbr GPU",
     "maxima_jaccard": 0.0928527323247916,
     "maxima_only_a": 6772,
     "maxima_only_b": 4981,
@@ -3756,8 +3756,8 @@
     "pairs_only_b": 23926
    },
    {
-    "a": "Ours 14-nbr",
-    "b": "Ours 6-nbr GPU",
+    "a": "PointEG 14-nbr",
+    "b": "PointEG 6-nbr GPU",
     "maxima_jaccard": 0.15168175937904269,
     "maxima_only_a": 0,
     "maxima_only_b": 5246,
@@ -3808,7 +3808,7 @@
      "arcs": 23776
     }
    },
-   "Ours 6-nbr CPU": {
+   "PointEG 6-nbr CPU": {
     "maxima": 6184,
     "saddles": 16194,
     "maximum_pairs": 24951,
@@ -3822,7 +3822,7 @@
      "loop_saddles": 18768
     }
    },
-   "Ours 6-nbr GPU": {
+   "PointEG 6-nbr GPU": {
     "maxima": 6184,
     "saddles": 16194,
     "maximum_pairs": 24951,
@@ -3836,7 +3836,7 @@
      "loop_saddles": 18768
     }
    },
-   "Ours 14-nbr": {
+   "PointEG 14-nbr": {
     "maxima": 938,
     "saddles": 4178,
     "maximum_pairs": 5577,
@@ -3865,8 +3865,8 @@
     "pairs_only_b": 0
    },
    {
-    "a": "Ours 6-nbr CPU",
-    "b": "Ours 6-nbr GPU",
+    "a": "PointEG 6-nbr CPU",
+    "b": "PointEG 6-nbr GPU",
     "maxima_jaccard": 1.0,
     "maxima_only_a": 0,
     "maxima_only_b": 0,
@@ -3878,7 +3878,7 @@
    },
    {
     "a": "AnyEG torch",
-    "b": "Ours 14-nbr",
+    "b": "PointEG 14-nbr",
     "maxima_jaccard": 1.0,
     "maxima_only_a": 0,
     "maxima_only_b": 0,
@@ -3890,7 +3890,7 @@
    },
    {
     "a": "AnyEG torch",
-    "b": "Ours 6-nbr GPU",
+    "b": "PointEG 6-nbr GPU",
     "maxima_jaccard": 0.15168175937904269,
     "maxima_only_a": 0,
     "maxima_only_b": 5246,
@@ -3901,8 +3901,8 @@
     "pairs_only_b": 22625
    },
    {
-    "a": "Ours 14-nbr",
-    "b": "Ours 6-nbr GPU",
+    "a": "PointEG 14-nbr",
+    "b": "PointEG 6-nbr GPU",
     "maxima_jaccard": 0.15168175937904269,
     "maxima_only_a": 0,
     "maxima_only_b": 5246,

@@ -10,8 +10,8 @@ from typing import List, Optional, Sequence, Tuple
 
 from .fair import PROTOCOL, CaseResult, Contender
 
-CORRECTNESS_ROWS = ["AnyEG port", "AnyEG +bundling", "AnyEG uphill arcs (diagnostic)", "Ours",
-                    "Ours no loop filter"]
+CORRECTNESS_ROWS = ["AnyEG port", "AnyEG +bundling", "AnyEG uphill arcs (diagnostic)", "PointEG",
+                    "PointEG no loop filter"]
 
 
 def write_fair_report(results: List[CaseResult], contenders: Sequence[Contender], out_dir: Path,
@@ -38,7 +38,7 @@ def write_fair_report(results: List[CaseResult], contenders: Sequence[Contender]
           "saddle down; a maximum is *exact* when it dies at the reference saddle. *early* = a "
           "link joins maxima whose components are still apart at that height (a false link); "
           "*late* = a merge saddle is missing. *≥1 %*: pairs with persistence at least 1 % of "
-          "the value range. Ours meets this by construction (its saddles are the merge passes).",
+          "the value range. PointEG meets this by construction (its saddles are the merge passes).",
           "* **PL-valid**: reported saddles whose upper link has 2+ pieces on the triangulation, "
           "i.e. real critical points of the piecewise-linear field. Only on the 14-neighbour "
           "grid (the 6-neighbour grid is not a triangulation). AnyEG meets this by construction "
@@ -96,7 +96,7 @@ def write_fair_report(results: List[CaseResult], contenders: Sequence[Contender]
                             else ("AnyEG port CPU",)) if any(c.name == n for c in timed)]
         L += ["", "| input | grid | N | graph | " + " | ".join(
             f"{c.name} detect | post" for c in timed) + " | " + " | ".join(
-            f"Ours / {n} (detect)" for n in refs) + " |",
+            f"PointEG / {n} (detect)" for n in refs) + " |",
               "|---|---|---|---|" + "---|---|" * len(timed) + "---|" * len(refs)]
         for r in results:
             by = {c.name: c for c in r.contenders}
@@ -107,7 +107,7 @@ def write_fair_report(results: List[CaseResult], contenders: Sequence[Contender]
                 if "kernels_only" in t and c.name == "AnyEG original":
                     det += f" (kernels {t['kernels_only']['median']:.4f})"
                 cells.append(f"{det} | {t['post']['median']:.4f}")
-            ours = by.get("Ours" if device == "GPU" else "Ours CPU")
+            ours = by.get("PointEG" if device == "GPU" else "PointEG CPU")
             ratios = [f"{_med(ours.timing.detect) / _med(by[n].timing.detect):.2f}"
                       if ours and ours.timing else "" for n in refs]
             L.append(f"| {r.input} | {r.neighborhood} | {r.num_points:,} | {r.build_seconds:.3f} | "

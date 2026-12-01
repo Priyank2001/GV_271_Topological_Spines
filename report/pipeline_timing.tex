@@ -1,0 +1,43 @@
+% Per-stage pipeline timings, from benchmarks/pipeline_stages.py (--repeat 3), measured 2026-11-30
+% on an Apple M3 Pro (CPU only, 11 threads, no GPU), Python 3.10.
+% Use in report.tex with:  \input{pipeline_timing}   (needs booktabs, already loaded there).
+\begin{table*}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+ & \textbf{Monkey} & \textbf{MNIST} & \textbf{PBMC 3k} & \textbf{Alanine} & \textbf{PBMC 3k} & \textbf{Communities} & \textbf{Fuel} \\
+ & \textbf{saddle} & \textbf{loss} & \textbf{types} & \textbf{dipeptide} & & \textbf{\& Crime} & \textbf{(volume)} \\
+\midrule
+Points / vertices $N$          & 15{,}001 & 8{,}192 & 2{,}638 & 5{,}000 & 2{,}643 & 1{,}994 & 262{,}144 \\
+Dimension $d$                  & 2        & 2       & 20      & 45      & 50      & 100     & $64^3$ grid \\
+Neighbourhood                  & $k=20$   & $k=15$  & $k=15$  & $k=15$  & $k=15$  & $k=15$  & 14-nbr \\
+Peaks / saddles                & 10 / 9   & 1 / 0   & 35 / 74 & 46 / 143 & 6 / 9  & 72 / 409 & 65 / 115 \\
+\midrule
+\multicolumn{8}{@{}l}{\emph{Pipeline stage (seconds)}} \\
+1.\ Load input                 & $<$0.01 & $<$0.01 & $<$0.01 & $<$0.01 & $<$0.01 & $<$0.01 & $<$0.01 \\
+2.\ Neighbour graph            & 0.03    & 0.02    & 0.01    & 0.03    & 0.01    & 0.01    & 0.25 \\
+3.\ Extremum graph             & 0.01    & 0.01    & 0.39    & 0.22    & 7.11    & 0.14    & 0.30 \\
+\quad saddles (upper-link test) & $<$0.01 & $<$0.01 & 0.38   & 0.21    & 7.10    & 0.14    & 0.27 \\
+\quad all other EG steps$^\ast$ & $<$0.01 & $<$0.01 & $<$0.01 & 0.01   & 0.01    & $<$0.01 & 0.03 \\
+4.\ 2-D embedding: Isomap      & --      & --      & 1.56    & 2.11    & 1.68    & 0.95    & -- \\
+4.\ 2-D embedding: t-SNE       & --      & --      & 3.77    & 6.74    & 4.43    & 2.91    & -- \\
+5.\ Spine layout (stress)      & $<$0.01 & $<$0.01 & 0.08    & 0.12    & 0.01    & 1.55    & 0.33 \\
+6.\ Export                     & $<$0.01 & $<$0.01 & $<$0.01 & $<$0.01 & $<$0.01 & $<$0.01 & 0.01 \\
+7.\ Write JSON                 & 0.02    & 0.02    & 0.01    & 0.03    & 0.01    & 0.03    & 0.18 \\
+\midrule
+\textbf{Total (1--7)}          & \textbf{0.06} & \textbf{0.04} & \textbf{5.83} & \textbf{9.25} & \textbf{13.3} & \textbf{5.60} & \textbf{1.08} \\
+\quad without Isomap/t-SNE     & 0.06    & 0.04    & 0.49    & 0.40    & 7.15    & 1.75    & 1.08 \\
+\midrule
+Compare-mode variants          & 7.66    & 0.32    & 31.2    & 17.6    & 77.0    & 18.4    & 1.77 \\
+JSON size (MB)                 & 0.33    & 0.18    & 0.19    & 0.39    & 0.17    & 0.43    & 1.88 \\
+\bottomrule
+\end{tabular}
+\caption{Wall-clock time (seconds) of each pipeline stage, median of 3 runs after a warm-up, on an
+Apple M3 Pro CPU (no GPU). $^\ast$Total order, steepest ascent, persistence (union-find), loop relief
+and cancellations together. PCA and random-projection embeddings take $<$0.01\,s and are omitted;
+volumes need no embedding. Compare-mode variants (AnyEG, $k$ sweep, \dots) are the extra viewer
+files, timed once.}
+\label{tab:timing}
+\end{table*}

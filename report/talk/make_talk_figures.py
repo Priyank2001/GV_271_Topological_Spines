@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Background figure for the talk: what an extremum graph is, on a small 2-D field.
+"""Talk figures:
+  1. bg_concept.png: what an extremum graph is, on a small 2-D field.
+  2. motiv_projections.png: why 2-D projections (PCA, t-SNE) fall short on 20-D PBMC 3k.
 
     python3 report/talk/make_talk_figures.py
-
-The graph is computed with the project's own pipeline (Freudenthal grid graph + extremum_graph).
-Writes fig/bg_concept.png.
 """
+import json
 import sys
 from pathlib import Path
 
@@ -71,4 +71,83 @@ c.set_xlim(-0.6, len(P) + 0.2); c.set_ylim(0, 1.12); c.set_xticks([]); c.set_yla
 c.set_title("(c) persistence = peak height − saddle height")
 for sp in ("top", "right"): c.spines[sp].set_visible(False)
 fig.tight_layout(); fig.savefig(OUT / "bg_concept.png", dpi=200, bbox_inches="tight")
+plt.close(fig)
 print(f"{len(P)} peaks, {len(S)} saddles -> fig/bg_concept.png")
+
+# ---- Motivation figure: 2-D PCA vs t-SNE on 20-D PBMC 3k ----------------------------------
+doc = json.loads((ROOT / "web/data/pbmc3k_types.json").read_text())
+truth = json.loads((ROOT / "generator/datasets/pbmc3k_types/truth.json").read_text())
+cls = truth["point_classes"][0]
+tnames = cls["names"]
+labels = np.array(cls["values"])
+pca = np.array(doc["data"]["embeddings"]["pca"], dtype=float).reshape(-1, 2)
+tsne = np.array(doc["data"]["embeddings"]["tsne"], dtype=float).reshape(-1, 2)
+
+# Consistent, high-contrast palette matching the talk's cell-type story
+palette = {
+    "CD4 T": "#d73a31",
+    "CD8 T": "#f28e2b",
+    "NK": "#2bb69c",
+    "B": "#a3be24",
+    "CD14 monocyte": "#3b7fd9",
+    "FCGR3A monocyte": "#7b45d8",
+    "Dendritic": "#54a24b",
+    "Megakaryocyte": "#7f7f7f",
+}
+short_names = {
+    "CD4 T": "CD4 T",
+    "CD8 T": "CD8 T",
+    "NK": "NK",
+    "B": "B",
+    "CD14 monocyte": "CD14 mono",
+    "FCGR3A monocyte": "FCGR3A mono",
+    "Dendritic": "DC",
+    "Megakaryocyte": "Platelet",
+}
+
+fig, axes = plt.subplots(1, 2, figsize=(9.2, 4.4))
+for ax, emb, title in [
+    (axes[0], pca, "2-D PCA (linear)\nmerges overlapping types"),
+    (axes[1], tsne, "t-SNE (non-linear)\ndistorts distances, hides links"),
+]:
+    for i, name in enumerate(tnames):
+        m = labels == i
+        ax.scatter(emb[m, 0], emb[m, 1], s=7, alpha=0.82, lw=0,
+                   color=palette[name], label=short_names[name])
+    ax.set_title(title, fontsize=11, fontweight="bold", pad=8)
+    ax.set_xticks([]); ax.set_yticks([])
+    for sp in ("top", "right"):
+        ax.spines[sp].set_visible(False)
+    for sp in ("left", "bottom"):
+        ax.spines[sp].set_color("#94a3b8")
+
+# Annotate overlap in PCA (CD14 mono, FCGR3A mono, DC)
+m_myeloid = np.isin(labels, [tnames.index("CD14 monocyte"), tnames.index("FCGR3A monocyte")])
+cx, cy = pca[m_myeloid].mean(axis=0)
+axes[0].annotate(
+    "CD14 + FCGR3A\nmonocytes overlap",
+    xy=(cx, cy), xytext=(cx + 0.05, cy - 0.55),
+    fontsize=8.5, fontweight="bold", color="#1e293b",
+    bbox=dict(boxstyle="round,pad=0.25", fc="#fff7ed", ec="#ea580c", lw=0.9),
+    arrowprops=dict(arrowstyle="->", color="#ea580c", lw=1.3),
+)
+
+# Annotate missing topology in t-SNE
+c_t = tsne[labels == tnames.index("CD4 T")].mean(axis=0)
+c_b = tsne[labels == tnames.index("B")].mean(axis=0)
+c_m = tsne[labels == tnames.index("CD14 monocyte")].mean(axis=0)
+c_f = tsne[labels == tnames.index("FCGR3A monocyte")].mean(axis=0)
+for p1, p2 in [(c_t, c_b), (c_t, c_m), (c_m, c_f)]:
+    axes[1].plot([p1[0], p2[0]], [p1[1], p2[1]], ls="--", lw=1.1, color="#64748b", alpha=0.85)
+    mx, my = (p1 + p2) / 2
+    axes[1].text(mx, my, "?", ha="center", va="center", fontsize=10, fontweight="bold",
+                 color="#b91c1c",
+                 bbox=dict(boxstyle="circle,pad=0.14", fc="white", ec="#dc2626", lw=0.9))
+
+handles, leg_labels = axes[0].get_legend_handles_labels()
+fig.legend(handles, leg_labels, loc="lower center", ncol=4, frameon=False,
+           fontsize=8.8, markerscale=2.3, bbox_to_anchor=(0.5, -0.02))
+fig.tight_layout(rect=[0, 0.11, 1, 1], w_pad=1.4)
+fig.savefig(OUT / "motiv_projections.png", dpi=220, bbox_inches="tight")
+plt.close(fig)
+print("wrote -> fig/motiv_projections.png")

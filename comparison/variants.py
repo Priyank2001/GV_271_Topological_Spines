@@ -144,7 +144,7 @@ class OursOnVariant(ExtractionVariant):
         return source.kind == "points" and source.points is not None
 
     def traits(self, source: FieldSource) -> Dict[str, str]:
-        base = OursVariant(MAIN_VARIANT, "Ours").traits(source)
+        base = OursVariant(MAIN_VARIANT, "PointEG").traits(source)
         k = self.k or source.k
         base["neighbourhood"] = (f"relaxed Gabriel graph (from the {max(k, 30)} nearest candidates)"
                                  if self.gabriel else f"kNN graph, k = {k}")
@@ -358,7 +358,7 @@ def neighbour_variants(source: FieldSource) -> List[ExtractionVariant]:
     dataset's own k is the main variant, so it is left out here)."""
     if source.kind != "points" or source.points is None:
         return []
-    return [OursOnVariant(f"ours_k{k}", f"Ours, kNN k = {k}", k=k,
+    return [OursOnVariant(f"ours_k{k}", f"PointEG, kNN k = {k}", k=k,
                           summary=f"Our pipeline on the kNN graph with k = {k} neighbours.")
             for k in K_CHOICES if k != source.k and k < source.num_points]
 
@@ -425,7 +425,7 @@ def scalar_variants(source: FieldSource) -> List[ExtractionVariant]:
                     continue
                 how = f"averaged with its neighbours {smooth} times" if smooth else "unsmoothed"
                 out.append(ScalarVariant(
-                    vid, f"Ours, f = {func['label']} ({how}), k = {k}", func=func, smooth=smooth, k=k,
+                    vid, f"PointEG, f = {func['label']} ({how}), k = {k}", func=func, smooth=smooth, k=k,
                     summary=f"Same points and kNN graph (k = {k}); f = {func['label']}, {how}. "
                             + func.get("summary", "")))
     return out
@@ -440,12 +440,12 @@ def variants_for(source: FieldSource) -> List[ExtractionVariant]:
     return base + neighbour_variants(source)
 
 
-register(OursVariant(MAIN_VARIANT, "Ours"))
+register(OursVariant(MAIN_VARIANT, "PointEG"))
 register(AnyEGVariant())
 # point clouds: the neighbourhood, input and function choices of NDDAV, one at a time
-register(OursOnVariant("ours_gabriel", "Ours, relaxed Gabriel graph", gabriel=True,
+register(OursOnVariant("ours_gabriel", "PointEG, relaxed Gabriel graph", gabriel=True,
                        summary="Our pipeline on the relaxed Gabriel graph, NDDAV's default neighbourhood."))
-register(OursOnVariant("ours_std", "Ours, standardised input", standardise=True,
+register(OursOnVariant("ours_std", "PointEG, standardised input", standardise=True,
                        summary="Our pipeline after scaling every coordinate to mean 0 and spread 1."))
-register(OursOnVariant("ours_smooth", "Ours, smoothed f", smooth=3,
+register(OursOnVariant("ours_smooth", "PointEG, smoothed f", smooth=3,
                        summary="A second function on the same points: f averaged over its neighbours 3 times."))

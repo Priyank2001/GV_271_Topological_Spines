@@ -12,6 +12,7 @@ Each script builds one dataset in `generator/datasets/` (ignored by git); then
 | `pbmc3k_types` | `python3 scripts/add_pbmc3k.py` | `data/pbmc3k_types/pbmc3k_counts.npz` (10x PBMC 3k counts + reference clusters) |
 | `alanine_dipeptide` | `python3 scripts/add_alanine_dipeptide.py` | `data/alanine_dipeptide/alanine_dipeptide_md.npz`, made by `scripts/alanine_dipeptide_md.py` (OpenMM) |
 | `communities_crime` | `python3 scripts/add_communities_crime.py [communities.data or .zip]` | UCI Communities and Crime (id 183); downloads to `data/communities_crime/` if absent. 100 census attributes (22 mostly-missing police attributes dropped), f = `ViolentCrimesPerPop`; labels: Census region, state |
+| `malaria` | `python3 scripts/add_malaria.py [folder]` | Malaria Cell Atlas Smart-seq2 (`SS2_counts.csv`, `SS2_pheno.csv`, github.com/vhowick/MalariaCellAtlas; Howick et al. 2019) and UniProt gene names for P. berghei; downloads to `data/malaria/` if absent. 1,787 cells, 20 PCs of 2,000 variable genes, f = density; labels: life stage, sample as collected, host, sort date. Result: `comparison/results/malaria_stages.md` |
 
 The `add_*` scripts were written to patch an older tree; on this branch their code changes are already
 in place, so they only build the dataset (and print "already has ..."). Results:

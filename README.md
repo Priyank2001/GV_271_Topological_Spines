@@ -405,7 +405,7 @@ as a `file://` page).
   threshold (`meta.simplify_threshold`) cannot be restored; the plot greys
   that part out.
 - **Compare mode** ("Compare" in the mode rail, key `m`): two spines side by side, each
-  with its own "Method" menu: Ours, AnyEG, and Ours on the 14-neighbour grid
+  with its own "Method" menu: PointEG, AnyEG, and PointEG on the 14-neighbour grid
   (volumes only). Every registered variant in `comparison/variants.py` is
   exported by `web/build_data.py` as `<name>.<variant>.json`. All variants of a
   field share one 2D frame, pan and zoom, and region colours, so a maximum found

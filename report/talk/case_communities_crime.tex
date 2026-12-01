@@ -1,0 +1,53 @@
+% Case study 3: UCI Communities and Crime (included in talk.tex via \input{case_communities_crime}).
+% Figures are read from ../communities_crime/fig/ via \graphicspath in talk.tex.
+% Easy to modify or trim: Slide 1 gives the "mountain + spikes" finding; Slide 2 gives the two saddle splits.
+
+% ---------------------------- Slide 1: peaks & method lesson ----------------------------
+\begin{frame}{\cs{3}: Communities \& Crime (100-D): one mountain and eleven spikes}
+\begin{columns}[c]
+\column{0.28\textwidth}\centering
+\includegraphics[width=\linewidth,height=0.37\textheight,keepaspectratio]{cc_spine_fig1_lab.png}\\[-0.1em]
+{\scriptsize Spine at 0.25: 12 peaks}
+\column{0.70\textwidth}\centering
+\includegraphics[width=\linewidth,height=0.37\textheight,keepaspectratio]{cc_hills.png}\\[-0.1em]
+{\scriptsize Region (grey) vs.\ \textbf{hill above own saddle} (red) vs.\ PBMC~3k (blue)}
+\end{columns}
+\smallskip
+\footnotesize
+1,994 US towns $\times$ \textbf{100 census attributes}, $k=15$, $f$ = \textbf{violent crime rate} (per-town \emph{outcome}, not density).
+\begin{itemize}\setlength{\itemsep}{2pt}
+  \item \textbf{No stable peak count}: 12 peaks at 0.25, no plateau, drops with $k$ (53 at $k=4 \to 3$ at $k=40$);
+        \textbf{smoothing $f$ leaves 1 peak}.
+  \item \textbf{1 mountain + 11 spikes}: peak~0 holds 1,519 towns; the other 11 hold only \textbf{1--4 towns}
+        above their saddle (La Ca\~nada Flintridge: pers.\ 0.70, 14/14 variants, yet a \textbf{1-town hill}).
+\end{itemize}
+\vspace{-0.4em}
+\takeaway{\footnotesize Density $f$: peaks = groups, persistence = distinctness.\quad
+          Noisy outcome $f$: peaks = outliers, persistence = \textbf{anomaly score}.}
+\end{frame}
+
+% ---------------------------- Slide 2: saddle splits & caveats --------------------------
+\begin{frame}{\cs{3}: saddles still surface contrasts --- with honest caveats}
+\begin{columns}[T]
+\column{0.49\textwidth}\centering
+\textbf{\small Saddle 24 ($f=0.75$): poor vs.\ affluent coastal}\\[0.25em]
+\includegraphics[width=\linewidth,height=0.31\textheight,keepaspectratio]{cc_split24.png}
+\footnotesize
+\begin{itemize}\setlength{\itemsep}{2pt}
+  \item Main body $\leftrightarrow$ West Hollywood (bridge: \textbf{North Miami, FL}).
+  \item Clean \textbf{wealth} axis: home value $d=-2.57$, rents $-1.67$, income $-1.69$.
+  \item \textbf{Caveat}: only 2 high-crime cities on peak~11 $\to$ whole-region fallback (1,526 vs.\ 57); fades for $k \ge 20$.
+\end{itemize}
+\column{0.49\textwidth}\centering
+\textbf{\small Saddle 60 ($f=0.52$): urban vs.\ small-town}\\[0.25em]
+\includegraphics[width=\linewidth,height=0.31\textheight,keepaspectratio]{cc_split60.png}
+\footnotesize
+\begin{itemize}\setlength{\itemsep}{2pt}
+  \item Main body $\leftrightarrow$ Plant City (bridge: \textbf{Orange, TX}); \textbf{true hill-vs-hill} (231 vs.\ 9).
+  \item \textbf{Urbanisation \& family}: \texttt{pctUrban} $d=+2.50$, farm income $-1.98$, two-parent teens $-1.46$.
+  \item \textbf{Caveat}: \texttt{pctUrban} is nearly binary (89\% of kNN edges stay within class).
+\end{itemize}
+\end{columns}
+\vspace{-0.4em}
+\takeaway{\footnotesize Safe-reading checklist: check \textbf{hill size}, \textbf{plateau}, \textbf{$k$-sweep}, and \textbf{smoothed $f$} before calling a peak a cluster.}
+\end{frame}

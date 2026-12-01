@@ -56,6 +56,10 @@ ENTRIES = {
         label="pbmc3k_types (2,638 blood cells with cell types, 20 PCs)", dataset="pbmc3k_types", k=15,
         initial_threshold=0.04, embed=EMBEDS,
         text="Blood cells (10x PBMC 3k). f = density of cells. Peaks: cell types; saddles: how two types grade into each other; persistence: how distinct a type is. Clustering -> Known labels: reference cell types."),
+    "malaria": dict(
+        label="malaria (1,787 malaria parasite cells, all life stages, 20 PCs)", dataset="malaria", k=15,
+        initial_threshold=0.19, embed=EMBEDS,
+        text="Malaria Cell Atlas: 1,787 P. berghei cells (Smart-seq2) from blood, mosquito and liver. f = density of cells. Peaks: life stages; saddles: how two stages grade into each other; persistence: how distinct a stage is. Clustering -> Known labels: life stage (authors), sample as collected, host, sort date."),
     "alanine_dipeptide": dict(
         label="alanine_dipeptide (molecule shapes from simulation, 45D)", dataset="alanine_dipeptide", k=15,
         initial_threshold=0.08, embed=EMBEDS,
@@ -200,7 +204,7 @@ ENTRIES = {
         label="volcano_breached (paper Fig. 5, 2D)", dataset="volcano_breached", k=15,
         initial_threshold=0.02, embed=["pca"],
         text="The rim is breached at 30°, almost down to the crater floor: the paper cuts that saddle and "
-             "the ring becomes a chain. Ours still draws a ring until p_hi is set below 0.51 (try 0.3)."),
+             "the ring becomes a chain. PointEG still draws a ring until p_hi is set below 0.51 (try 0.3)."),
     "fuel": dict(
         label="fuel (volume 64³)", volume="fuel",
         initial_threshold=0.1,

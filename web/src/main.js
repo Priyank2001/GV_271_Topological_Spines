@@ -772,7 +772,7 @@ function applyStyle() {
 }
 // The page opens on the extremum graph (discs and lines); "Spine" draws the contours of the
 // topological spine around it, "Spine" again goes back. The contour style comes back as it was.
-let contourStyle = 'nddav';
+let contourStyle = 'fig1';
 function syncSpineButton() {
   el.toggleSpine.setAttribute('aria-pressed', String(el.style.value !== 'simple'));
 }
@@ -993,14 +993,17 @@ function cachedJSON(file) {
   return docCache.get(file);
 }
 
+/** Variants kept in the data but not offered in the viewer. */
+const HIDDEN_VARIANTS = new Set(['ours_gabriel', 'ours_smooth', 'ours_std']);
+
 /** Variants of a dataset; an index.json from before variants existed has only the main file. */
 function availableVariants(entry) {
-  return entry?.variants?.length ? entry.variants
-    : [{ id: 'ours', label: 'Ours', file: entry?.file, simplifiable: true, traits: {} }];
+  return entry?.variants?.length ? entry.variants.filter((v) => !HIDDEN_VARIANTS.has(v.id))
+    : [{ id: 'ours', label: 'PointEG', file: entry?.file, simplifiable: true, traits: {} }];
 }
 const usableVariants = (entry) => availableVariants(entry).filter((v) => v.file);
 function variantInfo(id) { return availableVariants(state.entry).find((v) => v.id === id) ?? null; }
-function variantLabel(doc) { return doc?.meta?.variant?.label ?? 'Ours'; }
+function variantLabel(doc) { return doc?.meta?.variant?.label ?? 'PointEG'; }
 
 /** The document of one variant. The field data (values, embeddings) is stored once, in the main file. */
 async function variantDoc(entry, id) {
@@ -1017,7 +1020,7 @@ async function variantDoc(entry, id) {
 // ---- our pipeline's family of files: one per (scalar function, k). Ids: 'ours' (the main file),
 // 'ours_k<k>' (the main function at another k) and, for datasets with several scalar functions
 // (index.json "scalars"), 'ours_f_<function>_s<smoothing>[_k<k>]'. The Method menus show one
-// "Ours"; the Scalar menu and the k slider of each panel pick the file.
+// "PointEG"; the Scalar menu and the k slider of each panel pick the file.
 const K_ID = /^ours_k(\d+)$/;
 const F_ID = /^ours_f_(\w+?_s\d+)(?:_k(\d+))?$/;
 const isOurs = (id) => id === 'ours' || K_ID.test(id) || F_ID.test(id);
@@ -1073,13 +1076,13 @@ function syncKControls() {
     input.max = String(choices.length - 1);
     input.value = String(Math.max(0, choices.findIndex((c) => c.k === k)));
     input.disabled = !ours;
-    out.textContent = ours ? String(k) : `${k} (Ours only)`;
+    out.textContent = ours ? String(k) : `${k} (PointEG only)`;
   }
   const lab = $('kLabelA');
   if (lab) lab.textContent = state.compare ? 'Neighbours (k), left' : 'Neighbours (k)';
   syncFControls();
 }
-/** The Scalar menus: shown for datasets with several functions, when the panel shows Ours. */
+/** The Scalar menus: shown for datasets with several functions, when the panel shows PointEG. */
 function syncFControls() {
   const menu = state.entry?.scalars;
   for (const side of ['A', 'B']) {
@@ -1578,7 +1581,7 @@ el.pcClear.addEventListener('click', () => pcView?.clearBrushes());
 window.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') view.select(null); });
 // ?debug exposes the page's objects for scripted checks (tests, Playwright).
 if (new URLSearchParams(location.search).has('debug')) {
-  window.gv = { state, view, panelB, setCompare, setMode, get pcView() { return pcView; } };
+  window.gv = { state, view, panelB, setCompare, setMode, get pcView() { return pcView; }, get heightView() { return heightView; } };
 }
 init();
 

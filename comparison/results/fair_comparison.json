@@ -182,8 +182,8 @@
      "timing": null
     },
     {
-     "name": "Ours",
-     "family": "Ours",
+     "name": "PointEG",
+     "family": "PointEG",
      "device": "GPU",
      "maxima": 4,
      "saddles": 5,
@@ -268,8 +268,8 @@
      }
     },
     {
-     "name": "Ours no loop filter",
-     "family": "Ours",
+     "name": "PointEG no loop filter",
+     "family": "PointEG",
      "device": "GPU",
      "maxima": 4,
      "saddles": 5,
@@ -352,8 +352,8 @@
      }
     },
     {
-     "name": "Ours CPU",
-     "family": "Ours",
+     "name": "PointEG CPU",
+     "family": "PointEG",
      "device": "CPU",
      "maxima": 4,
      "saddles": 5,
@@ -452,8 +452,8 @@
      "pairs_only_b": 0
     },
     {
-     "a": "Ours CPU",
-     "b": "Ours",
+     "a": "PointEG CPU",
+     "b": "PointEG",
      "maxima_jaccard": 1.0,
      "maxima_only_a": 0,
      "maxima_only_b": 0,
@@ -465,7 +465,7 @@
     },
     {
      "a": "AnyEG port",
-     "b": "Ours",
+     "b": "PointEG",
      "maxima_jaccard": 1.0,
      "maxima_only_a": 0,
      "maxima_only_b": 0,
@@ -477,7 +477,7 @@
     },
     {
      "a": "AnyEG +bundling",
-     "b": "Ours",
+     "b": "PointEG",
      "maxima_jaccard": 1.0,
      "maxima_only_a": 0,
      "maxima_only_b": 0,
@@ -489,7 +489,7 @@
     },
     {
      "a": "AnyEG port",
-     "b": "Ours no loop filter",
+     "b": "PointEG no loop filter",
      "maxima_jaccard": 1.0,
      "maxima_only_a": 0,
      "maxima_only_b": 0,
@@ -669,8 +669,8 @@
      "timing": null
     },
     {
-     "name": "Ours",
-     "family": "Ours",
+     "name": "PointEG",
+     "family": "PointEG",
      "device": "GPU",
      "maxima": 7,
      "saddles": 11,
@@ -749,8 +749,8 @@
      }
     },
     {
-     "name": "Ours no loop filter",
-     "family": "Ours",
+     "name": "PointEG no loop filter",
+     "family": "PointEG",
      "device": "GPU",
      "maxima": 7,
      "saddles": 11,
@@ -824,8 +824,8 @@
      }
     },
     {
-     "name": "Ours CPU",
-     "family": "Ours",
+     "name": "PointEG CPU",
+     "family": "PointEG",
      "device": "CPU",
      "maxima": 7,
      "saddles": 11,
@@ -918,8 +918,8 @@
      "pairs_only_b": 0
     },
     {
-     "a": "Ours CPU",
-     "b": "Ours",
+     "a": "PointEG CPU",
+     "b": "PointEG",
      "maxima_jaccard": 1.0,
      "maxima_only_a": 0,
      "maxima_only_b": 0,
@@ -931,7 +931,7 @@
     },
     {
      "a": "AnyEG port",
-     "b": "Ours",
+     "b": "PointEG",
      "maxima_jaccard": 1.0,
      "maxima_only_a": 0,
      "maxima_only_b": 0,
@@ -943,7 +943,7 @@
     },
     {
      "a": "AnyEG +bundling",
-     "b": "Ours",
+     "b": "PointEG",
      "maxima_jaccard": 1.0,
      "maxima_only_a": 0,
      "maxima_only_b": 0,
@@ -955,7 +955,7 @@
     },
     {
      "a": "AnyEG port",
-     "b": "Ours no loop filter",
+     "b": "PointEG no loop filter",
      "maxima_jaccard": 1.0,
      "maxima_only_a": 0,
      "maxima_only_b": 0,
@@ -1147,8 +1147,8 @@
      "timing": null
     },
     {
-     "name": "Ours",
-     "family": "Ours",
+     "name": "PointEG",
+     "family": "PointEG",
      "device": "GPU",
      "maxima": 4,
      "saddles": 6,
@@ -1233,8 +1233,8 @@
      }
     },
     {
-     "name": "Ours no loop filter",
-     "family": "Ours",
+     "name": "PointEG no loop filter",
+     "family": "PointEG",
      "device": "GPU",
      "maxima": 4,
      "saddles": 6,
@@ -1317,8 +1317,8 @@
      }
     },
     {
-     "name": "Ours CPU",
-     "family": "Ours",
+     "name": "PointEG CPU",
+     "family": "PointEG",
      "device": "CPU",
      "maxima": 4,
      "saddles": 6,
@@ -1417,8 +1417,8 @@
      "pairs_only_b": 0
     },
     {
-     "a": "Ours CPU",
-     "b": "Ours",
+     "a": "PointEG CPU",
+     "b": "PointEG",
      "maxima_jaccard": 1.0,
      "maxima_only_a": 0,
      "maxima_only_b": 0,
@@ -1430,7 +1430,7 @@
     },
     {
      "a": "AnyEG port",
-     "b": "Ours",
+     "b": "PointEG",
      "maxima_jaccard": 1.0,
      "maxima_only_a": 0,
      "maxima_only_b": 0,
@@ -1442,7 +1442,7 @@
     },
     {
      "a": "AnyEG +bundling",
-     "b": "Ours",
+     "b": "PointEG",
      "maxima_jaccard": 1.0,
      "maxima_only_a": 0,
      "maxima_only_b": 0,
@@ -1454,7 +1454,7 @@
     },
     {
      "a": "AnyEG port",
-     "b": "Ours no loop filter",
+     "b": "PointEG no loop filter",
      "maxima_jaccard": 1.0,
      "maxima_only_a": 0,
      "maxima_only_b": 0,
@@ -1634,8 +1634,8 @@
      "timing": null
     },
     {
-     "name": "Ours",
-     "family": "Ours",
+     "name": "PointEG",
+     "family": "PointEG",
      "device": "GPU",
      "maxima": 8,
      "saddles": 18,
@@ -1714,8 +1714,8 @@
      }
     },
     {
-     "name": "Ours no loop filter",
-     "family": "Ours",
+     "name": "PointEG no loop filter",
+     "family": "PointEG",
      "device": "GPU",
      "maxima": 8,
      "saddles": 18,
@@ -1789,8 +1789,8 @@
      }
     },
     {
-     "name": "Ours CPU",
-     "family": "Ours",
+     "name": "PointEG CPU",
+     "family": "PointEG",
      "device": "CPU",
      "maxima": 8,
      "saddles": 18,
@@ -1883,8 +1883,8 @@
      "pairs_only_b": 0
     },
     {
-     "a": "Ours CPU",
-     "b": "Ours",
+     "a": "PointEG CPU",
+     "b": "PointEG",
      "maxima_jaccard": 1.0,
      "maxima_only_a": 0,
      "maxima_only_b": 0,
@@ -1896,7 +1896,7 @@
     },
     {
      "a": "AnyEG port",
-     "b": "Ours",
+     "b": "PointEG",
      "maxima_jaccard": 1.0,
      "maxima_only_a": 0,
      "maxima_only_b": 0,
@@ -1908,7 +1908,7 @@
     },
     {
      "a": "AnyEG +bundling",
-     "b": "Ours",
+     "b": "PointEG",
      "maxima_jaccard": 1.0,
      "maxima_only_a": 0,
      "maxima_only_b": 0,
@@ -1920,7 +1920,7 @@
     },
     {
      "a": "AnyEG port",
-     "b": "Ours no loop filter",
+     "b": "PointEG no loop filter",
      "maxima_jaccard": 1.0,
      "maxima_only_a": 0,
      "maxima_only_b": 0,
@@ -2112,8 +2112,8 @@
      "timing": null
     },
     {
-     "name": "Ours",
-     "family": "Ours",
+     "name": "PointEG",
+     "family": "PointEG",
      "device": "GPU",
      "maxima": 3,
      "saddles": 3,
@@ -2198,8 +2198,8 @@
      }
     },
     {
-     "name": "Ours no loop filter",
-     "family": "Ours",
+     "name": "PointEG no loop filter",
+     "family": "PointEG",
      "device": "GPU",
      "maxima": 3,
      "saddles": 3,
@@ -2282,8 +2282,8 @@
      }
     },
     {
-     "name": "Ours CPU",
-     "family": "Ours",
+     "name": "PointEG CPU",
+     "family": "PointEG",
      "device": "CPU",
      "maxima": 3,
      "saddles": 3,
@@ -2382,8 +2382,8 @@
      "pairs_only_b": 0
     },
     {
-     "a": "Ours CPU",
-     "b": "Ours",
+     "a": "PointEG CPU",
+     "b": "PointEG",
      "maxima_jaccard": 1.0,
      "maxima_only_a": 0,
      "maxima_only_b": 0,
@@ -2395,7 +2395,7 @@
     },
     {
      "a": "AnyEG port",
-     "b": "Ours",
+     "b": "PointEG",
      "maxima_jaccard": 1.0,
      "maxima_only_a": 0,
      "maxima_only_b": 0,
@@ -2407,7 +2407,7 @@
     },
     {
      "a": "AnyEG +bundling",
-     "b": "Ours",
+     "b": "PointEG",
      "maxima_jaccard": 1.0,
      "maxima_only_a": 0,
      "maxima_only_b": 0,
@@ -2419,7 +2419,7 @@
     },
     {
      "a": "AnyEG port",
-     "b": "Ours no loop filter",
+     "b": "PointEG no loop filter",
      "maxima_jaccard": 1.0,
      "maxima_only_a": 0,
      "maxima_only_b": 0,
@@ -2599,8 +2599,8 @@
      "timing": null
     },
     {
-     "name": "Ours",
-     "family": "Ours",
+     "name": "PointEG",
+     "family": "PointEG",
      "device": "GPU",
      "maxima": 8,
      "saddles": 11,
@@ -2679,8 +2679,8 @@
      }
     },
     {
-     "name": "Ours no loop filter",
-     "family": "Ours",
+     "name": "PointEG no loop filter",
+     "family": "PointEG",
      "device": "GPU",
      "maxima": 8,
      "saddles": 11,
@@ -2754,8 +2754,8 @@
      }
     },
     {
-     "name": "Ours CPU",
-     "family": "Ours",
+     "name": "PointEG CPU",
+     "family": "PointEG",
      "device": "CPU",
      "maxima": 8,
      "saddles": 11,
@@ -2848,8 +2848,8 @@
      "pairs_only_b": 0
     },
     {
-     "a": "Ours CPU",
-     "b": "Ours",
+     "a": "PointEG CPU",
+     "b": "PointEG",
      "maxima_jaccard": 1.0,
      "maxima_only_a": 0,
      "maxima_only_b": 0,
@@ -2861,7 +2861,7 @@
     },
     {
      "a": "AnyEG port",
-     "b": "Ours",
+     "b": "PointEG",
      "maxima_jaccard": 1.0,
      "maxima_only_a": 0,
      "maxima_only_b": 0,
@@ -2873,7 +2873,7 @@
     },
     {
      "a": "AnyEG +bundling",
-     "b": "Ours",
+     "b": "PointEG",
      "maxima_jaccard": 1.0,
      "maxima_only_a": 0,
      "maxima_only_b": 0,
@@ -2885,7 +2885,7 @@
     },
     {
      "a": "AnyEG port",
-     "b": "Ours no loop filter",
+     "b": "PointEG no loop filter",
      "maxima_jaccard": 1.0,
      "maxima_only_a": 0,
      "maxima_only_b": 0,
@@ -3077,8 +3077,8 @@
      "timing": null
     },
     {
-     "name": "Ours",
-     "family": "Ours",
+     "name": "PointEG",
+     "family": "PointEG",
      "device": "GPU",
      "maxima": 65,
      "saddles": 280,
@@ -3163,8 +3163,8 @@
      }
     },
     {
-     "name": "Ours no loop filter",
-     "family": "Ours",
+     "name": "PointEG no loop filter",
+     "family": "PointEG",
      "device": "GPU",
      "maxima": 65,
      "saddles": 332,
@@ -3247,8 +3247,8 @@
      }
     },
     {
-     "name": "Ours CPU",
-     "family": "Ours",
+     "name": "PointEG CPU",
+     "family": "PointEG",
      "device": "CPU",
      "maxima": 65,
      "saddles": 280,
@@ -3347,8 +3347,8 @@
      "pairs_only_b": 0
     },
     {
-     "a": "Ours CPU",
-     "b": "Ours",
+     "a": "PointEG CPU",
+     "b": "PointEG",
      "maxima_jaccard": 1.0,
      "maxima_only_a": 0,
      "maxima_only_b": 0,
@@ -3360,7 +3360,7 @@
     },
     {
      "a": "AnyEG port",
-     "b": "Ours",
+     "b": "PointEG",
      "maxima_jaccard": 1.0,
      "maxima_only_a": 0,
      "maxima_only_b": 0,
@@ -3372,7 +3372,7 @@
     },
     {
      "a": "AnyEG +bundling",
-     "b": "Ours",
+     "b": "PointEG",
      "maxima_jaccard": 1.0,
      "maxima_only_a": 0,
      "maxima_only_b": 0,
@@ -3384,7 +3384,7 @@
     },
     {
      "a": "AnyEG port",
-     "b": "Ours no loop filter",
+     "b": "PointEG no loop filter",
      "maxima_jaccard": 1.0,
      "maxima_only_a": 0,
      "maxima_only_b": 0,
@@ -3564,8 +3564,8 @@
      "timing": null
     },
     {
-     "name": "Ours",
-     "family": "Ours",
+     "name": "PointEG",
+     "family": "PointEG",
      "device": "GPU",
      "maxima": 301,
      "saddles": 643,
@@ -3644,8 +3644,8 @@
      }
     },
     {
-     "name": "Ours no loop filter",
-     "family": "Ours",
+     "name": "PointEG no loop filter",
+     "family": "PointEG",
      "device": "GPU",
      "maxima": 301,
      "saddles": 932,
@@ -3719,8 +3719,8 @@
      }
     },
     {
-     "name": "Ours CPU",
-     "family": "Ours",
+     "name": "PointEG CPU",
+     "family": "PointEG",
      "device": "CPU",
      "maxima": 301,
      "saddles": 643,
@@ -3813,8 +3813,8 @@
      "pairs_only_b": 0
     },
     {
-     "a": "Ours CPU",
-     "b": "Ours",
+     "a": "PointEG CPU",
+     "b": "PointEG",
      "maxima_jaccard": 1.0,
      "maxima_only_a": 0,
      "maxima_only_b": 0,
@@ -3826,7 +3826,7 @@
     },
     {
      "a": "AnyEG port",
-     "b": "Ours",
+     "b": "PointEG",
      "maxima_jaccard": 1.0,
      "maxima_only_a": 0,
      "maxima_only_b": 0,
@@ -3838,7 +3838,7 @@
     },
     {
      "a": "AnyEG +bundling",
-     "b": "Ours",
+     "b": "PointEG",
      "maxima_jaccard": 1.0,
      "maxima_only_a": 0,
      "maxima_only_b": 0,
@@ -3850,7 +3850,7 @@
     },
     {
      "a": "AnyEG port",
-     "b": "Ours no loop filter",
+     "b": "PointEG no loop filter",
      "maxima_jaccard": 1.0,
      "maxima_only_a": 0,
      "maxima_only_b": 0,
@@ -4042,8 +4042,8 @@
      "timing": null
     },
     {
-     "name": "Ours",
-     "family": "Ours",
+     "name": "PointEG",
+     "family": "PointEG",
      "device": "GPU",
      "maxima": 427,
      "saddles": 1437,
@@ -4128,8 +4128,8 @@
      }
     },
     {
-     "name": "Ours no loop filter",
-     "family": "Ours",
+     "name": "PointEG no loop filter",
+     "family": "PointEG",
      "device": "GPU",
      "maxima": 427,
      "saddles": 1597,
@@ -4212,8 +4212,8 @@
      }
     },
     {
-     "name": "Ours CPU",
-     "family": "Ours",
+     "name": "PointEG CPU",
+     "family": "PointEG",
      "device": "CPU",
      "maxima": 427,
      "saddles": 1437,
@@ -4312,8 +4312,8 @@
      "pairs_only_b": 0
     },
     {
-     "a": "Ours CPU",
-     "b": "Ours",
+     "a": "PointEG CPU",
+     "b": "PointEG",
      "maxima_jaccard": 1.0,
      "maxima_only_a": 0,
      "maxima_only_b": 0,
@@ -4325,7 +4325,7 @@
     },
     {
      "a": "AnyEG port",
-     "b": "Ours",
+     "b": "PointEG",
      "maxima_jaccard": 1.0,
      "maxima_only_a": 0,
      "maxima_only_b": 0,
@@ -4337,7 +4337,7 @@
     },
     {
      "a": "AnyEG +bundling",
-     "b": "Ours",
+     "b": "PointEG",
      "maxima_jaccard": 1.0,
      "maxima_only_a": 0,
      "maxima_only_b": 0,
@@ -4349,7 +4349,7 @@
     },
     {
      "a": "AnyEG port",
-     "b": "Ours no loop filter",
+     "b": "PointEG no loop filter",
      "maxima_jaccard": 1.0,
      "maxima_only_a": 0,
      "maxima_only_b": 0,
@@ -4529,8 +4529,8 @@
      "timing": null
     },
     {
-     "name": "Ours",
-     "family": "Ours",
+     "name": "PointEG",
+     "family": "PointEG",
      "device": "GPU",
      "maxima": 579,
      "saddles": 1525,
@@ -4609,8 +4609,8 @@
      }
     },
     {
-     "name": "Ours no loop filter",
-     "family": "Ours",
+     "name": "PointEG no loop filter",
+     "family": "PointEG",
      "device": "GPU",
      "maxima": 579,
      "saddles": 1769,
@@ -4684,8 +4684,8 @@
      }
     },
     {
-     "name": "Ours CPU",
-     "family": "Ours",
+     "name": "PointEG CPU",
+     "family": "PointEG",
      "device": "CPU",
      "maxima": 579,
      "saddles": 1525,
@@ -4778,8 +4778,8 @@
      "pairs_only_b": 0
     },
     {
-     "a": "Ours CPU",
-     "b": "Ours",
+     "a": "PointEG CPU",
+     "b": "PointEG",
      "maxima_jaccard": 1.0,
      "maxima_only_a": 0,
      "maxima_only_b": 0,
@@ -4791,7 +4791,7 @@
     },
     {
      "a": "AnyEG port",
-     "b": "Ours",
+     "b": "PointEG",
      "maxima_jaccard": 1.0,
      "maxima_only_a": 0,
      "maxima_only_b": 0,
@@ -4803,7 +4803,7 @@
     },
     {
      "a": "AnyEG +bundling",
-     "b": "Ours",
+     "b": "PointEG",
      "maxima_jaccard": 1.0,
      "maxima_only_a": 0,
      "maxima_only_b": 0,
@@ -4815,7 +4815,7 @@
     },
     {
      "a": "AnyEG port",
-     "b": "Ours no loop filter",
+     "b": "PointEG no loop filter",
      "maxima_jaccard": 1.0,
      "maxima_only_a": 0,
      "maxima_only_b": 0,
@@ -5007,8 +5007,8 @@
      "timing": null
     },
     {
-     "name": "Ours",
-     "family": "Ours",
+     "name": "PointEG",
+     "family": "PointEG",
      "device": "GPU",
      "maxima": 118,
      "saddles": 640,
@@ -5093,8 +5093,8 @@
      }
     },
     {
-     "name": "Ours no loop filter",
-     "family": "Ours",
+     "name": "PointEG no loop filter",
+     "family": "PointEG",
      "device": "GPU",
      "maxima": 118,
      "saddles": 779,
@@ -5177,8 +5177,8 @@
      }
     },
     {
-     "name": "Ours CPU",
-     "family": "Ours",
+     "name": "PointEG CPU",
+     "family": "PointEG",
      "device": "CPU",
      "maxima": 118,
      "saddles": 640,
@@ -5277,8 +5277,8 @@
      "pairs_only_b": 0
     },
     {
-     "a": "Ours CPU",
-     "b": "Ours",
+     "a": "PointEG CPU",
+     "b": "PointEG",
      "maxima_jaccard": 1.0,
      "maxima_only_a": 0,
      "maxima_only_b": 0,
@@ -5290,7 +5290,7 @@
     },
     {
      "a": "AnyEG port",
-     "b": "Ours",
+     "b": "PointEG",
      "maxima_jaccard": 1.0,
      "maxima_only_a": 0,
      "maxima_only_b": 0,
@@ -5302,7 +5302,7 @@
     },
     {
      "a": "AnyEG +bundling",
-     "b": "Ours",
+     "b": "PointEG",
      "maxima_jaccard": 1.0,
      "maxima_only_a": 0,
      "maxima_only_b": 0,
@@ -5314,7 +5314,7 @@
     },
     {
      "a": "AnyEG port",
-     "b": "Ours no loop filter",
+     "b": "PointEG no loop filter",
      "maxima_jaccard": 1.0,
      "maxima_only_a": 0,
      "maxima_only_b": 0,
@@ -5494,8 +5494,8 @@
      "timing": null
     },
     {
-     "name": "Ours",
-     "family": "Ours",
+     "name": "PointEG",
+     "family": "PointEG",
      "device": "GPU",
      "maxima": 140,
      "saddles": 618,
@@ -5574,8 +5574,8 @@
      }
     },
     {
-     "name": "Ours no loop filter",
-     "family": "Ours",
+     "name": "PointEG no loop filter",
+     "family": "PointEG",
      "device": "GPU",
      "maxima": 140,
      "saddles": 867,
@@ -5649,8 +5649,8 @@
      }
     },
     {
-     "name": "Ours CPU",
-     "family": "Ours",
+     "name": "PointEG CPU",
+     "family": "PointEG",
      "device": "CPU",
      "maxima": 140,
      "saddles": 618,
@@ -5743,8 +5743,8 @@
      "pairs_only_b": 0
     },
     {
-     "a": "Ours CPU",
-     "b": "Ours",
+     "a": "PointEG CPU",
+     "b": "PointEG",
      "maxima_jaccard": 1.0,
      "maxima_only_a": 0,
      "maxima_only_b": 0,
@@ -5756,7 +5756,7 @@
     },
     {
      "a": "AnyEG port",
-     "b": "Ours",
+     "b": "PointEG",
      "maxima_jaccard": 1.0,
      "maxima_only_a": 0,
      "maxima_only_b": 0,
@@ -5768,7 +5768,7 @@
     },
     {
      "a": "AnyEG +bundling",
-     "b": "Ours",
+     "b": "PointEG",
      "maxima_jaccard": 1.0,
      "maxima_only_a": 0,
      "maxima_only_b": 0,
@@ -5780,7 +5780,7 @@
     },
     {
      "a": "AnyEG port",
-     "b": "Ours no loop filter",
+     "b": "PointEG no loop filter",
      "maxima_jaccard": 1.0,
      "maxima_only_a": 0,
      "maxima_only_b": 0,
@@ -5972,8 +5972,8 @@
      "timing": null
     },
     {
-     "name": "Ours",
-     "family": "Ours",
+     "name": "PointEG",
+     "family": "PointEG",
      "device": "GPU",
      "maxima": 65,
      "saddles": 235,
@@ -6058,8 +6058,8 @@
      }
     },
     {
-     "name": "Ours no loop filter",
-     "family": "Ours",
+     "name": "PointEG no loop filter",
+     "family": "PointEG",
      "device": "GPU",
      "maxima": 65,
      "saddles": 318,
@@ -6142,8 +6142,8 @@
      }
     },
     {
-     "name": "Ours CPU",
-     "family": "Ours",
+     "name": "PointEG CPU",
+     "family": "PointEG",
      "device": "CPU",
      "maxima": 65,
      "saddles": 235,
@@ -6242,8 +6242,8 @@
      "pairs_only_b": 0
     },
     {
-     "a": "Ours CPU",
-     "b": "Ours",
+     "a": "PointEG CPU",
+     "b": "PointEG",
      "maxima_jaccard": 1.0,
      "maxima_only_a": 0,
      "maxima_only_b": 0,
@@ -6255,7 +6255,7 @@
     },
     {
      "a": "AnyEG port",
-     "b": "Ours",
+     "b": "PointEG",
      "maxima_jaccard": 1.0,
      "maxima_only_a": 0,
      "maxima_only_b": 0,
@@ -6267,7 +6267,7 @@
     },
     {
      "a": "AnyEG +bundling",
-     "b": "Ours",
+     "b": "PointEG",
      "maxima_jaccard": 1.0,
      "maxima_only_a": 0,
      "maxima_only_b": 0,
@@ -6279,7 +6279,7 @@
     },
     {
      "a": "AnyEG port",
-     "b": "Ours no loop filter",
+     "b": "PointEG no loop filter",
      "maxima_jaccard": 1.0,
      "maxima_only_a": 0,
      "maxima_only_b": 0,
@@ -6459,8 +6459,8 @@
      "timing": null
     },
     {
-     "name": "Ours",
-     "family": "Ours",
+     "name": "PointEG",
+     "family": "PointEG",
      "device": "GPU",
      "maxima": 88,
      "saddles": 319,
@@ -6539,8 +6539,8 @@
      }
     },
     {
-     "name": "Ours no loop filter",
-     "family": "Ours",
+     "name": "PointEG no loop filter",
+     "family": "PointEG",
      "device": "GPU",
      "maxima": 88,
      "saddles": 467,
@@ -6614,8 +6614,8 @@
      }
     },
     {
-     "name": "Ours CPU",
-     "family": "Ours",
+     "name": "PointEG CPU",
+     "family": "PointEG",
      "device": "CPU",
      "maxima": 88,
      "saddles": 319,
@@ -6708,8 +6708,8 @@
      "pairs_only_b": 0
     },
     {
-     "a": "Ours CPU",
-     "b": "Ours",
+     "a": "PointEG CPU",
+     "b": "PointEG",
      "maxima_jaccard": 1.0,
      "maxima_only_a": 0,
      "maxima_only_b": 0,
@@ -6721,7 +6721,7 @@
     },
     {
      "a": "AnyEG port",
-     "b": "Ours",
+     "b": "PointEG",
      "maxima_jaccard": 1.0,
      "maxima_only_a": 0,
      "maxima_only_b": 0,
@@ -6733,7 +6733,7 @@
     },
     {
      "a": "AnyEG +bundling",
-     "b": "Ours",
+     "b": "PointEG",
      "maxima_jaccard": 1.0,
      "maxima_only_a": 0,
      "maxima_only_b": 0,
@@ -6745,7 +6745,7 @@
     },
     {
      "a": "AnyEG port",
-     "b": "Ours no loop filter",
+     "b": "PointEG no loop filter",
      "maxima_jaccard": 1.0,
      "maxima_only_a": 0,
      "maxima_only_b": 0,
@@ -6937,8 +6937,8 @@
      "timing": null
     },
     {
-     "name": "Ours",
-     "family": "Ours",
+     "name": "PointEG",
+     "family": "PointEG",
      "device": "GPU",
      "maxima": 175,
      "saddles": 578,
@@ -7023,8 +7023,8 @@
      }
     },
     {
-     "name": "Ours no loop filter",
-     "family": "Ours",
+     "name": "PointEG no loop filter",
+     "family": "PointEG",
      "device": "GPU",
      "maxima": 175,
      "saddles": 808,
@@ -7107,8 +7107,8 @@
      }
     },
     {
-     "name": "Ours CPU",
-     "family": "Ours",
+     "name": "PointEG CPU",
+     "family": "PointEG",
      "device": "CPU",
      "maxima": 175,
      "saddles": 578,
@@ -7207,8 +7207,8 @@
      "pairs_only_b": 0
     },
     {
-     "a": "Ours CPU",
-     "b": "Ours",
+     "a": "PointEG CPU",
+     "b": "PointEG",
      "maxima_jaccard": 1.0,
      "maxima_only_a": 0,
      "maxima_only_b": 0,
@@ -7220,7 +7220,7 @@
     },
     {
      "a": "AnyEG port",
-     "b": "Ours",
+     "b": "PointEG",
      "maxima_jaccard": 1.0,
      "maxima_only_a": 0,
      "maxima_only_b": 0,
@@ -7232,7 +7232,7 @@
     },
     {
      "a": "AnyEG +bundling",
-     "b": "Ours",
+     "b": "PointEG",
      "maxima_jaccard": 1.0,
      "maxima_only_a": 0,
      "maxima_only_b": 0,
@@ -7244,7 +7244,7 @@
     },
     {
      "a": "AnyEG port",
-     "b": "Ours no loop filter",
+     "b": "PointEG no loop filter",
      "maxima_jaccard": 1.0,
      "maxima_only_a": 0,
      "maxima_only_b": 0,
@@ -7424,8 +7424,8 @@
      "timing": null
     },
     {
-     "name": "Ours",
-     "family": "Ours",
+     "name": "PointEG",
+     "family": "PointEG",
      "device": "GPU",
      "maxima": 900,
      "saddles": 2013,
@@ -7504,8 +7504,8 @@
      }
     },
     {
-     "name": "Ours no loop filter",
-     "family": "Ours",
+     "name": "PointEG no loop filter",
+     "family": "PointEG",
      "device": "GPU",
      "maxima": 900,
      "saddles": 3187,
@@ -7579,8 +7579,8 @@
      }
     },
     {
-     "name": "Ours CPU",
-     "family": "Ours",
+     "name": "PointEG CPU",
+     "family": "PointEG",
      "device": "CPU",
      "maxima": 900,
      "saddles": 2013,
@@ -7673,8 +7673,8 @@
      "pairs_only_b": 0
     },
     {
-     "a": "Ours CPU",
-     "b": "Ours",
+     "a": "PointEG CPU",
+     "b": "PointEG",
      "maxima_jaccard": 1.0,
      "maxima_only_a": 0,
      "maxima_only_b": 0,
@@ -7686,7 +7686,7 @@
     },
     {
      "a": "AnyEG port",
-     "b": "Ours",
+     "b": "PointEG",
      "maxima_jaccard": 1.0,
      "maxima_only_a": 0,
      "maxima_only_b": 0,
@@ -7698,7 +7698,7 @@
     },
     {
      "a": "AnyEG +bundling",
-     "b": "Ours",
+     "b": "PointEG",
      "maxima_jaccard": 1.0,
      "maxima_only_a": 0,
      "maxima_only_b": 0,
@@ -7710,7 +7710,7 @@
     },
     {
      "a": "AnyEG port",
-     "b": "Ours no loop filter",
+     "b": "PointEG no loop filter",
      "maxima_jaccard": 1.0,
      "maxima_only_a": 0,
      "maxima_only_b": 0,
@@ -7902,8 +7902,8 @@
      "timing": null
     },
     {
-     "name": "Ours",
-     "family": "Ours",
+     "name": "PointEG",
+     "family": "PointEG",
      "device": "GPU",
      "maxima": 938,
      "saddles": 4178,
@@ -7988,8 +7988,8 @@
      }
     },
     {
-     "name": "Ours no loop filter",
-     "family": "Ours",
+     "name": "PointEG no loop filter",
+     "family": "PointEG",
      "device": "GPU",
      "maxima": 938,
      "saddles": 4703,
@@ -8072,8 +8072,8 @@
      }
     },
     {
-     "name": "Ours CPU",
-     "family": "Ours",
+     "name": "PointEG CPU",
+     "family": "PointEG",
      "device": "CPU",
      "maxima": 938,
      "saddles": 4178,
@@ -8172,8 +8172,8 @@
      "pairs_only_b": 0
     },
     {
-     "a": "Ours CPU",
-     "b": "Ours",
+     "a": "PointEG CPU",
+     "b": "PointEG",
      "maxima_jaccard": 1.0,
      "maxima_only_a": 0,
      "maxima_only_b": 0,
@@ -8185,7 +8185,7 @@
     },
     {
      "a": "AnyEG port",
-     "b": "Ours",
+     "b": "PointEG",
      "maxima_jaccard": 1.0,
      "maxima_only_a": 0,
      "maxima_only_b": 0,
@@ -8197,7 +8197,7 @@
     },
     {
      "a": "AnyEG +bundling",
-     "b": "Ours",
+     "b": "PointEG",
      "maxima_jaccard": 1.0,
      "maxima_only_a": 0,
      "maxima_only_b": 0,
@@ -8209,7 +8209,7 @@
     },
     {
      "a": "AnyEG port",
-     "b": "Ours no loop filter",
+     "b": "PointEG no loop filter",
      "maxima_jaccard": 1.0,
      "maxima_only_a": 0,
      "maxima_only_b": 0,
@@ -8389,8 +8389,8 @@
      "timing": null
     },
     {
-     "name": "Ours",
-     "family": "Ours",
+     "name": "PointEG",
+     "family": "PointEG",
      "device": "GPU",
      "maxima": 6184,
      "saddles": 16194,
@@ -8469,8 +8469,8 @@
      }
     },
     {
-     "name": "Ours no loop filter",
-     "family": "Ours",
+     "name": "PointEG no loop filter",
+     "family": "PointEG",
      "device": "GPU",
      "maxima": 6184,
      "saddles": 22041,
@@ -8544,8 +8544,8 @@
      }
     },
     {
-     "name": "Ours CPU",
-     "family": "Ours",
+     "name": "PointEG CPU",
+     "family": "PointEG",
      "device": "CPU",
      "maxima": 6184,
      "saddles": 16194,
@@ -8638,8 +8638,8 @@
      "pairs_only_b": 0
     },
     {
-     "a": "Ours CPU",
-     "b": "Ours",
+     "a": "PointEG CPU",
+     "b": "PointEG",
      "maxima_jaccard": 1.0,
      "maxima_only_a": 0,
      "maxima_only_b": 0,
@@ -8651,7 +8651,7 @@
     },
     {
      "a": "AnyEG port",
-     "b": "Ours",
+     "b": "PointEG",
      "maxima_jaccard": 1.0,
      "maxima_only_a": 0,
      "maxima_only_b": 0,
@@ -8663,7 +8663,7 @@
     },
     {
      "a": "AnyEG +bundling",
-     "b": "Ours",
+     "b": "PointEG",
      "maxima_jaccard": 1.0,
      "maxima_only_a": 0,
      "maxima_only_b": 0,
@@ -8675,7 +8675,7 @@
     },
     {
      "a": "AnyEG port",
-     "b": "Ours no loop filter",
+     "b": "PointEG no loop filter",
      "maxima_jaccard": 1.0,
      "maxima_only_a": 0,
      "maxima_only_b": 0,

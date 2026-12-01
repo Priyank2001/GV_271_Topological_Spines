@@ -24,7 +24,7 @@ Many of our volumes store 8-bit values, so neighbouring voxels often have
 exactly the same value. A method has to decide what "higher" means between
 two equal values:
 
-* **Ours** breaks ties by vertex index: every vertex gets a rank in the order
+* **PointEG** breaks ties by vertex index: every vertex gets a rank in the order
   (value, index), and "higher" means "higher rank". All values become distinct.
 * **AnyEG** breaks no ties. A vertex is a maximum when no neighbour is
   *strictly* higher, so every voxel of a flat region is a maximum, and no saddle
@@ -76,10 +76,10 @@ results.
 ### What this buys for the comparison
 
 Both methods now see the same strict order. When they also use the same
-neighbourhood, they find exactly the same maxima and basins: AnyEG vs "Ours"
+neighbourhood, they find exactly the same maxima and basins: AnyEG vs "PointEG"
 has a maxima Jaccard of 1.0 on every volume, since both use TTK's 14-neighbour
-grid (since 2026-11-27; the former "Ours, 14-neighbour grid" variant is now the
-same as "Ours" and was removed). Ours also takes AnyEG's saddles (the highest
+grid (since 2026-11-27; the former "PointEG, 14-neighbour grid" variant is now the
+same as "PointEG" and was removed). PointEG also takes AnyEG's saddles (the highest
 per pair of maxima), so whatever differs in the compare mode comes from the
 links and the simplification, not from tie handling. Tie handling is not hidden. It is
 reported as a fact in the comparison box ("on the stored values it would report

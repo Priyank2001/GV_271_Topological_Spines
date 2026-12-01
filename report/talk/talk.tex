@@ -6,8 +6,9 @@
 \usepackage{amsmath}
 \usepackage{xcolor}
 \usepackage{tikz}
+\usepackage{appendixnumberbeamer}
 \usetikzlibrary{arrows.meta,positioning}
-\graphicspath{{fig/}}
+\graphicspath{{fig/}{../communities_crime/fig/}}
 \tikzset{box/.style={draw, rounded corners, fill=#1, align=center, minimum height=1.25cm, text width=2.15cm, font=\small}, box/.default=gray!8}
 
 \definecolor{cdfour}{HTML}{3B7FD9}
@@ -35,36 +36,37 @@
 \begin{frame}{Scalar fields are everywhere, and their peaks are what we care about}
 \begin{columns}[T]
 \column{0.32\textwidth}\centering
-\includegraphics[height=0.36\textheight]{demo_fuel_overview.png}\\
+\parbox[c][0.34\textheight][c]{\linewidth}{\centering\includegraphics[width=\linewidth,height=0.34\textheight,keepaspectratio]{demo_fuel_overview.png}}\\[0.3em]
 {\small\textbf{3-D volume}: CT / simulation\\(fuel injection, $64^3$)}
 \column{0.32\textwidth}\centering
-\includegraphics[height=0.36\textheight]{f1_tsne.png}\\
-{\small\textbf{High-D point cloud}: 2,638 blood cells in 20-D\\$f$ = density of cells}
+\parbox[c][0.34\textheight][c]{\linewidth}{\centering\includegraphics[width=\linewidth,height=0.34\textheight,keepaspectratio]{f1_tsne.png}}\\[0.3em]
+{\small\textbf{20-D point cloud}: 2,638 blood cells\\$f$ = density of cells}
 \column{0.32\textwidth}\centering
-\includegraphics[height=0.36\textheight]{cs_loss_mnist_trained_m4_nddav_lab.png}\\
-{\small\textbf{Loss landscape}: 55k-weight network\\$f = -\log(\text{loss})$}
+\parbox[c][0.34\textheight][c]{\linewidth}{\centering\includegraphics[width=\linewidth,height=0.34\textheight,keepaspectratio]{cs_alanine_dipeptide_nddav_lab.png}}\\[0.3em]
+{\small\textbf{45-D molecule}: 5,000 peptide shapes\\$f$ = density of shapes}
 \end{columns}
-\bigskip
+\medskip
 \begin{itemize}
-  \item In each, the questions are the same: \textbf{where are the peaks} (stable states, cell types,
-        minima), \textbf{how are they connected} (saddles), and \textbf{which are real} (persistence)?
+  \item In each, the questions are the same: \textbf{where are the peaks} (jet cores, cell types,
+        stable shapes), \textbf{how are they connected} (saddles), and \textbf{which are real} (persistence)?
   \item The structure that answers them: the \textbf{extremum graph}, peaks + the saddles between them.
 \end{itemize}
 \end{frame}
 
 \begin{frame}{Why existing pictures fall short}
 \begin{columns}[T]
-\column{0.5\textwidth}
+\column{0.46\textwidth}
+\small
 \begin{itemize}
-  \item \textbf{Volume rendering}: occlusion; only works for 3-D grids.
-  \item \textbf{High-D point clouds}: no direct spatial picture; projections (PCA, t-SNE) distort
-        distances and can merge or split hills.
-  \item \textbf{2-D slices of loss landscapes}~[Li et al.\ 2018]: a slice through 3 trained models
-        shows only \textbf{3 of the 4 minima}; a random plane shows \textbf{one bowl}.
+  \item \textbf{Volume rendering}: occlusion, transfer-function tuning, and only works for 3-D grids.
+  \item \textbf{2-D projections (PCA, t-SNE)}: PCA flattens high-D data and merges overlapping groups;
+        t-SNE separates islands visually but distorts global distances and hides \emph{how} hills connect.
+  \item \textbf{Clustering \& Mapper}: assign labels without peak heights, saddle bridges or persistence;
+        Mapper graphs vary sensitively with lens and bin choices.
 \end{itemize}
-\column{0.48\textwidth}\centering
-\includegraphics[width=\linewidth]{loss_landscape_slices_cnn_m4_e30_cnn_m4_e30_spawn2.png}\\
-{\scriptsize CIFAR-10 CNN, 4 trained models: every 2-D slice misses a minimum (ours).}
+\column{0.52\textwidth}\centering
+\includegraphics[width=\linewidth]{motiv_projections.png}\\
+{\scriptsize PBMC 3k (20-D): PCA merges myeloid types; t-SNE hides bridges, heights and persistence.}
 \end{columns}
 \takeaway{We need a picture of the \emph{topology} of $f$ that does not depend on the dimension.}
 \end{frame}
@@ -204,8 +206,8 @@ GPU (RTX 3090) & $128^3$: 2.9\,s $\to$ 0.70\,s; \quad $256^3$: 43\,s $\to$ 5.7\,
 \bottomrule
 \end{tabular}
 \bigskip
-\takeaway{Then the real test: \textbf{three case studies} where the truth is known but \emph{never
-given} to the graph.}
+\takeaway{Then the real test: \textbf{three real-data case studies} (two density fields, one noisy outcome)
+where the truth is \emph{never given} to the graph.}
 \end{frame}
 
 % ---------------------------- case study 1: PBMC ----------------------------------------
@@ -264,28 +266,8 @@ given} to the graph.}
 \end{itemize}
 \end{frame}
 
-% ---------------------------- case study 3: loss landscapes -----------------------------
-\begin{frame}{\cs{3}: neural-network loss landscapes}
-\begin{columns}[c]
-\column{0.27\textwidth}\centering
-\includegraphics[width=\linewidth]{cs_loss_mnist_random_m4_nddav_lab.png}\\
-{\scriptsize 4 \textbf{random} MLPs: one basin}
-\column{0.33\textwidth}\centering
-\includegraphics[width=\linewidth]{cs_loss_mnist_trained_m4_nddav_lab.png}\\
-{\scriptsize 4 \textbf{trained} MLPs: 4 peaks, 6 saddles}
-\column{0.38\textwidth}
-\small
-MNIST MLP (55k weights); 3-D subspace through 4 networks; $f = -\log L$; minima = peaks.
-\begin{itemize}
-  \item \textbf{Random}: the only real basin is the \emph{uniform guess} (loss 2.305 $\approx \ln 10$),
-        not any of the networks.
-  \item \textbf{Trained}: one peak per network, every pair linked (a tetrahedron); barriers at loss
-        0.85--1.01.
-  \item \textbf{CIFAR-10}: kNN found every dense-grid minimum in all 432 runs (barrier error $\le$ 5.2\%);
-        2-D slices miss minima.
-\end{itemize}
-\end{columns}
-\end{frame}
+% ---------------------------- case study 3: communities & crime -------------------------
+\input{case_communities_crime}
 
 \begin{frame}{Evaluation 2: critically, what does not work}
 \footnotesize
@@ -293,12 +275,13 @@ MNIST MLP (55k weights); 3-D subspace through 4 networks; $f = -\log L$; minima 
 \column{0.5\textwidth}
 \textbf{Method}
 \begin{itemize}
-  \item \textbf{$k$ matters}: too small splits basins (MNIST $k=8$: 6 peaks, not 4); groups smaller than $k$
-        cannot be peaks (12 platelets).
+  \item \textbf{$k$ matters}: too small splits basins (4-D Ackley needs $k \ge 15$); too large hides small
+        groups (12 platelets lost at $k=15$; 25 DCs lost at $k=30$).
   \item \textbf{Saddles can sit on artefacts}: PBMC T--B and T--CD14 links run through low-RNA cells; DC loops
         through doublets. Check the saddle cell, not just the split.
   \item \textbf{Loop filter} can drop a real low pass (alanine $\alpha_R$--$\beta$ kept in 7/14 settings).
-  \item Reference labels are \emph{clusters of the same data}: ARI is partly circular.
+  \item Reference labels are \emph{clusters of the same data}: PBMC ARI is partly circular (markers and
+        lineage tree are independent).
 \end{itemize}
 \column{0.5\textwidth}
 \textbf{Visualisation}
@@ -306,7 +289,7 @@ MNIST MLP (55k weights); 3-D subspace through 4 networks; $f = -\log L$; minima 
   \item \textbf{Layout}: stress beats PCA everywhere, but loop-heavy graphs cross heavily
         (0 crossings on rings, \textbf{4,908} on \emph{silicium}).
   \item Spine node positions are \emph{drawn}, not measured: distances between nodes mean nothing.
-  \item Viewer limit: the slider cannot hide the last noise peak when only one is left.
+  \item Viewer limit: the persistence slider stops at 2 peaks (cannot simplify down to a single peak).
   \item Tests: 512 Python pass (3 skipped); \textbf{86/87} JS (\emph{fuel} symmetry test broke after the
         switch to 14-neighbour grids).
 \end{itemize}
@@ -322,9 +305,11 @@ MNIST MLP (55k weights); 3-D subspace through 4 networks; $f = -\log L$; minima 
         GPU) and draws them as interactive \textbf{topological spines} with linked views.
   \item \textbf{Without labels or time}, the spine recovered
   \begin{itemize}
-    \item cell types and the blood lineage tree (PBMC 3k), and \emph{what} separates two types;
-    \item molecular shapes, with saddle heights that \textbf{predict} transition rates (alanine);
-    \item loss minima and barriers that 2-D slices miss (MNIST, CIFAR-10).
+    \item cell types, the blood lineage tree, and \emph{what} separates two types (PBMC 3k);
+    \item molecular shapes, with saddle heights that \textbf{predict} transition rates and persistence that
+          orders dwell times (alanine dipeptide);
+    \item how spines behave on noisy outcomes (Communities \& Crime): peaks become outliers (anomaly score),
+          yet saddles still surface wealth and urban/rural contrasts. % (case_communities_crime)
   \end{itemize}
   \item \textbf{Saddles carry the story}: height = how connected, persistence = how distinct,
         split = what differs.
@@ -381,6 +366,18 @@ Thank you \\[0.5em]
 \begin{frame}{Backup: the spine as NDDAV contours and the persistence slider}
 \centering
 \includegraphics[height=0.78\textheight]{spine_nddav_lab.png}
+\end{frame}
+
+\begin{frame}{Backup: the two saddle problems we solved}
+\centering
+\includegraphics[height=0.80\textheight]{saddle_problems_visual.png}
+\end{frame}
+
+\begin{frame}{Backup: Communities \& Crime, persistence curve and $k$-sensitivity}
+\centering
+\includegraphics[width=\linewidth,height=0.72\textheight,keepaspectratio]{cc_counts.png}\\[0.3em]
+{\footnotesize Left: PBMC~3k has a flat 6-peak plateau; Communities \& Crime slides steadily with no plateau.
+Right: peak count follows $k$ ($53 \to 3$); smoothing $f$ three times collapses it to 1 real peak.}
 \end{frame}
 
 \end{document}

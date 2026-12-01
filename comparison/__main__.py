@@ -29,18 +29,18 @@ METHOD_NOTES = {
     "AnyEG original": "AnyEG's own CUDA `compute()` (cudaHelper.cu, unchanged) on TTK's "
                       "14-neighbour grid, plus the port of its arc assembly",
     "AnyEG torch": "`anyeg.TorchKernels`, the PyTorch port of the same four GPU modules (GPU)",
-    "Ours 6-nbr CPU": "`pipeline.extremum_graph` on our 6-neighbour grid graph, NumPy backend",
-    "Ours 6-nbr GPU": "the same with the torch backend (must give identical results)",
-    "Ours 14-nbr": "our algorithm on AnyEG's 14-neighbour grid, torch backend: "
+    "PointEG 6-nbr CPU": "`pipeline.extremum_graph` on our 6-neighbour grid graph, NumPy backend",
+    "PointEG 6-nbr GPU": "the same with the torch backend (must give identical results)",
+    "PointEG 14-nbr": "our algorithm on AnyEG's 14-neighbour grid, torch backend: "
                    "isolates the algorithmic differences",
 }
 
 PAIRS = [
     ("AnyEG original", "AnyEG torch"),       # is the port exact?
-    ("Ours 6-nbr CPU", "Ours 6-nbr GPU"),    # is our GPU backend exact?
-    ("AnyEG torch", "Ours 14-nbr"),          # same neighbourhood: algorithm only
-    ("AnyEG torch", "Ours 6-nbr GPU"),       # each method as designed
-    ("Ours 14-nbr", "Ours 6-nbr GPU"),       # effect of the neighbourhood on ours
+    ("PointEG 6-nbr CPU", "PointEG 6-nbr GPU"),    # is our GPU backend exact?
+    ("AnyEG torch", "PointEG 14-nbr"),          # same neighbourhood: algorithm only
+    ("AnyEG torch", "PointEG 6-nbr GPU"),       # each method as designed
+    ("PointEG 14-nbr", "PointEG 6-nbr GPU"),       # effect of the neighbourhood on ours
 ]
 
 
@@ -62,9 +62,9 @@ def main() -> None:
         print("anyeg/native/build/anyeg_driver not built: skipping the original AnyEG kernels")
     methods += [
         AnyEGMethod("AnyEG torch", TorchKernels()),
-        OursMethod("Ours 6-nbr CPU", "axis-6", backend="numpy"),
-        OursMethod("Ours 6-nbr GPU", "axis-6", backend="torch"),
-        OursMethod("Ours 14-nbr", "freudenthal-14", backend="torch"),
+        OursMethod("PointEG 6-nbr CPU", "axis-6", backend="numpy"),
+        OursMethod("PointEG 6-nbr GPU", "axis-6", backend="torch"),
+        OursMethod("PointEG 14-nbr", "freudenthal-14", backend="torch"),
     ]
     notes = {m.name: METHOD_NOTES[m.name] for m in methods}
 

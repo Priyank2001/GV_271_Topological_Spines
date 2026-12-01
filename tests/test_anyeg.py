@@ -156,6 +156,6 @@ def test_same_neighbourhood_and_distinct_values_give_the_same_maxima_and_basins(
     rng = np.random.default_rng(1)
     f = RankValues().field(ScalarField.from_grid(np.floor(rng.random((12, 13, 14)) * 6)))
     a = AnyEGMethod("AnyEG", CPU).run(f)
-    b = OursMethod("Ours", "freudenthal-14", backend="numpy").run(f)
+    b = OursMethod("PointEG", "freudenthal-14", backend="numpy").run(f)
     agreement = compare(a, b)
     assert agreement.maxima_jaccard == 1.0 and agreement.region_agreement == 1.0

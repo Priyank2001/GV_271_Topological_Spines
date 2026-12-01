@@ -134,11 +134,11 @@ def test_small_study_runs_and_backends_agree():
     base = ScalarField.from_grid(rng.random((6, 7, 8)))
     inputs = [FieldInput("tiny", "random", lambda: base)]
     contenders = [AnyEGContender("AnyEG port CPU", TorchKernels("cpu"), "CPU", ""),
-                  OursContender("Ours CPU", NumpyBackend, "CPU", "")]
+                  OursContender("PointEG CPU", NumpyBackend, "CPU", "")]
     res = FairStudy(inputs, ["14-nbr", "6-nbr"], contenders, repeats=2).run(log=lambda s: None)
     assert len(res) == 2
     for r in res:
-        ours = next(c for c in r.contenders if c.name == "Ours CPU")
+        ours = next(c for c in r.contenders if c.name == "PointEG CPU")
         anyeg = next(c for c in r.contenders if c.name == "AnyEG port CPU")
         assert ours.maxima == anyeg.maxima == r.reference_maxima
         assert ours.fidelity.exact_fraction == 1.0

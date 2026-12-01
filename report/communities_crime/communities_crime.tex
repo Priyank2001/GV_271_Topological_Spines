@@ -1,0 +1,620 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.1cm]{geometry}
+\usepackage{graphicx}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{xcolor}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{enumitem}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\setlist{itemsep=2pt,topsep=4pt}
+\captionsetup{font=small,labelfont=bf}
+\graphicspath{{fig/}}
+\definecolor{sad}{HTML}{C97800}
+\definecolor{boxbg}{HTML}{F5F8FC}
+\definecolor{boxframe}{HTML}{2B4C7E}
+\definecolor{warnbg}{HTML}{FFF8EC}
+\definecolor{warnframe}{HTML}{C97800}
+\newcommand{\key}[1]{\par\smallskip\noindent\fcolorbox{boxframe}{boxbg}{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule}{\small #1}}\smallskip}
+\newcommand{\lesson}[1]{\par\smallskip\noindent\fcolorbox{warnframe}{warnbg}{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule}{\small #1}}\smallskip}
+
+\title{\textbf{Communities and Crime: peaks, saddles, and what a saddle separates}\\[4pt]
+\large A plain-language walkthrough of the PBMC 3k saddle analysis, repeated on UCI Communities and Crime}
+\author{}
+\date{30 November 2026}
+
+\begin{document}
+\maketitle
+\vspace{-1.5em}
+
+\begin{abstract}
+\noindent We repeat, on \texttt{communities\_crime}, the exact analysis done for \texttt{pbmc3k\_types},
+asking three questions: \textbf{(1)} is the pipeline output correct, \textbf{(2)} how many real peaks are
+there, and \textbf{(3)} what does a saddle between two peaks tell us about how they differ?
+
+In short: \textbf{yes}, the graph is computed correctly. At its default threshold (0.25) the viewer shows
+\textbf{12 peaks}, but unlike PBMC this count has no stable plateau and changes sharply with the neighbour
+size $k$ (53 peaks at $k{=}4$, down to 3 at $k{=}40$). Closer inspection shows \textbf{one real mountain and
+eleven sharp spikes}: 11 of the 12 peaks are just 1 to 4 high-crime towns standing out among low-crime
+neighbours, and smoothing $f$ leaves only a single peak.
+
+Even so, the \textbf{saddles still reveal meaningful contrasts}: the highest saddle (saddle 24) separates
+typical \emph{poor} high-crime cities from a handful of \emph{affluent coastal} cities (West Hollywood,
+Miami Beach) along home values, rents and income; saddle 60 separates \emph{urban} high-crime cities from
+\emph{small-town / rural} high-crime communities along urbanisation and rural family structure. The central
+\textbf{lesson for the method} is that Topological Spines read completely differently depending on what $f$
+represents: when $f$ is a \emph{density} (PBMC), peaks are groups and persistence measures group
+distinctness; when $f$ is a \emph{noisy outcome per point} (crime), peaks are mostly individual outliers and
+persistence acts as an \textbf{anomaly score}.
+\end{abstract}
+
+\setcounter{tocdepth}{1}
+\tableofcontents
+\newpage
+
+%==========================================================================================
+\section{The dataset, and how it differs from PBMC}
+
+\textbf{UCI Communities and Crime} (Redmond 2009) describes \textbf{1,994 US communities} using 1990 US
+Census numbers (income, housing prices, family structure, immigration, race, employment, \dots). The viewer
+entry (\texttt{scripts/add\_communities\_crime.py}) builds the graph as follows:
+\begin{itemize}
+  \item \textbf{Points (coordinates):} 100 census attributes scaled by UCI to $[0,1]$ (equal-interval bins,
+        extreme values beyond 3 standard deviations clipped). Twenty-two police attributes are dropped
+        because they are missing for 1,675 communities.
+  \item \textbf{Neighbourhood graph:} $k$-nearest neighbours with $k = 15$ in this 100-D census space. Two
+        communities are connected by an edge if they have very similar socioeconomic profiles.
+  \item \textbf{Height function $f$:} \texttt{ViolentCrimesPerPop}---violent crimes per 100,000 residents
+        (1995 FBI data), scaled to $[0,1]$ by UCI. Crucially, crime is the \emph{height} placed on top of the
+        graph, \emph{not} one of the 100 coordinates used to decide which communities are neighbours.
+  \item \textbf{Known labels} (never used to build anything): US Census region and state.
+\end{itemize}
+
+\key{\textbf{The big difference from PBMC.}
+In PBMC 3k, $f$ was \emph{density}: a peak was a crowded island of similar cells (a cell type).
+Here, $f$ is an \emph{outcome measured separately for each community}. A peak is simply a community whose
+violent-crime rate is higher than every neighbour with a similar census profile---a \textbf{local maximum of
+crime}, not necessarily a cluster of many towns. Saddles show how two high-crime places connect through
+communities with intermediate crime.}
+
+\subsection*{Plain-English guide to the terms used in this report}
+\begin{description}[leftmargin=1.2em,style=nextline,itemsep=3pt]
+  \item[\textbf{Peak}] A local maximum of $f$: a community whose crime rate is higher than all of its graph
+        neighbours.
+  \item[\textbf{Region (basin)}] Every community that flows uphill (by steepest ascent in $f$) to a given
+        peak. Think of a peak's \emph{entire watershed}, including low-crime towns far down its slopes.
+  \item[\textbf{Saddle}] The highest-crime ``mountain pass'' where two peaks' regions meet. Walking from one
+        high-crime peak to another, the saddle is the lowest crime level you must dip down to along the best
+        possible path.
+  \item[\textbf{Hill (above the saddle)}] Imagine flooding the landscape with water up to a peak's merge
+        saddle. The communities that stay \emph{dry above the water} form that peak's \textbf{hill}. A real
+        group has many towns on its hill; a single-point outlier has a hill of just 1 town, even if its
+        wider region below the water holds 50 peaceful towns.
+  \item[\textbf{Persistence}] $\text{peak height} - \text{merge saddle height}$: how tall a peak rises above
+        the pass connecting it to a taller mountain.
+  \item[\textbf{Cohen's $d$}] A standardised measure of how cleanly one census attribute separates two
+        groups: the difference between their averages divided by their within-group spread. Roughly:
+        $|d| \approx 0.5$ is moderate, $|d| \ge 0.8$ is large, and $|d| \ge 2$ means the two groups barely
+        overlap. A positive $d$ means the first group (peak 0) is higher; negative $d$ means the second peak
+        is higher.
+\end{description}
+
+%==========================================================================================
+\section{Is it correct?}
+
+Before interpreting any patterns, we verify that the viewer's JSON file reproduces the pipeline output
+exactly from the raw dataset.
+
+\begin{table}[H]\centering\small
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{\begin{tabular}{@{}p{4.6cm}p{10.4cm}@{}}
+\toprule
+Check & Result \\ \midrule
+Size & 1,994 communities $\times$ 100 attributes, all in $[0,1]$ \\
+$f$ in the viewer file & equal to \texttt{values.npy} (max.\ difference $3\times10^{-8}$) \\
+Extremum graph rebuilt from scratch & same 72 maxima, same 409 saddles, region of every community identical (100\%) \\
+Viewer at default threshold 0.25 & 12 peaks, 27 saddles (``12 of 72 peaks $\cdot$ 27 of 409 saddles'') \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+The computation is 100\% exact. However, two quirks of the \emph{dataset itself} shape what the graph shows:
+\begin{itemize}
+  \item \textbf{Ties and clipping at the top.} UCI rounds $f$ to two decimal places, leaving only \textbf{98
+        distinct values} across 1,994 communities, and \textbf{44 communities are clipped at exactly 1.00}.
+        Because extremum graphs require a strict ordering, ties are broken by row order in the file. Four of
+        the 12 peaks sit at $f = 1.00$, so which one is called the ``global maximum'' (Little Rock, AR) is an
+        artefact of row order rather than a higher crime rate.
+  \item \textbf{One nearly binary feature splits the neighbour graph.} The attribute \texttt{pctUrban}
+        (fraction of residents in urban areas) is almost 0-or-1: 558 communities sit at exactly 0, 1,193 at
+        exactly 1, and only 243 in between. Among communities at 0 or 1, \textbf{89\%} of kNN edges stay
+        within the same class (compared to 57\% by chance). In plain terms: urban cities almost always
+        neighbour other urban cities, and rural towns neighbour other rural towns, \emph{before crime is even
+        looked at}.
+\end{itemize}
+
+%==========================================================================================
+\section{How many peaks?}
+
+\begin{figure}[H]\centering
+\includegraphics[width=\textwidth]{cc_overview.png}
+\caption{The viewer on \texttt{communities\_crime} at its default threshold 0.25 (screenshot): spine
+(left), communities in PCA coloured by peak region (middle), persistence curve and slider (right).}
+\end{figure}
+
+At the default persistence threshold of $0.25$, the viewer displays \textbf{12 peaks}. In PBMC 3k, there was
+a clean \textbf{plateau}: moving the persistence slider anywhere from $0.031$ to $0.056$ kept the exact same
+6 peaks, signalling six genuine biological groups.
+
+Here there is \textbf{no plateau at all}:
+\begin{itemize}
+  \item \textbf{Raising the persistence threshold} peels peaks off steadily with no natural stopping point
+        (14 peaks at 0.20, 12 at 0.25, 8 at 0.30, 5 at 0.40, 3 at 0.50; Fig.~\ref{fig:counts}, left).
+  \item \textbf{Changing the neighbour count $k$} changes the peak count dramatically: 53 peaks at $k=4$, 17
+        at $k=10$, 12 at $k=15$, 9 at $k=20$, and only 3 at $k=40$ (Fig.~\ref{fig:counts}, right). Why?
+        With fewer neighbours, it is easy for one high-crime town to be taller than all 4 of its neighbours;
+        with 40 neighbours, it usually has at least one even higher-crime neighbour that absorbs it.
+  \item \textbf{Smoothing $f$} (averaging each community's crime rate with its neighbours three times, the
+        viewer's ``smoothed $f$'' variant) wipes out every small peak and leaves \textbf{one real peak}: the
+        next five have persistence $\le 0.05$ on a $0.03$--$0.84$ scale.
+\end{itemize}
+
+\begin{figure}[H]\centering
+\includegraphics[width=\textwidth]{cc_counts.png}
+\caption{Left: peaks kept as the persistence threshold rises, for Communities and Crime (red: steady slide)
+and PBMC 3k (blue, shaded: flat 6-peak plateau). Right: peaks at threshold 0.25 for every $k$ in the viewer's
+variants; dotted: standardised attributes (11) and a relaxed Gabriel graph (4).}
+\label{fig:counts}
+\end{figure}
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.62\textwidth]{cc_spine_fig1_lab.png}
+\caption{The spine at threshold 0.25 (viewer screenshot, ``as in the paper's Fig.~1'' style), labelled
+with the community at each peak. One large peak (the main body) sits at the centre with eleven small ones
+around it.}
+\end{figure}
+
+\begin{table}[H]\centering\small
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{\begin{tabular}{@{}rlrrrrrl@{}}
+\toprule
+peak & community at the peak & $f$ & pers. & region & \textbf{hill} & median $f$ & stable? \\ \midrule
+0  & Little Rock, AR       & 1.00 & max  & 1,526 & \textbf{1,519} & 0.18 & 14/14 \\
+11 & West Hollywood, CA    & 1.00 & 0.25 & 57  & \textbf{2} & 0.16 & 7/14 \\
+15 & Plant City, FL        & 1.00 & 0.41 & 115 & \textbf{4} & 0.19 & 12/14 \\
+16 & Vernon, TX            & 1.00 & 0.50 & 23  & \textbf{1} & 0.26 & 14/14 \\
+17 & Grenada, MS           & 0.96 & 0.25 & 125 & \textbf{1} & 0.08 & 7/14 \\
+20 & Blytheville, AR       & 0.90 & 0.30 & 2   & \textbf{1} & 0.62 & 9/14 \\
+22 & La Ca\~nada Flintridge, CA & 0.83 & 0.70 & 28 & \textbf{1} & 0.04 & 14/14 \\
+23 & Glens Falls, NY       & 0.82 & 0.37 & 18  & \textbf{1} & 0.10 & 9/14 \\
+25 & Barnstable, MA        & 0.75 & 0.38 & 46  & \textbf{2} & 0.09 & 9/14 \\
+31 & Greenfield, MA        & 0.69 & 0.27 & 24  & \textbf{2} & 0.10 & 8/14 \\
+35 & Saraland, AL          & 0.65 & 0.43 & 17  & \textbf{1} & 0.07 & 10/14 \\
+39 & Saratoga Springs, NY  & 0.55 & 0.27 & 13  & \textbf{1} & 0.08 & 10/14 \\
+\bottomrule
+\end{tabular}}
+\caption*{\textbf{region} = total communities draining into this peak. \textbf{hill} = communities in that
+region with $f$ strictly above the peak's own merge saddle (in PBMC this was 13--1,473 cells for every peak).
+\textbf{stable?} = how many of the 14 viewer variants ($k$ = 4--50, standardised, Gabriel graph; smoothed $f$
+excluded) keep this exact community as a peak with persistence $\ge 0.25$.}
+\end{table}
+
+%==========================================================================================
+\section{What the peaks are: one mountain and eleven spikes}
+
+The table above reveals the real shape of the dataset once we compare each peak's \textbf{region} (grey bars
+in Fig.~\ref{fig:hills}) against its \textbf{hill} above its own saddle (red bars):
+
+\begin{figure}[H]\centering
+\includegraphics[width=\textwidth]{cc_hills.png}
+\caption{For each peak, its whole region (grey) versus its \emph{hill} above the peak's own merge saddle
+(red), log scale. Right: the same measure for PBMC 3k, where every single peak is a multi-cell hill.}
+\label{fig:hills}
+\end{figure}
+
+\begin{itemize}
+  \item \textbf{Peak 0 is the only true mountain:} 1,526 communities (77\% of the whole US dataset) drain
+        into it, with 1,519 standing above the lowest level. It holds nearly every large high-crime US city
+        (Baltimore, Atlanta, Little Rock, San Bernardino, \dots).
+  \item \textbf{The other eleven peaks are needle-thin spikes:} only \textbf{1 to 4 communities} stand above
+        each peak's own saddle (Fig.~\ref{fig:hills} and Fig.~\ref{fig:spikes}). Why does a single town
+        become a tall peak? Because when one town has a high crime rate ($f \approx 0.7$--$1.0$) while all 15
+        of its demographically similar neighbours have low crime ($f \approx 0.05$--$0.3$), steepest ascent
+        stops right on that town. Its persistence is simply the jump between its own crime rate and its
+        neighbours' crime rates.
+  \item \textbf{The most ``persistent'' spike is just the most isolated outlier.} Look at \textbf{La Ca\~nada
+        Flintridge, CA} (peak 22): its crime rate is $f = 0.83$, while the median of its 28-town region is
+        just $0.04$ (Fig.~\ref{fig:spikes}). That gives it a massive persistence of \textbf{0.70} and keeps
+        it alive in \textbf{all 14/14} graph variants---making it look like the ``most stable'' peak after
+        the main body. Yet its hill contains \textbf{only 1 community}. It is either a genuine local anomaly
+        or a reporting-area quirk in the 1995 FBI table (a small city whose crime count included a wider
+        county/patrol area); the graph alone cannot tell which.
+\end{itemize}
+
+\begin{figure}[H]\centering
+\includegraphics[width=\textwidth]{cc_spikes.png}
+\caption{Each of the 11 spike peaks (red star) compared with its 15 nearest neighbours in 100-D census space
+(grey dots). Every spike is one unusually high value sticking up above much calmer neighbours.}
+\label{fig:spikes}
+\end{figure}
+
+\begin{figure}[H]\centering
+\includegraphics[width=\textwidth]{cc_tsne.png}
+\caption{Left: violent crime $f$ over the 1,994 communities (t-SNE of the 100 census attributes). High crime
+forms one broad gradient across the main body rather than separate islands. Right: peak regions; peak 0 holds
+77\% of all communities.}
+\end{figure}
+
+%==========================================================================================
+\section{How a saddle explains what separates two peaks}
+
+Before looking at the two worked examples, it helps to see \emph{what the viewer is actually computing} when
+you click a saddle and open the \textbf{Peak / saddle profile} panel.
+
+A saddle connects two peaks, say Peak A (here always the main body, peak 0) and Peak B. Clicking that saddle
+gives you \textbf{three complementary lenses}:
+
+\begin{enumerate}
+  \item \textbf{First, check which points are being compared (Hill vs.\ Whole Region):}
+        \begin{itemize}
+          \item \textbf{Ideal mode (``above the saddle'' / hill vs.\ hill):} Look only at the high-crime
+                communities standing strictly \emph{above} the saddle height on side A versus side B. This
+                directly answers: \emph{``How do these two groups of high-crime cities differ from each
+                other?''} The viewer requires at least \textbf{5 communities on each side} to compute a
+                reliable comparison.
+          \item \textbf{Fallback mode (whole region vs.\ whole region):} If one side is a spike with fewer
+                than 5 communities above the saddle, comparing 2 cities statistically would be meaningless.
+                The viewer warns you explicitly (\emph{``too few points above the saddle value, so the whole
+                regions are compared''}) and compares the entire basins instead. That subtly changes the
+                question to: \emph{``What kind of wider socioeconomic neighbourhood does each peak live
+                in?''}
+        \end{itemize}
+  \item \textbf{Second, rank all 100 census attributes by Cohen's $d$ (the saddle split):}
+        For every census attribute, we measure how far apart Side A and Side B sit relative to their internal
+        spread ($d$). The attributes with the largest $|d|$ float to the top of the panel. They tell you, in
+        plain data terms, the \textbf{exact axis separating the two sides} (for instance, wealth or
+        urbanisation).
+  \item \textbf{Third, inspect the saddle community itself and walk across the pass:}
+        We trace the steepest-ascent path starting from the saddle community up into Peak A and up into Peak
+        B. Checking the saddle community prevents being fooled by artefacts: if it genuinely sits
+        \emph{in between} Side A and Side B on the separating attributes, the link is a real transition; if
+        it looks unrelated, the saddle may be a noisy bridge.
+\end{enumerate}
+
+The two worked examples below illustrate \textbf{both modes}: Saddle 24 uses the \emph{region fallback} (only
+2 high-crime cities on one side), while Saddle 60 uses the true \emph{hill-above-saddle} comparison (231 vs.\
+9 high-crime cities).
+
+%==========================================================================================
+\section{Worked example 1: saddle 24 (poor cities \texorpdfstring{$\leftrightarrow$}{vs.} affluent coastal cities)}
+
+Saddle 24 is the \textbf{highest saddle in the entire dataset} ($f = 0.75$, persistence $0.25$), making it
+the direct counterpart to PBMC's monocyte saddle (saddle 33). It connects \textbf{peak 0} (the main body of
+high-crime US cities) and \textbf{peak 11} (West Hollywood, CA). The bridge community sitting right at the
+saddle is \textbf{North Miami, FL}.
+
+\begin{figure}[H]\centering
+\includegraphics[width=\textwidth]{cc_viewer_saddle24.png}
+\caption{Saddle 24 selected in the viewer (screenshot). The Selection panel shows value 0.75,
+persistence 0.25, ``merges two peaks''.}
+\end{figure}
+
+\subsection{Step 1: how many high-crime communities are on each side?}
+Above the saddle height ($f > 0.75$):
+\begin{itemize}
+  \item \textbf{Peak 0 side (main body):} \textbf{91} high-crime communities.
+  \item \textbf{Peak 11 side (West Hollywood):} only \textbf{2} high-crime communities---\textbf{West
+        Hollywood, CA} ($f = 1.00$) and \textbf{Miami Beach, FL} ($f = 0.82$).
+\end{itemize}
+Because 2 is below the viewer's minimum of 5, the split panel automatically switches to \textbf{whole-region
+mode} and compares all \textbf{1,526 communities} in peak 0's region against all \textbf{57 communities} in
+peak 11's region. Peak 11's 57-community neighbourhood consists mostly of expensive coastal suburbs and urban
+enclaves in California (38, e.g., Santa Monica, Culver City), New Jersey (9), and Massachusetts (6).
+
+So here the saddle split tells us \textbf{what kind of socioeconomic neighbourhood surrounds West Hollywood
+and Miami Beach}, compared to the neighbourhood surrounding typical high-crime US cities.
+
+\subsection{Step 2: what separates them (the saddle split)}
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.66\textwidth]{cc_panel_saddle24.png}
+\caption{The saddle-split panel for saddle 24 (screenshot, top 8 of 100 attributes). Almost every top-ranked
+dimension is a measure of housing wealth, rent, or income.}
+\end{figure}
+
+\begin{table}[H]\centering\small
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{\begin{tabular}{@{}lrrrr@{}}
+\toprule
+attribute (UCI 0--1) & $d$ & peak 0 region median & peak 11 region median & North Miami \\ \midrule
+OwnOccMedVal (median home value) & $-2.57$ & 0.18 & 0.85 & 0.14 \\
+OwnOccLowQuart / OwnOccHiQuart & $-2.54$ & 0.18 & 0.82--0.86 & 0.14--0.16 \\
+whitePerCap (per-capita income, white residents) & $-1.71$ & 0.33 & 0.65 & 0.37 \\
+perCapInc (per-capita income) & $-1.69$ & 0.30 & 0.61 & 0.28 \\
+RentHighQ / RentMedian (rents) & $-1.67$ / $-1.59$ & 0.38 / 0.34 & 0.85 / 0.69 & 0.38 / 0.37 \\
+PctOccupMgmtProf (managerial/professional jobs) & $-1.40$ & 0.41 & 0.70 & 0.33 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{figure}[H]\centering
+\includegraphics[width=\textwidth]{cc_split24.png}
+\caption{The split as histograms (recomputed from the data): whole regions, peak 0 (red) vs peak 11
+(green); orange dashed line: North Miami, FL (the saddle community). Notice how sharply the green bars pile
+up near the top of the housing-value scale while the red bars cluster near the bottom.}
+\end{figure}
+
+Every single top-ranked attribute points to \textbf{one clean axis: wealth}.
+\begin{itemize}
+  \item \textbf{Peak 0 (main body):} modest or low home values (median $0.18$), low rents ($0.34$), lower
+        per-capita income ($0.30$), fewer managerial/professional jobs ($0.41$).
+  \item \textbf{Peak 11 (West Hollywood neighbourhood):} extremely high home values (median $0.85$,
+        $d = -2.57$, barely overlapping with peak 0!), double the rents ($0.69$--$0.85$), double the income
+        ($0.61$), and mostly professional jobs ($0.70$).
+\end{itemize}
+
+\key{\textbf{What saddle 24 separates, in plain words.}
+Ordinarily, high violent crime is associated with poor, low-home-value cities (the main body, peak 0).
+Saddle 24 splits off a \textbf{very different setting where high violent crime appears}: dense,
+\textbf{affluent coastal cities} (West Hollywood, Miami Beach, and their wealthy neighbours like Santa
+Monica). All top separating variables measure housing prices, rents, income, and professional employment.}
+
+\subsection{Step 3: walking over the saddle}
+Following the steepest-ascent chain from the saddle community (\textbf{North Miami, FL}) up into each side
+shows how one profile grades into the other:
+
+\begin{table}[H]\centering\small
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+community & $f$ & home value & income & poverty & PctIlleg & \%Black & \%Hispanic \\ \midrule
+Homestead, FL (peak 0 side) & 1.00 & 0.12 & 0.16 & 0.80 & 1.00 & 0.45 & 0.65 \\
+\textcolor{sad}{\textbf{North Miami, FL (saddle)}} & \textcolor{sad}{\textbf{0.75}} & 0.14 & 0.28 & 0.40 & 0.61 & 0.62 & 0.46 \\
+Miami Beach, FL & 0.82 & 0.50 & 0.39 & 0.67 & 0.36 & 0.10 & 0.87 \\
+West Hollywood, CA (peak 11) & 1.00 & 0.98 & 0.66 & 0.29 & 0.28 & 0.07 & 0.16 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.8\textwidth]{cc_walk24.png}
+\caption{$f$ and six census attributes along the 4-city chain over saddle 24. The left end is Homestead, FL
+(a merged sub-peak inside the main body), not Little Rock.}
+\end{figure}
+
+\begin{itemize}
+  \item \textbf{A smooth socioeconomic ladder:} moving left to right, home value climbs steadily
+        ($0.12 \to 0.14 \to 0.50 \to 0.98$), income rises steadily ($0.16 \to 0.28 \to 0.39 \to 0.66$), and
+        the share of births outside marriage (\texttt{PctIlleg}) falls steadily
+        ($1.00 \to 0.61 \to 0.36 \to 0.28$).
+  \item \textbf{Mixed stepping stones:} Miami Beach sits genuinely in the middle—expensive real estate
+        ($0.50$) paired with high poverty ($0.67$) and a large Hispanic population ($0.87$)—bridging South
+        Florida's poorer communities to affluent West Hollywood.
+  \item \textbf{Geography emerges blind:} the graph never saw latitude, longitude, or state names, yet the
+        steepest-ascent path walks through three neighbouring Miami-area cities
+        (\textbf{Homestead $\to$ North Miami $\to$ Miami Beach}) before stepping to West Hollywood.
+\end{itemize}
+
+\subsection{Step 4: how much should we trust this split?}
+Three honest caveats keep us from over-claiming:
+\begin{itemize}
+  \item \textbf{Weak stability across $k$:} peak 11 stays above persistence $0.25$ only for $k \le 15$ (7 of
+        14 variants). At $k \ge 20$, with standardised attributes, or on the Gabriel graph, it shrinks or
+        merges away.
+  \item \textbf{Only 2 high-crime cities:} the high-crime ``hill'' on peak 11's side is literally just West
+        Hollywood and Miami Beach. That suggests an interesting hypothesis, not a large demographic cluster.
+  \item \textbf{The tourism / nightlife denominator effect (plausible caveat):} FBI crime rates divide crimes
+        by \emph{resident population}. Popular nightlife and tourist destinations like West Hollywood and
+        Miami Beach host huge daily crowds of visitors; crimes involving visitors are counted in the
+        numerator while visitors are absent from the denominator, which can inflate violent crime per
+        resident. (We note this as an external domain caveat, not verified from the UCI table itself.)
+\end{itemize}
+
+%==========================================================================================
+\section{Worked example 2: saddle 60 (urban \texorpdfstring{$\leftrightarrow$}{vs.} small-town high crime)}
+
+Saddle 60 ($f = 0.52$, persistence $0.48$, a loop saddle) is the \textbf{only strong saddle in the dataset
+where both sides have at least 5 high-crime communities above the saddle}:
+\begin{itemize}
+  \item \textbf{Main-body hill (peak 0):} \textbf{231} high-crime communities ($f > 0.52$).
+  \item \textbf{Peak-15 hill (Plant City, FL):} \textbf{9} high-crime communities ($f > 0.52$): Plant City FL
+        (1.00), Paris TX (0.74), New Braunfels TX (0.71), Gallup NM (0.66), Greenville TX (0.59), Conroe TX
+        (0.58), Casa Grande AZ (0.57), Athens TX (0.54), and Hobbs NM (0.54)---six in the South and three in
+        the West.
+\end{itemize}
+Because both hills pass the 5-point minimum, the viewer runs in \textbf{ideal hill-vs-hill mode} (exactly as
+in PBMC): it directly compares the \textbf{231 high-crime cities} on one side against the \textbf{9
+high-crime towns} on the other. The saddle community bridging them is \textbf{Orange, TX}.
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.66\textwidth]{cc_panel_saddle60.png}
+\caption{The saddle-split panel for saddle 60 (screenshot). Both hills have enough high-crime communities
+above $f = 0.52$, so the panel compares the hills directly (231 vs.\ 9).}
+\end{figure}
+
+\begin{table}[H]\centering\small
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{\begin{tabular}{@{}lrrrr@{}}
+\toprule
+attribute (UCI 0--1) & $d$ & main-body hill (231) & peak-15 hill (9) & Orange, TX \\ \midrule
+pctUrban (share of people in urban areas) & $+2.50$ & 1.00 & 0.00 & 0.00 \\
+pctWFarmSelf (households with farm/self-employment income) & $-1.98$ & 0.17 & 0.48 & 0.28 \\
+PctTeen2Par (teens in two-parent households) & $-1.46$ & 0.32 & 0.57 & 0.42 \\
+MalePctNevMarr (men never married) & $+1.37$ & 0.54 & 0.32 & 0.29 \\
+PctHousNoPhone (households without a phone) & $-1.31$ & 0.46 & 0.70 & 0.45 \\
+PctIlleg (births outside marriage) & $+1.30$ & 0.62 & 0.27 & 0.45 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{figure}[H]\centering
+\includegraphics[width=\textwidth]{cc_split60.png}
+\caption{Saddle 60's split as histograms: high-crime communities ($f > 0.52$) in the main body (red, 231)
+versus peak 15 (yellow, 9); orange dashed line: Orange, TX (the saddle community).}
+\end{figure}
+
+Look at how cleanly the two high-crime profiles contrast on \emph{every} top attribute:
+\begin{itemize}
+  \item \textbf{Urban vs.\ non-urban (\texttt{pctUrban}, $d = +2.50$):} \textbf{0 of the 9} peak-15 towns are
+        classed as urban (\texttt{pctUrban} = 0 for all nine), versus \textbf{81\%} of the 231 main-body
+        cities (median $1.00$).
+  \item \textbf{Rural economy and rural poverty:} the 9 small towns have nearly triple the farm and
+        self-employment income ($0.48$ vs.\ $0.17$) and far more households without a telephone in 1990
+        ($0.70$ vs.\ $0.46$---in 1990, lacking a landline was a strong marker of rural poverty).
+  \item \textbf{Different family structure:} despite both groups having similarly high violent crime, the
+        small towns have much \emph{more} traditional family structure---more teens living with two parents
+        ($0.57$ vs.\ $0.32$), fewer never-married men ($0.32$ vs.\ $0.54$), and less than half the share of
+        births outside marriage ($0.27$ vs.\ $0.62$).
+  \item \textbf{Orange, TX really sits in the middle:} on farm income ($0.28$, between $0.17$ and $0.48$),
+        two-parent teens ($0.42$, between $0.32$ and $0.57$), and births outside marriage ($0.45$, between
+        $0.62$ and $0.27$), the saddle town acts as a genuine transitional bridge.
+\end{itemize}
+
+\key{\textbf{What saddle 60 separates, in plain words.}
+Two genuinely distinct social settings of high violent crime: \textbf{big-city urban crime} (main body:
+urban, single men, higher out-of-wedlock births) versus \textbf{small-town / rural poverty crime} (peak 15:
+non-urban towns mostly in Texas and New Mexico, farm/self-employment income, two-parent families, homes
+without phones).\\[3pt]
+\textbf{Important caveat:} as Section 2 showed, \texttt{pctUrban} is almost binary and splits 89\% of kNN
+edges into urban vs.\ non-urban halves. So part of this clean divide is built into the neighbour graph itself
+before crime is added.}
+
+\subsection*{Summary: what the two saddles separate, at a glance}
+\begin{table}[H]\centering\small
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.3cm}>{\raggedright\arraybackslash}p{2.7cm}>{\raggedright\arraybackslash}p{2.4cm}>{\raggedright\arraybackslash}p{4.3cm}>{\raggedright\arraybackslash}p{3.9cm}@{}}
+\toprule
+Saddle & Comparison mode & Bridge town & What it separates & Main caveat \\ \midrule
+\textbf{Saddle 24}\newline ($f{=}0.75$, pers.\ 0.25) &
+Whole regions\newline (1,526 vs.\ 57;\newline hill is 91 vs.\ 2) &
+North Miami, FL &
+\textbf{Wealth:} poor high-crime cities vs.\ affluent dense coastal cities (home value, rents, income) &
+Only 2 high-crime cities on peak 11; fades for $k \ge 20$; possible tourism inflation \\ \addlinespace
+\textbf{Saddle 60}\newline ($f{=}0.52$, pers.\ 0.48) &
+Hills above saddle\newline (231 vs.\ 9;\newline true hill-vs-hill) &
+Orange, TX &
+\textbf{Urbanisation \& family structure:} urban high crime vs.\ small-town rural-poverty high crime (TX/NM) &
+\texttt{pctUrban} is nearly binary, so the kNN graph already weakly separates urban vs.\ rural \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+%==========================================================================================
+\section{PBMC 3k and Communities and Crime side by side}
+
+\begin{table}[H]\centering\small
+\resizebox{\ifdim\width>\linewidth\linewidth\else\width\fi}{!}{\begin{tabular}{@{}>{\raggedright\arraybackslash}p{4.0cm}>{\raggedright\arraybackslash}p{5.3cm}>{\raggedright\arraybackslash}p{5.7cm}@{}}
+\toprule
+Property & PBMC 3k (blood cells) & Communities and Crime (US towns) \\ \midrule
+What $f$ measures & density of cells (smooth by nature) & violent crime rate (noisy outcome per town) \\
+Peaks at default threshold & 6 & 12 \\
+Plateau in peak count? & yes: 6 peaks across 0.031--0.056 & no; steady slide, and follows $k$ (53 $\to$ 3) \\
+Hill size above own saddle & 13--1,473 cells for every peak & 1,519 for peak 0; only 1--4 for the other 11 \\
+After smoothing $f$ & (density is already smooth) & collapses to 1 real peak \\
+What persistence means & how distinct a cell group is & how sharply one town stands out (anomaly) \\
+Highest saddle & CD14 $\leftrightarrow$ FCGR3A monocytes (real biological continuum) & main body $\leftrightarrow$ West Hollywood (wealth axis, 2-city hill) \\
+Known labels & cell types: ARI 0.95 & regions/states: peaks do not follow states \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+%==========================================================================================
+\section{Lesson for the method: how to read Topological Spines safely}
+
+This study is valuable precisely because it is \emph{not} a clean clustering success like PBMC 3k. Running
+the exact same pipeline on a noisy regression-style dataset teaches four concrete lessons about how
+extremum graphs and Topological Spines actually work in practice.
+
+\subsection{The same tool means two completely different things depending on \texorpdfstring{$f$}{f}}
+An extremum graph only knows two things: \emph{who is next to whom} (the neighbour graph) and \emph{how tall
+each point is} ($f$). It does not know \emph{why} a point is tall. Therefore, the meaning of a peak and its
+persistence changes completely with your choice of $f$:
+\begin{itemize}
+  \item \textbf{When $f$ is a density (PBMC 3k, alanine dipeptide):}
+        Density is naturally smooth across neighbours---you cannot have one isolated point with huge density
+        all by itself, because high density \emph{requires} a crowd of nearby points. Therefore, every peak
+        is automatically a \textbf{group (cluster / state)}, every saddle is a \textbf{sparse bridge between
+        groups}, and \textbf{persistence measures how distinct a group is}.
+  \item \textbf{When $f$ is a noisy per-point outcome (violent crime, housing price, test score):}
+        A single point can have a high outcome even when every neighbour around it has a low outcome. The
+        extremum graph faithfully marks that point as a local maximum, and its persistence is simply the
+        vertical gap between that one point and its neighbours. Therefore, peaks are mostly \textbf{individual
+        outliers (spikes)}, and \textbf{persistence acts as an anomaly score}---not a measure of how big or
+        distinct a subgroup is.
+\end{itemize}
+
+\lesson{\textbf{Core takeaway:} High persistence on an outcome field does \emph{not} mean ``a major group of
+similar points.'' It means ``this point (or tiny pocket) sticks out sharply above similar points.'' That is
+genuinely useful for \textbf{anomaly detection} and \textbf{hypothesis generation}, as long as you do not
+mistake a spike for a cluster.}
+
+\subsection{Even ``high persistence + stable across all \texorpdfstring{$k$}{k}'' can still be a 1-point spike}
+A tempting rule of thumb is: \emph{``If a peak has high persistence and survives across every $k$, it must be
+a real cluster.''} \textbf{La Ca\~nada Flintridge, CA} disproves that rule:
+\begin{itemize}
+  \item It has the \textbf{highest persistence} of all 11 secondary peaks ($0.70$), and stays above $0.25$ in
+        \textbf{14 out of 14} graph variants.
+  \item Yet its hill above its merge saddle contains \textbf{1 community}.
+\end{itemize}
+Why? Because being wildly different from all of your neighbours makes you a peak whether you check 4
+neighbours or 50 neighbours! Stability across $k$ confirms that an outlier is \emph{dramatic}, not that it
+is a \emph{crowd}.
+
+\subsection{Feature scaling and ties quietly shape the topology}
+Two subtle data properties showed up directly in the graph:
+\begin{itemize}
+  \item \textbf{Binary features carve channels in the kNN graph.} Because \texttt{pctUrban} is mostly 0 or 1,
+        the kNN graph splits into urban and rural halves before $f$ is even examined. Whenever a saddle split
+        is led by a binary coordinate, always ask whether the graph itself created the wall.
+  \item \textbf{Tied or clipped values create arbitrary global maxima.} With 44 communities tied at
+        $f = 1.00$, tie-breaking by row index decides which city sits at the ``top'' of the main mountain.
+        The global maximum's \emph{basin} is meaningful, but the single city name on its label is arbitrary
+        whenever ties exist.
+\end{itemize}
+
+\subsection{A 4-step checklist before calling a peak a ``type'' or ``profile''}
+Whenever you apply Topological Spines to a new high-dimensional dataset---especially with an outcome function
+$f$---run these four quick checks before interpreting a peak as a real subpopulation:
+
+\begin{enumerate}
+  \item \textbf{Check the \emph{hill size}, not just the region size.}
+        A peak with a 125-point region (like Grenada, MS) can still have a \textbf{1-point hill} above its
+        merge saddle. Only peaks with many points standing \emph{above} their own saddle represent true
+        multi-point hills.
+  \item \textbf{Look for a plateau in the persistence curve and sweep $k$.}
+        Real clusters produce a flat plateau in the peak-count curve and stay steady across a range of $k$
+        (PBMC: 6 peaks). Noise spikes produce a smooth downward slide that shrinks steadily as $k$ grows
+        (Crime: $53 \to 3$).
+  \item \textbf{Compare against a smoothed $f$.}
+        Average $f$ with its graph neighbours a few times (already built into Compare mode). Broad, genuine
+        high-value regions survive smoothing; single-point spikes collapse immediately.
+  \item \textbf{Read the saddle split mode and inspect the saddle point itself.}
+        Check whether the viewer compared \emph{hills above the saddle} (Saddle 60: 231 vs.\ 9) or fell back
+        to \emph{whole regions} (Saddle 24: 1,526 vs.\ 57), and check whether the saddle point truly sits
+        between the two sides (like North Miami, FL and Orange, TX).
+\end{enumerate}
+
+%==========================================================================================
+\section{Conclusions}
+\begin{enumerate}
+  \item \textbf{Correct:} the viewer's extremum graph reproduces the pipeline output identically (72 maxima,
+        409 saddles, 100\% matching regions).
+  \item \textbf{One mountain and eleven spikes:} the default 12 peaks are not a stable cluster count.
+        Topologically, violent crime over census space is \textbf{one main mountain} (1,519 communities)
+        surrounded by \textbf{isolated spikes} (1--4 communities each); smoothing $f$ leaves a single peak.
+  \item \textbf{Saddles still surface clear hypotheses:} Saddle 24 separates poor high-crime cities from a
+        handful of affluent coastal cities along \textbf{wealth} (whole-region comparison, 2-city hill);
+        Saddle 60 separates urban from small-town high crime along \textbf{urbanisation and rural family
+        structure} (true hill-vs-hill comparison, 231 vs.\ 9). Both have small numbers on one side and should
+        be treated as hypotheses rather than established clusters.
+  \item \textbf{Lesson for the method:} with a density $f$ (PBMC), peaks are groups and persistence is
+        distinctness. With a noisy outcome $f$ (crime), peaks are mostly outliers and persistence is an
+        \textbf{anomaly score}. Always check hill size, persistence plateaus, $k$-sensitivity, and smoothed
+        $f$ before calling a peak a group profile.
+\end{enumerate}
+
+\section*{How to reproduce}
+\begin{itemize}
+  \item \textbf{Viewer:} run \texttt{./run.sh}, open \texttt{\#communities\_crime}, click saddle 24 or saddle
+        60, and open \emph{Peak / saddle profile}. Use Compare mode with \emph{PointEG, smoothed f} or
+        \emph{kNN k = 30} to see how the spikes collapse.
+  \item \textbf{Figures and numbers:} run \texttt{make\_figures.py} in this folder (saved to
+        \texttt{fig/numbers.json}) and \texttt{annotate\_spines.py} for the labelled spine.
+\end{itemize}
+\end{document}

@@ -24,7 +24,7 @@ repeated at the top of the report. In short:
   filter, simplification), which is different work and labelled so.
 * **Correctness.** Agreement between the two is reported, but also two
   yardsticks that need neither method (``comparison/reference.py``).
-* **Post-filters as separate rows.** Ours without its loop filter, and AnyEG
+* **Post-filters as separate rows.** PointEG without its loop filter, and AnyEG
   with its own (off by default) edge bundling, so the core algorithms can be
   told apart from the filters on top.
 """
@@ -73,7 +73,7 @@ PROTOCOL = [
                        "per method (AnyEG: arcs; ours: persistence, loop filter, p*)."),
     ("Neutral yardsticks", "Merge-tree fidelity and PL saddle validity need neither method; each "
                            "is native to one of them (see below), so both are shown."),
-    ("Filters separated", "Ours without the loop filter and AnyEG with its own edge bundling are "
+    ("Filters separated", "PointEG without the loop filter and AnyEG with its own edge bundling are "
                           "extra rows, so the core algorithms are compared apart from the filters."),
 ]
 
@@ -134,7 +134,7 @@ class Run:
 
 class Contender(ABC):
     name: str
-    family: str                   # "AnyEG" or "Ours"
+    family: str                   # "AnyEG" or "PointEG"
     device: str                   # "GPU" or "CPU"
     timed: bool = True            # False: output only (a filter variant of a timed row)
     description: str = ""
@@ -193,7 +193,7 @@ def _uphill_only(g, order: np.ndarray):
 
 
 class OursContender(Contender):
-    family = "Ours"
+    family = "PointEG"
 
     def __init__(self, name: str, backend: Callable[[], object], device: str, description: str,
                  min_loop_relief: float = 0.5, timed: bool = True):
@@ -248,16 +248,16 @@ def default_contenders(gpu: Optional[str], cpu: bool = True) -> List[Contender]:
             "where AnyEG's merge-tree errors come from; output only", timed=False,
             uphill_only=True))
         out.append(OursContender(
-            "Ours", lambda: TorchBackend(gpu), "GPU",
+            "PointEG", lambda: TorchBackend(gpu), "GPU",
             "`pipeline.extremum_graph`, torch backend, as used (loop filter on, relief >= 0.5)"))
         out.append(OursContender(
-            "Ours no loop filter", lambda: TorchBackend(gpu), "GPU",
+            "PointEG no loop filter", lambda: TorchBackend(gpu), "GPU",
             "the same with `min_loop_relief=0`: every pass between adjacent basins; output only",
             min_loop_relief=0.0, timed=False))
     if cpu:
         out.append(AnyEGContender("AnyEG port CPU", TorchKernels(device="cpu"), "CPU",
                                   "the PyTorch port on the CPU, one thread"))
-        out.append(OursContender("Ours CPU", NumpyBackend, "CPU",
+        out.append(OursContender("PointEG CPU", NumpyBackend, "CPU",
                                  "`pipeline.extremum_graph`, NumPy backend, one thread"))
     return out
 
@@ -331,10 +331,10 @@ class CaseResult:
 
 AGREEMENT_PAIRS = [
     ("AnyEG original", "AnyEG port"),          # is the port exact? (must be identical)
-    ("Ours CPU", "Ours"),                      # are our backends exact? (must be identical)
-    ("AnyEG port", "Ours"),                    # each as used, same graph and order
-    ("AnyEG +bundling", "Ours"),               # both one saddle per pair
-    ("AnyEG port", "Ours no loop filter"),     # cores without our filter
+    ("PointEG CPU", "PointEG"),                      # are our backends exact? (must be identical)
+    ("AnyEG port", "PointEG"),                    # each as used, same graph and order
+    ("AnyEG +bundling", "PointEG"),               # both one saddle per pair
+    ("AnyEG port", "PointEG no loop filter"),     # cores without our filter
 ]
 
 
